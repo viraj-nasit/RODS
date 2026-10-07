@@ -62,6 +62,9 @@ RODS-React/
        "AzureWebJobsStorage": "UseDevelopmentStorage=true",
        "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
        "RODSDB_CONNECTION_STRING": "your-local-database-connection-string"
+     },
+     "Host": {
+       "LocalHttpPort": 7048
      }
    }
    ```
