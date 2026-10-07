@@ -1,20 +1,73 @@
-# Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+# RODS React
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+RODS React is the modern application foundation for the Rail Occurrence Data System. The solution follows the MARSIS repository layout: shared data access and Azure Functions projects at the repository root, with the React client under `WebApp/src` and all projects available from one Visual Studio solution.
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+## Repository structure
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
+```text
+RODS-React/
+|-- RODS.Data/                         Entity Framework data access project
+|-- Rods.Functions/                    .NET isolated Azure Functions project
+|-- WebApp/
+|   |-- packages/                      Build-pinned TSB component package
+|   `-- src/rods.client/               React and TypeScript client
+|-- RODS.sln                           Visual Studio solution
+`-- README.md
+```
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+`RODS.Data` and `Rods.Functions` retain the implementation from the RODS Azure Functions repository. `Rods.Functions` references `RODS.Data` through its existing project reference.
+
+## Technology stack
+
+- .NET 8 and Azure Functions v4 isolated worker
+- Entity Framework Core 8
+- React 19 and TypeScript 6
+- Vite 8
+- ESLint with the recommended JavaScript, TypeScript, React Hooks, and Vite React Refresh rules
+- Fluent UI React Components
+- TSB React Common Component Library 0.1.2
+
+## Prerequisites
+
+- Visual Studio 2022 or later with the Azure development and Node.js development workloads
+- .NET 8 SDK or later
+- Node.js 20.19 or later and npm
+- Azure Functions Core Tools v4 to run the Functions project locally
+
+## Local development setup
+
+1. Clone the repository and switch to the `dev` branch.
+2. Restore the frontend dependencies:
+
+   ```powershell
+   cd WebApp\src\rods.client
+   npm install
+   ```
+
+3. To run the React client:
+
+   ```powershell
+   npm run dev
+   ```
+
+4. To run the Functions project, create `Rods.Functions/local.settings.json` with the required local values, including `RODSDB_CONNECTION_STRING`, and then start it with Visual Studio or Azure Functions Core Tools.
+
+The TSB component package used by the client is stored under `WebApp/packages`, so a clean install does not require Azure Artifacts authentication. The tracked `.npmrc` retains the TSB feed configuration for future package upgrades.
+
+## Build and validation
+
+From the repository root, build the complete Visual Studio solution:
+
+```powershell
+dotnet build RODS.sln
+```
+
+Validate the client independently when making frontend changes:
+
+```powershell
+cd WebApp\src\rods.client
+npm run lint
+npm run build
+```
+
+Build artifacts, local settings, installed npm packages, and IDE-specific files are excluded through the repository `.gitignore` files.

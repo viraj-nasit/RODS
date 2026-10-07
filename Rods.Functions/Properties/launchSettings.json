@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Rods.Functions": {
+      "commandName": "Project",
+      "commandLineArgs": "--port 7205",
+      "launchBrowser": true,
+      "launchUrl": "http://localhost:7205/api/swagger/ui"
+    }
+  }
+}
