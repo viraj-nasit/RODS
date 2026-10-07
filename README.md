@@ -50,7 +50,11 @@ RODS-React/
    npm run dev
    ```
 
+   The client runs at `http://localhost:54930`.
+
 4. To run the Functions project, create `Rods.Functions/local.settings.json` with the required local values, including `RODSDB_CONNECTION_STRING`, and then start it with Visual Studio or Azure Functions Core Tools.
+
+   The local Functions host runs at `http://localhost:7047`, with Swagger UI at `http://localhost:7047/api/swagger/ui`.
 
 The TSB component package used by the client is stored under `WebApp/packages`, so a clean install does not require Azure Artifacts authentication. The tracked `.npmrc` retains the TSB feed configuration for future package upgrades.
 
