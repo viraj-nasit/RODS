@@ -19,8 +19,8 @@ RODS-React/
 
 ## Technology stack
 
-- .NET 8 and Azure Functions v4 isolated worker
-- Entity Framework Core 8
+- .NET 10 LTS and Azure Functions v4 isolated worker
+- Entity Framework Core 10
 - React 19 and TypeScript 6
 - Vite 8
 - ESLint with the recommended JavaScript, TypeScript, React Hooks, and Vite React Refresh rules
@@ -29,8 +29,8 @@ RODS-React/
 
 ## Prerequisites
 
-- Visual Studio 2022 or later with the Azure development and Node.js development workloads
-- .NET 8 SDK or later
+- Visual Studio with .NET 10 and Azure Functions support, plus the Azure development and Node.js development workloads
+- .NET 10 SDK (the repository selects SDK `10.0.201` and permits newer .NET 10 feature bands)
 - Node.js 20.19 or later and npm
 - Azure Functions Core Tools v4 to run the Functions project locally
 
@@ -50,11 +50,16 @@ RODS-React/
    npm run dev
    ```
 
-   The client runs at `http://localhost:54930`.
+   The client runs at `http://localhost:54931`. Vite is configured with `strictPort`, so it reports a port conflict instead of silently selecting another port.
 
-4. To run the Functions project, create `Rods.Functions/local.settings.json` with the required local values, including `RODSDB_CONNECTION_STRING`, and then start it with Visual Studio or Azure Functions Core Tools.
+4. To run the Functions project, create `Rods.Functions/local.settings.json` with the required local values, including `RODSDB_CONNECTION_STRING`, and then start it from a second terminal with Visual Studio or Azure Functions Core Tools:
 
-   The local Functions host runs at `http://localhost:7047`, with Swagger UI at `http://localhost:7047/api/swagger/ui`.
+   ```powershell
+   cd Rods.Functions
+   func start --port 7048
+   ```
+
+   The local Functions host runs at `http://localhost:7048`, with Swagger UI at `http://localhost:7048/api/swagger/ui`.
 
 The TSB component package used by the client is stored under `WebApp/packages`, so a clean install does not require Azure Artifacts authentication. The tracked `.npmrc` retains the TSB feed configuration for future package upgrades.
 

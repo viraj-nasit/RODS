@@ -53,7 +53,7 @@
       "System.Text.Encodings.Web, {System.Text.Encodings.Web, 8.0.0}",
       "System.Text.Json, {System.Text.Json, 8.0.0}"
     ],
-    "targetFramework": "net8.0",
+    "targetFramework": "net10.0",
     "typeReuseMode": "All"
   }
 }
