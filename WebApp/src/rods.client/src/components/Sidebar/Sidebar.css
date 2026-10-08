@@ -1,0 +1,61 @@
+.app-sidebar {
+  position: fixed;
+  inset: var(--rods-header-height) auto 0 0;
+  z-index: 15;
+  display: flex;
+  width: var(--rods-sidebar-width);
+  min-height: 0;
+  overflow: hidden;
+  flex-direction: column;
+  background: var(--rods-navigation-color);
+  border-right: 1px solid var(--rods-border-color);
+  box-shadow: 1px 0 3px rgb(0 0 0 / 8%);
+  box-sizing: border-box;
+  transition: width 180ms ease, box-shadow 180ms ease;
+}
+
+.app-sidebar.is-collapsed {
+  width: var(--rods-sidebar-collapsed-width);
+}
+
+.sidebar-controls {
+  display: flex;
+  width: var(--rods-sidebar-width);
+  padding: 0.5rem;
+  justify-content: flex-end;
+  box-sizing: border-box;
+}
+
+.app-sidebar.is-collapsed .sidebar-controls {
+  width: var(--rods-sidebar-collapsed-width);
+  justify-content: center;
+  padding-inline: 0.25rem;
+}
+
+.sidebar-controls svg {
+  width: 1.25rem;
+  fill: currentcolor;
+}
+
+.sidebar-content {
+  flex: 1;
+  min-height: 0;
+  padding: 1rem;
+  overflow: auto;
+  color: var(--rods-muted-text-color);
+  font-size: 0.875rem;
+  transition: opacity 120ms ease;
+}
+
+.app-sidebar.is-collapsed .sidebar-content {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 48rem) {
+  .app-sidebar.is-open {
+    width: min(var(--rods-sidebar-width), 82vw);
+    box-shadow: 3px 0 10px rgb(0 0 0 / 22%);
+  }
+}

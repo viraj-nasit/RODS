@@ -1,0 +1,30 @@
+.layout-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--rods-page-color);
+}
+
+.main-content {
+  min-height: calc(100vh - var(--rods-header-height));
+  min-height: calc(100dvh - var(--rods-header-height));
+  margin-top: var(--rods-header-height);
+  margin-left: var(--rods-sidebar-collapsed-width);
+  padding: 1.5rem;
+  box-sizing: border-box;
+  transition: margin-left 180ms ease;
+}
+
+.layout-shell.sidebar-open .main-content {
+  margin-left: var(--rods-sidebar-width);
+}
+
+@media (max-width: 48rem) {
+  .layout-shell.sidebar-open .main-content,
+  .layout-shell.sidebar-collapsed .main-content {
+    margin-left: var(--rods-sidebar-collapsed-width);
+  }
+
+  .main-content {
+    padding: 1rem;
+  }
+}

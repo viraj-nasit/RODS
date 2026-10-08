@@ -25,6 +25,7 @@ var host = new HostBuilder()
     {
         services.AddApplicationInsightsTelemetryWorkerService();
         services.ConfigureFunctionsApplicationInsights();
+        services.AddHttpClient<SecurityRepository>();
         services.AddDbContext<RodsDbContext>(
             o => o.UseSqlServer(Environment.GetEnvironmentVariable("RODSDB_CONNECTION_STRING"),
             builder =>

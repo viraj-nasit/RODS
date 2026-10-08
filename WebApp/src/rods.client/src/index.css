@@ -1,17 +1,33 @@
 :root {
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: 'Segoe UI', Arial, sans-serif;
   color: #1f1f1f;
   background: #f5f6f8;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  --rods-primary-color: #2a5069;
+  --rods-navigation-color: #f2f2f2;
+  --rods-page-color: #ffffff;
+  --rods-surface-color: #ffffff;
+  --rods-border-color: #c7d1d4;
+  --rods-muted-text-color: #4d5d61;
+  --rods-header-height: 3.125rem;
+  --rods-sidebar-width: 16rem;
+  --rods-sidebar-collapsed-width: 3.5rem;
+}
+
+html,
+body,
+#root {
+  min-width: 20rem;
+  min-height: 100%;
+  margin: 0;
 }
 
 body {
-  min-width: 20rem;
   min-height: 100vh;
-  margin: 0;
+  min-height: 100dvh;
 }
 
 button,
@@ -19,4 +35,10 @@ input,
 textarea,
 select {
   font: inherit;
+}
+
+@media (max-width: 48rem) {
+  :root {
+    --rods-header-height: 9.25rem;
+  }
 }

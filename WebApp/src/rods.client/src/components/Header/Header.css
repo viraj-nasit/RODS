@@ -1,0 +1,194 @@
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: flex;
+  min-height: var(--rods-header-height);
+  height: var(--rods-header-height);
+  padding: 0 0.5rem;
+  color: #ffffff;
+  background-color: #2a5069;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: 250px;
+  flex: 0 0 250px;
+}
+
+.logo-home-link {
+  display: inline-flex;
+  border-radius: 50%;
+}
+
+.logo-home-link:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.logo-circle {
+  display: flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 3px solid var(--rods-primary-color);
+  padding: 3px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.logo-circle .fui-Image {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+.logo-section .title {
+  margin-right: 0.2rem;
+  color: #ffffff;
+  font-size: large;
+  font-weight: 500;
+}
+
+.logo-section .version {
+  color: #ffffff;
+  font-size: 11px;
+}
+
+.tools-section {
+  display: flex;
+  min-width: 0;
+  flex-grow: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-box {
+  width: 450px;
+  max-width: 100%;
+}
+
+.profile-section {
+  display: flex;
+  min-width: 300px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+
+.header .language-switch .fui-Label {
+  color: #ffffff !important;
+}
+
+.header .language-switch .fui-Switch__indicator {
+  display: flex;
+  width: 40px !important;
+  border: none !important;
+  color: var(--rods-primary-color);
+  background-color: #ffffff !important;
+  align-items: center;
+}
+
+.header .language-switch .fui-Switch__indicator svg {
+  color: var(--rods-primary-color) !important;
+}
+
+.userinfo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.userIcon {
+  display: flex;
+  width: 25px;
+  height: 25px;
+  color: var(--rods-primary-color);
+  background-color: rgb(242 242 242);
+  border-radius: 50%;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.userIcon svg {
+  width: 17px;
+  fill: currentcolor;
+}
+
+.userinfo-details {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.userinfo-details .fui-Text {
+  overflow: hidden;
+  color: #ffffff;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 60rem) {
+  .logo-section {
+    width: 190px;
+    flex-basis: 190px;
+  }
+
+  .profile-section {
+    min-width: auto;
+  }
+
+  .userinfo-details {
+    display: none;
+  }
+}
+
+@media (max-width: 48rem) {
+  .header {
+    height: var(--rods-header-height);
+    padding: 0.5rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+  }
+
+  .logo-section {
+    width: auto;
+    flex: 0 0 auto;
+  }
+
+  .tools-section,
+  .search-box {
+    width: 100%;
+  }
+
+  .profile-section {
+    width: 100%;
+    min-width: 0;
+    justify-content: space-between;
+  }
+
+  .userinfo-details {
+    display: flex;
+  }
+}
+
+@media (max-width: 28rem) {
+  .userinfo-details {
+    display: none;
+  }
+}

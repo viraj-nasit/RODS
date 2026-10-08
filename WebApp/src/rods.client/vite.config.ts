@@ -7,5 +7,11 @@ export default defineConfig({
   server: {
     port: 54931,
     strictPort: true,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:7048',
+        changeOrigin: true,
+      },
+    },
   },
 })

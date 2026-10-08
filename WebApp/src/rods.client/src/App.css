@@ -1,64 +1,19 @@
-.app-shell {
-  min-height: 100vh;
-  background: #f5f6f8;
+.content-placeholder {
+  display: grid;
+  min-height: 12rem;
+  padding: 2rem;
+  border: 1px dashed var(--rods-border-color);
+  border-radius: 0.5rem;
+  color: var(--rods-muted-text-color);
+  background: var(--rods-surface-color);
+  font-size: 1rem;
+  place-items: center;
+  text-align: center;
 }
 
-.page-header {
-  padding: 3rem max(1.5rem, calc((100vw - 72rem) / 2));
-  color: #ffffff;
-  background: #26374a;
-}
-
-.eyebrow {
-  margin: 0 0 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.page-header h1 {
-  margin: 0;
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  line-height: 1;
-}
-
-.subtitle {
-  margin: 0.75rem 0 0;
-  font-size: 1.25rem;
-}
-
-.content {
-  width: min(100% - 3rem, 72rem);
-  margin: 0 auto;
-  padding: 3rem 0;
-}
-
-.card-content {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  width: 100%;
-  padding: 1.5rem;
-  box-sizing: border-box;
-}
-
-.card-content h2 {
-  margin: 0 0 0.75rem;
-  color: #26374a;
-}
-
-.card-content p {
-  max-width: 44rem;
-  margin: 0;
-  color: #454545;
-  line-height: 1.6;
-}
-
-@media (max-width: 42rem) {
-  .card-content {
-    align-items: flex-start;
-    flex-direction: column;
+@media (max-width: 48rem) {
+  .content-placeholder {
+    min-height: 10rem;
+    padding: 1.25rem;
   }
 }

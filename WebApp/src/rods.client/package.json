@@ -10,10 +10,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@azure/msal-browser": "^5.25.0",
+    "@azure/msal-react": "^5.7.2",
     "@fluentui/react-components": "^9.74.9",
     "@tsb/common-components": "file:../../packages/tsb-common-components-0.1.2.tgz",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "react-router-dom": "^7.18.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
