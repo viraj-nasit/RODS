@@ -1,0 +1,173 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "open swagger",
+			"type": "process",
+			"command": "powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-NonInteractive",
+				"-Command",
+				"$ErrorActionPreference = 'Stop'; $url = 'http://localhost:7048/api/swagger/ui'; $deadline = (Get-Date).AddSeconds(120); Write-Output 'Waiting for Swagger UI'; do { $ready = $false; try { $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 5; $ready = $response.StatusCode -eq 200 } catch { $lastError = $_.Exception.Message }; if ($ready) { Start-Process -FilePath $url; exit 0 }; Start-Sleep -Seconds 1 } while ((Get-Date) -lt $deadline); Write-Error ('Swagger UI did not become ready at {0}: {1}' -f $url, $lastError); exit 1"
+			],
+			"isBackground": true,
+			"problemMatcher": {
+				"owner": "swagger",
+				"pattern": {
+					"regexp": "^(.*):(\\d+):(\\d+): (.*)$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"message": 4
+				},
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": "^Starting Swagger browser task$",
+					"endsPattern": "^Waiting for Swagger UI$"
+				}
+			}
+		},
+		{
+			"label": "clean (functions)",
+			"command": "dotnet",
+			"args": [
+				"clean",
+				"/property:GenerateFullPaths=true",
+				"/consoleloggerparameters:NoSummary"
+			],
+			"type": "process",
+			"problemMatcher": "$msCompile",
+			"options": {
+				"cwd": "${workspaceFolder}/Rods.Functions"
+			}
+		},
+		{
+			"label": "build (functions)",
+			"command": "dotnet",
+			"args": [
+				"build",
+				"--configuration",
+				"Debug",
+				"/property:GenerateFullPaths=true",
+				"/consoleloggerparameters:NoSummary"
+			],
+			"type": "process",
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
+			"problemMatcher": "$msCompile",
+			"options": {
+				"cwd": "${workspaceFolder}/Rods.Functions"
+			}
+		},
+		{
+			"label": "clean release (functions)",
+			"command": "dotnet",
+			"args": [
+				"clean",
+				"--configuration",
+				"Release",
+				"/property:GenerateFullPaths=true",
+				"/consoleloggerparameters:NoSummary"
+			],
+			"type": "process",
+			"problemMatcher": "$msCompile",
+			"options": {
+				"cwd": "${workspaceFolder}/Rods.Functions"
+			}
+		},
+		{
+			"label": "publish (functions)",
+			"command": "dotnet",
+			"args": [
+				"publish",
+				"--configuration",
+				"Release",
+				"/property:GenerateFullPaths=true",
+				"/consoleloggerparameters:NoSummary"
+			],
+			"type": "process",
+			"dependsOn": "clean release (functions)",
+			"problemMatcher": "$msCompile",
+			"options": {
+				"cwd": "${workspaceFolder}/Rods.Functions"
+			}
+		},
+		{
+			"label": "start (azurite)",
+			"type": "shell",
+			"command": "azurite",
+			"args": [
+				"--silent",
+				"--location",
+				"${env:LOCALAPPDATA}\\RODS-React\\Azurite"
+			],
+			"isBackground": true,
+			"problemMatcher": {
+				"owner": "azurite",
+				"pattern": {
+					"regexp": "^(.*):(\\d+):(\\d+): (.*)$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"message": 4
+				},
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": "Azurite Blob service is starting",
+					"endsPattern": "Azurite Table service is successfully listening"
+				}
+			}
+		},
+		{
+			"label": "run (functions)",
+			"type": "func",
+			"dependsOn": [
+				"build (functions)",
+				"start (azurite)",
+				"open swagger"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}\\Rods.Functions\\bin\\Debug\\net10.0"
+			},
+			"command": "host start",
+			"args": [
+				"--port",
+				"7048",
+				"--enable-json-output"
+			],
+			"isBackground": true,
+			"problemMatcher": "$func-dotnet-watch"
+		},
+		{
+			"label": "debug (functions)",
+			"type": "func",
+			"dependsOn": [
+				"build (functions)",
+				"start (azurite)",
+				"open swagger"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}\\Rods.Functions\\bin\\Debug\\net10.0"
+			},
+			"command": "host start",
+			"args": [
+				"--port",
+				"7048",
+				"--dotnet-isolated-debug",
+				"--enable-json-output"
+			],
+			"isBackground": true,
+			"problemMatcher": {
+				"base": "$func-dotnet-watch",
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": "^.*(Job host stopped|signaling restart).*$",
+					"endsPattern": "^.*dotnet-worker-startup.*$"
+				}
+			}
+		}
+	]
+}

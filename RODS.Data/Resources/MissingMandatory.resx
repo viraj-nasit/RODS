@@ -1,0 +1,927 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AccIncType" xml:space="preserve">
+    <value>Accident/Incident Type</value>
+  </data>
+  <data name="AccIncTypeMissing" xml:space="preserve">
+    <value>Accident/Incident Type is missing data, cannot be blank.</value>
+  </data>
+  <data name="ActivityType" xml:space="preserve">
+    <value>Activity Type</value>
+  </data>
+  <data name="ActivityTypeMissing" xml:space="preserve">
+    <value>Activity Type is missing data, cannot be blank.</value>
+  </data>
+  <data name="Allfields" xml:space="preserve">
+    <value>All fields</value>
+  </data>
+  <data name="ApproxTrainSpeed" xml:space="preserve">
+    <value>Approx. Train Speed</value>
+  </data>
+  <data name="AreaEvacMissing" xml:space="preserve">
+    <value>Area Evacuated Indicator is missing data, cannot be blank.</value>
+  </data>
+  <data name="AreaEvacuatedIndicator" xml:space="preserve">
+    <value>Area Evacuated Indicator</value>
+  </data>
+  <data name="AreaEvacuation" xml:space="preserve">
+    <value>Area Evacuation</value>
+  </data>
+  <data name="AWD" xml:space="preserve">
+    <value>AWD</value>
+  </data>
+  <data name="AWDType" xml:space="preserve">
+    <value>AWD Type</value>
+  </data>
+  <data name="AxleLocation" xml:space="preserve">
+    <value>Axle Location</value>
+  </data>
+  <data name="AxleLocationCauseCode" xml:space="preserve">
+    <value>Axle Location cannot be blank based on the Cause Code indicated.</value>
+  </data>
+  <data name="BallastType" xml:space="preserve">
+    <value>Ballast Type</value>
+  </data>
+  <data name="CarLoadStatus" xml:space="preserve">
+    <value>Car Load Status</value>
+  </data>
+  <data name="CauseCode" xml:space="preserve">
+    <value>Cause Code</value>
+  </data>
+  <data name="CircadianCauseCode" xml:space="preserve">
+    <value>Circadian Disruption cannot be blank based on the Cause Code indicated.</value>
+  </data>
+  <data name="CircadianDisruption" xml:space="preserve">
+    <value>Circadian Disruption</value>
+  </data>
+  <data name="CityMissing" xml:space="preserve">
+    <value>Nearest Town/City is missing data, cannot be blank.</value>
+  </data>
+  <data name="Class" xml:space="preserve">
+    <value>Class</value>
+  </data>
+  <data name="Class1" xml:space="preserve">
+    <value>Class1</value>
+  </data>
+  <data name="ClassMissing" xml:space="preserve">
+    <value>Class is missing data, cannot be blank.</value>
+  </data>
+  <data name="CollisionAfterDerailment" xml:space="preserve">
+    <value>Collision After Derailment</value>
+  </data>
+  <data name="ConsigneeName" xml:space="preserve">
+    <value>Consignee Name/Loc</value>
+  </data>
+  <data name="Crashworthiness" xml:space="preserve">
+    <value>Crashworthiness</value>
+  </data>
+  <data name="CrashworthinessInformationAvailable" xml:space="preserve">
+    <value>Crashworthiness Information Available</value>
+  </data>
+  <data name="CrewMemberCauseCode" xml:space="preserve">
+    <value>Crew Member Type cannot be blank based on the Cause Code indicated.</value>
+  </data>
+  <data name="CrewMemberType" xml:space="preserve">
+    <value>Crew Member Type</value>
+  </data>
+  <data name="CrewWorkload" xml:space="preserve">
+    <value>Crew/Workload</value>
+  </data>
+  <data name="Crossing" xml:space="preserve">
+    <value>Crossing</value>
+  </data>
+  <data name="CrossingLocation" xml:space="preserve">
+    <value>Crossing Location</value>
+  </data>
+  <data name="CrossingType" xml:space="preserve">
+    <value>Crossing Type</value>
+  </data>
+  <data name="CrossingVehicle" xml:space="preserve">
+    <value>Crossing Vehicle</value>
+  </data>
+  <data name="CurvatureDegree" xml:space="preserve">
+    <value>Curvature Degree</value>
+  </data>
+  <data name="DamageLocation" xml:space="preserve">
+    <value>Damage Location</value>
+  </data>
+  <data name="DataMissingAccIncType" xml:space="preserve">
+    <value>Data Missing according to Accident/Incident Type.</value>
+  </data>
+  <data name="DataMissingAccIncTypeCauseCode" xml:space="preserve">
+    <value>Data Missing according to Accident/Incident Type and Cause Code.</value>
+  </data>
+  <data name="DataMissingAccIncTypeTrespasser" xml:space="preserve">
+    <value>Data Missing based on Accident/Indicent Type of Trespasser.</value>
+  </data>
+  <data name="DataMissingCrossingImpactType" xml:space="preserve">
+    <value>Data Missing according to Crossing Impact type.</value>
+  </data>
+  <data name="DataMissingCrossingType" xml:space="preserve">
+    <value>Data Missing according to Crossing type.</value>
+  </data>
+  <data name="DataMissingDeployed" xml:space="preserve">
+    <value>Data missing according to the Deployed Indicator.</value>
+  </data>
+  <data name="DataMissingDGRS" xml:space="preserve">
+    <value>Data Missing according to DG indicators for the Rolling Stock.</value>
+  </data>
+  <data name="DataMissingDriverVisibility" xml:space="preserve">
+    <value>Driver Visibility is missing data.</value>
+  </data>
+  <data name="DataMissingDriverVisibilityObstrType" xml:space="preserve">
+    <value>Driver Visibility Obstruction Type is missing data.</value>
+  </data>
+  <data name="DataMissingFence" xml:space="preserve">
+    <value>Data Missing based on Fence indicator.</value>
+  </data>
+  <data name="DataMissingFuelLost" xml:space="preserve">
+    <value>Data missing according to Fuel Lost Indicator.</value>
+  </data>
+  <data name="DataMissingImpactType" xml:space="preserve">
+    <value>Data Missing according to Crossing Impact type.</value>
+  </data>
+  <data name="DataMissingInjuries" xml:space="preserve">
+    <value>Data Missing according to Injuries Indicator.</value>
+  </data>
+  <data name="DataMissingOccClass" xml:space="preserve">
+    <value>Data missing according to the Occurrence Class.</value>
+  </data>
+  <data name="DataMissingRSType" xml:space="preserve">
+    <value>Data missing according to Rolling Stock Type.</value>
+  </data>
+  <data name="DataMissingSignCondition" xml:space="preserve">
+    <value>Data Missing based on Sign Condition indicator.</value>
+  </data>
+  <data name="DataMissingTrackAlign" xml:space="preserve">
+    <value>Data Missing According to Track Alignment (Curvature).</value>
+  </data>
+  <data name="DataMissingVehicleDG" xml:space="preserve">
+    <value>Data Missing according to Vehicle Carrying DG.</value>
+  </data>
+  <data name="DataMissingVehicleInvolved" xml:space="preserve">
+    <value>Data Missing based on Vehicle Involved indicator.</value>
+  </data>
+  <data name="DataMissingVisibilityObstructed" xml:space="preserve">
+    <value>Data missing according to the Train Operator Visibility Obstructed Indicator.</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="DateMissing" xml:space="preserve">
+    <value>Date is missing data, cannot be blank.</value>
+  </data>
+  <data name="DeployedIndicator" xml:space="preserve">
+    <value>Deployed Indicator</value>
+  </data>
+  <data name="DeployedMissing" xml:space="preserve">
+    <value>Deployed Indicator is missing data, cannot be blank.</value>
+  </data>
+  <data name="DerailedRS" xml:space="preserve">
+    <value>Derailed RS</value>
+  </data>
+  <data name="DerailedRSIndicator" xml:space="preserve">
+    <value>Derailed RS Indicator</value>
+  </data>
+  <data name="DerailedRSMissing" xml:space="preserve">
+    <value>Derailed RS Indicator is missing data, cannot be blank.</value>
+  </data>
+  <data name="DGCargo" xml:space="preserve">
+    <value>DG Cargo</value>
+  </data>
+  <data name="DGCarsIndicator" xml:space="preserve">
+    <value>DG Cars Indicator</value>
+  </data>
+  <data name="DGCarsInvolved" xml:space="preserve">
+    <value>DG Cars Involved</value>
+  </data>
+  <data name="DGCarsInvolvedIndicator" xml:space="preserve">
+    <value>DG Cars Involved Indicator</value>
+  </data>
+  <data name="DGCarsMissing" xml:space="preserve">
+    <value>DG Cars Involved Indicator is missing data, cannot be blank.</value>
+  </data>
+  <data name="DGProductType" xml:space="preserve">
+    <value>DG Product Type</value>
+  </data>
+  <data name="DGReleasedCarIndicator" xml:space="preserve">
+    <value>DG Released Car Indicator</value>
+  </data>
+  <data name="DGReleasedCars" xml:space="preserve">
+    <value>DG Released Cars</value>
+  </data>
+  <data name="DGReleasedIndicator" xml:space="preserve">
+    <value>DG Released Indicator</value>
+  </data>
+  <data name="DiscoveredBy" xml:space="preserve">
+    <value>Discovered By</value>
+  </data>
+  <data name="DriverAction" xml:space="preserve">
+    <value>Driver Action</value>
+  </data>
+  <data name="DriverVisibilityObstructedIndicator" xml:space="preserve">
+    <value>Driver Visibility Obstructed Indicator</value>
+  </data>
+  <data name="EaseOfEgress" xml:space="preserve">
+    <value>Ease of Egress</value>
+  </data>
+  <data name="EnvironmentalConditions" xml:space="preserve">
+    <value>Environmental Conditions</value>
+  </data>
+  <data name="Equipment" xml:space="preserve">
+    <value>Equipment</value>
+  </data>
+  <data name="EvacuationEgressRS" xml:space="preserve">
+    <value>Evacuation/Egress from R/S</value>
+  </data>
+  <data name="ExplosionIndicator" xml:space="preserve">
+    <value>Explosion Indicator</value>
+  </data>
+  <data name="ExplosionMissing" xml:space="preserve">
+    <value>Explosion Indicator is missing data, cannot be blank.</value>
+  </data>
+  <data name="FenceCondition" xml:space="preserve">
+    <value>Fence Condition</value>
+  </data>
+  <data name="FireIndicator" xml:space="preserve">
+    <value>Fire Indicator</value>
+  </data>
+  <data name="FireMissing" xml:space="preserve">
+    <value>Fire Indicator is missing data, cannot be blank.</value>
+  </data>
+  <data name="FrogType" xml:space="preserve">
+    <value>Frog Type</value>
+  </data>
+  <data name="FuelLostIndicator" xml:space="preserve">
+    <value>Propellant or Fuel Lost Indicator</value>
+  </data>
+  <data name="FuelMissing" xml:space="preserve">
+    <value>Propellant or Fuel Lost Indicator is missing data, cannot be blank.</value>
+  </data>
+  <data name="Geometry" xml:space="preserve">
+    <value>Geometry</value>
+  </data>
+  <data name="GreaterThan0" xml:space="preserve">
+    <value>Must be greater than 0.</value>
+  </data>
+  <data name="GreaterThan0AccIncType" xml:space="preserve">
+    <value>Must be greater than 0 based on Accident/Incident Type</value>
+  </data>
+  <data name="GreaterThan0DerailedRS" xml:space="preserve">
+    <value>Must be greater than 0 based on Derailed R/S Indicator.</value>
+  </data>
+  <data name="GreaterThan0DGReleased" xml:space="preserve">
+    <value>Must be greater than 0 based on DG Released Car Indicator.</value>
+  </data>
+  <data name="GreaterThan0DGRS" xml:space="preserve">
+    <value>Must be greater than 0 according to DG indicators for the Rolling Stock.</value>
+  </data>
+  <data name="HoursAwake" xml:space="preserve">
+    <value>Hours Awake</value>
+  </data>
+  <data name="HowWasFuelLost" xml:space="preserve">
+    <value>How was Fuel Lost</value>
+  </data>
+  <data name="HrsAwakeCauseCode" xml:space="preserve">
+    <value>Hours Awake cannot be blank based on the Cause Code indicated.</value>
+  </data>
+  <data name="HrsDutyCauseCode" xml:space="preserve">
+    <value>Hrs on Duty/Call cannot be blank based on the Cause Code indicated.</value>
+  </data>
+  <data name="HrsOnDuty" xml:space="preserve">
+    <value>Hrs on Duty/Call</value>
+  </data>
+  <data name="HrsWorked3DaysCauseCode" xml:space="preserve">
+    <value>Hrs Worked Last 3 days cannot be blank based on the Cause Code indicated.</value>
+  </data>
+  <data name="HrsWorkedCauseCode" xml:space="preserve">
+    <value>Hrs Worked Last 24 hrs cannot be blank based on the Cause Code indicated.</value>
+  </data>
+  <data name="HrsWorkedLast24hrs" xml:space="preserve">
+    <value>Hrs Worked Last 24 hrs</value>
+  </data>
+  <data name="HrsWorkedLast3days" xml:space="preserve">
+    <value>Hrs Worked Last 3 days</value>
+  </data>
+  <data name="ImpactType" xml:space="preserve">
+    <value>Impact Type</value>
+  </data>
+  <data name="Injuries" xml:space="preserve">
+    <value>Injuries</value>
+  </data>
+  <data name="InjuriesIndicator" xml:space="preserve">
+    <value>Injuries Indicator</value>
+  </data>
+  <data name="InjuriesMissing" xml:space="preserve">
+    <value>Injuries Indicator is missing data, cannot be blank.</value>
+  </data>
+  <data name="InspectionHistory" xml:space="preserve">
+    <value>Inspection History</value>
+  </data>
+  <data name="InsulatedIndicator" xml:space="preserve">
+    <value>Insulated Indicator</value>
+  </data>
+  <data name="InvalidDataAccIncType" xml:space="preserve">
+    <value>Invalid data according to Accident/Incident Type</value>
+  </data>
+  <data name="InvalidDataAccIncTypeTotalRSInvolved" xml:space="preserve">
+    <value>Total number of rolling stock is greater than 2. Accident/Incident Type cannot be an Incident.</value>
+  </data>
+  <data name="InvalidDataCollision" xml:space="preserve">
+    <value>Invalid data according to Collision After Derailment indicator.</value>
+  </data>
+  <data name="InvalidDataDGCars" xml:space="preserve">
+    <value>Invalid data according to DG Cars Involved Indicator</value>
+  </data>
+  <data name="InvalidDataDGReleased" xml:space="preserve">
+    <value>Invalid data according to DG Released Car Indicator.</value>
+  </data>
+  <data name="InvalidDataInjuries" xml:space="preserve">
+    <value>Invalid data according to Injuries Indicator.</value>
+  </data>
+  <data name="InvalidDataOccType" xml:space="preserve">
+    <value>Invalid data according to Occurrence Type</value>
+  </data>
+  <data name="InvalidDataTrainType" xml:space="preserve">
+    <value>Invalid data according to Train Type/RS Type.</value>
+  </data>
+  <data name="InvalidNoOfCarsTrainType" xml:space="preserve">
+    <value>Invalid # of cars for Train Type.</value>
+  </data>
+  <data name="InvalidWatchlistCheckBoxes" xml:space="preserve">
+    <value>Invalid value for Securement, Switching, or Loss of Control.</value>
+  </data>
+  <data name="LeakType" xml:space="preserve">
+    <value>Leak Type</value>
+  </data>
+  <data name="MandatoryDataMissing" xml:space="preserve">
+    <value>Mandatory Data Missing</value>
+  </data>
+  <data name="MethodTrainControl" xml:space="preserve">
+    <value>Method of Train Control</value>
+  </data>
+  <data name="MissingRSDerailed" xml:space="preserve">
+    <value>Missing R/S record with Derailed R/S Indicator based on Accident/Incident Type.</value>
+  </data>
+  <data name="MissingRSDGCar" xml:space="preserve">
+    <value>Missing R/S record with a DG Car Indicator based on Accident/Incident Type.</value>
+  </data>
+  <data name="MissingRSDGCarOccDG" xml:space="preserve">
+    <value>Missing R/S record with DG Car Indicator based on Occurrence DG Cars Involved.</value>
+  </data>
+  <data name="MissingRSDGReleased" xml:space="preserve">
+    <value>Missing R/S record with DG Released Indicator based on Occurrence DG Release Car Indicator.</value>
+  </data>
+  <data name="NearestTown" xml:space="preserve">
+    <value>Nearest Town/City</value>
+  </data>
+  <data name="NoDataAccIncType" xml:space="preserve">
+    <value>No Data should be specified according to Accident/Incident Type.</value>
+  </data>
+  <data name="NoDataAreaEvac" xml:space="preserve">
+    <value>No Data should be specified according to Area Evacuated indicator.</value>
+  </data>
+  <data name="NoDriverActionAbandonedVehicle" xml:space="preserve">
+    <value>There cannot be driver action for an abandoned vehicle.</value>
+  </data>
+  <data name="NoOfCars" xml:space="preserve">
+    <value># of Cars</value>
+  </data>
+  <data name="NoOfCarsNoOfLocomotives" xml:space="preserve">
+    <value># of Cars and # of Locomotives</value>
+  </data>
+  <data name="NoOfCarsOrLocoGreaterThan0" xml:space="preserve">
+    <value>At least one of # of Cars and # of Locomotives must be greater than 0.</value>
+  </data>
+  <data name="NoOfDGProductsInvolved" xml:space="preserve">
+    <value># of DG Products Involved</value>
+  </data>
+  <data name="NoOfDGProductsReleased" xml:space="preserve">
+    <value># of DG Products Released</value>
+  </data>
+  <data name="NoOfFastenersPerTie" xml:space="preserve">
+    <value># Fasteners Per Tie</value>
+  </data>
+  <data name="NoOfTracks" xml:space="preserve">
+    <value># of Tracks</value>
+  </data>
+  <data name="NoOfTracksInvolved" xml:space="preserve">
+    <value># of Tracks Involved</value>
+  </data>
+  <data name="NoOfTrainsInvolved" xml:space="preserve">
+    <value># of Trains Involved</value>
+  </data>
+  <data name="NoOfVehiclesInvolved" xml:space="preserve">
+    <value># of Vehicles Involved</value>
+  </data>
+  <data name="NoPersonsEvacuated" xml:space="preserve">
+    <value># Persons Evacuated</value>
+  </data>
+  <data name="NotificationDetails" xml:space="preserve">
+    <value>Notification Details</value>
+  </data>
+  <data name="NoTrainsInvolved" xml:space="preserve">
+    <value># Trains Involved</value>
+  </data>
+  <data name="NoTrainsMissing" xml:space="preserve">
+    <value># Trains Involved is missing data, cannot be blank.</value>
+  </data>
+  <data name="NumberOfTrainsMismatch" xml:space="preserve">
+    <value>The # of trains entered must match the # of trains involved.</value>
+  </data>
+  <data name="NumberTiesPer100ft" xml:space="preserve">
+    <value>Number Ties per 100 ft</value>
+  </data>
+  <data name="ObstructionType" xml:space="preserve">
+    <value>Obstruction Type</value>
+  </data>
+  <data name="OccSummaryMissing" xml:space="preserve">
+    <value>Occurrence Summary is missing data, cannot be blank.</value>
+  </data>
+  <data name="Occurrence" xml:space="preserve">
+    <value>Occurrence</value>
+  </data>
+  <data name="OccurrenceSummary" xml:space="preserve">
+    <value>Occurrence Summary</value>
+  </data>
+  <data name="OccurrenceType" xml:space="preserve">
+    <value>Occurrence Type</value>
+  </data>
+  <data name="OneRSDGLeaker" xml:space="preserve">
+    <value>There can be only 1 R/S for a DG Leaker Incident.</value>
+  </data>
+  <data name="Only1Train" xml:space="preserve">
+    <value>Only 1 train should be entered.</value>
+  </data>
+  <data name="Only1TrainCollisionType" xml:space="preserve">
+    <value>Only 1 Train should be entered according to Collision Type.</value>
+  </data>
+  <data name="OnSite" xml:space="preserve">
+    <value>On Site</value>
+  </data>
+  <data name="PrimaryCauseCode" xml:space="preserve">
+    <value>Primary Cause Code</value>
+  </data>
+  <data name="ProductName" xml:space="preserve">
+    <value>Product Name</value>
+  </data>
+  <data name="Province" xml:space="preserve">
+    <value>Province</value>
+  </data>
+  <data name="ProvinceMissing" xml:space="preserve">
+    <value>Province is missing data, cannot be blank.</value>
+  </data>
+  <data name="QualityOfSleep" xml:space="preserve">
+    <value>Quality of Sleep</value>
+  </data>
+  <data name="QualitySleepCauseCode" xml:space="preserve">
+    <value>Quality of Sleep cannot be blank based on the Cause Code indicated.</value>
+  </data>
+  <data name="QuantityCarried" xml:space="preserve">
+    <value>Quantity Carried</value>
+  </data>
+  <data name="QuantityRate" xml:space="preserve">
+    <value>Quantity/Rate</value>
+  </data>
+  <data name="Rail" xml:space="preserve">
+    <value>Rail</value>
+  </data>
+  <data name="RailManufacturer" xml:space="preserve">
+    <value>Rail Manufacturer</value>
+  </data>
+  <data name="RailManufacturerDate" xml:space="preserve">
+    <value>Rail Manufacturer Date</value>
+  </data>
+  <data name="RailType" xml:space="preserve">
+    <value>Rail Type</value>
+  </data>
+  <data name="RailWeight" xml:space="preserve">
+    <value>Rail Weight</value>
+  </data>
+  <data name="ReleaseLocation" xml:space="preserve">
+    <value>Release Location</value>
+  </data>
+  <data name="ReleaseQuantityRate" xml:space="preserve">
+    <value>Release Quantity/Rate</value>
+  </data>
+  <data name="ReleaseType" xml:space="preserve">
+    <value>Release Type</value>
+  </data>
+  <data name="RemainingCargoOffloaded" xml:space="preserve">
+    <value>Remaining Cargo Offloaded</value>
+  </data>
+  <data name="ReportedBy" xml:space="preserve">
+    <value>Reported By</value>
+  </data>
+  <data name="ReportedByMissing" xml:space="preserve">
+    <value>Reported By is missing data, cannot be blank.</value>
+  </data>
+  <data name="ReportedCo" xml:space="preserve">
+    <value>Reported Co</value>
+  </data>
+  <data name="ReportedCoMissing" xml:space="preserve">
+    <value>Reported Co is missing data, cannot be blank.</value>
+  </data>
+  <data name="ReportedDate" xml:space="preserve">
+    <value>Reported Date</value>
+  </data>
+  <data name="ReportedDateMissing" xml:space="preserve">
+    <value>Reported Date is missing data, cannot be blank.</value>
+  </data>
+  <data name="ReportedTakenBy" xml:space="preserve">
+    <value>Reported Taken By</value>
+  </data>
+  <data name="ReportedTakenByMissing" xml:space="preserve">
+    <value>Reported Taken By is missing data, cannot be blank.</value>
+  </data>
+  <data name="ReportedTime" xml:space="preserve">
+    <value>Reported Time</value>
+  </data>
+  <data name="ReportedTimeMissing" xml:space="preserve">
+    <value>Reported Time is missing data, cannot be blank.</value>
+  </data>
+  <data name="ResponsibleRegion" xml:space="preserve">
+    <value>Responsible Region</value>
+  </data>
+  <data name="ResponsibleRegionMissing" xml:space="preserve">
+    <value>Responsible Region is missing data, cannot be blank.</value>
+  </data>
+  <data name="RiskOfCollision" xml:space="preserve">
+    <value>Risk of Collision</value>
+  </data>
+  <data name="RollingStock" xml:space="preserve">
+    <value>Rolling Stock</value>
+  </data>
+  <data name="RollingStocks" xml:space="preserve">
+    <value>Rolling Stocks</value>
+  </data>
+  <data name="RollingStockType" xml:space="preserve">
+    <value>Rolling Stock Type</value>
+  </data>
+  <data name="RSEvacuation" xml:space="preserve">
+    <value>R/S Evacuation</value>
+  </data>
+  <data name="RSInitial" xml:space="preserve">
+    <value>R/S Initial</value>
+  </data>
+  <data name="RSNo" xml:space="preserve">
+    <value>R/S No.</value>
+  </data>
+  <data name="RSPosition" xml:space="preserve">
+    <value>R/S Position</value>
+  </data>
+  <data name="RunawayRollingStockIndicator" xml:space="preserve">
+    <value>Runaway Rolling Stock Indicator</value>
+  </data>
+  <data name="ShipperName" xml:space="preserve">
+    <value>Shipper Name/Loc</value>
+  </data>
+  <data name="ShippingType" xml:space="preserve">
+    <value>Shipping Type</value>
+  </data>
+  <data name="SignCondition" xml:space="preserve">
+    <value>Sign Condition</value>
+  </data>
+  <data name="SleepDebt" xml:space="preserve">
+    <value>Sleep Debt</value>
+  </data>
+  <data name="SleepDebtCauseCode" xml:space="preserve">
+    <value>Sleep Debt cannot be blank based on the Cause Code indicated.</value>
+  </data>
+  <data name="SleepLast72CauseCode" xml:space="preserve">
+    <value>Sleep in last 72 Hours cannot be blank based on the Cause Code indicated.</value>
+  </data>
+  <data name="SleepLast72Hours" xml:space="preserve">
+    <value>Sleep in last 72 Hours</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Station (Railway)</value>
+  </data>
+  <data name="StationMissing" xml:space="preserve">
+    <value>Station (Railway) is missing data, cannot be blank.</value>
+  </data>
+  <data name="StreetName" xml:space="preserve">
+    <value>Street Name</value>
+  </data>
+  <data name="SubdMileage" xml:space="preserve">
+    <value>Subdivision Mileage</value>
+  </data>
+  <data name="SubdMileageMissing" xml:space="preserve">
+    <value>Subdivision Mileage has to be between the Subdivision's Starting and End mileage.</value>
+  </data>
+  <data name="SubdName" xml:space="preserve">
+    <value>Subdivision Name</value>
+  </data>
+  <data name="SubdNameMissing" xml:space="preserve">
+    <value>Subdivision Name is missing data, cannot be blank.</value>
+  </data>
+  <data name="SubdOwner" xml:space="preserve">
+    <value>Subdivision Owner</value>
+  </data>
+  <data name="SubdOwnerMissing" xml:space="preserve">
+    <value>Subdivision Owner is missing data, cannot be blank.</value>
+  </data>
+  <data name="SubgradeType" xml:space="preserve">
+    <value>Subgrade Type</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Summary</value>
+  </data>
+  <data name="SwitchPosition" xml:space="preserve">
+    <value>Switch Position</value>
+  </data>
+  <data name="SwitchType" xml:space="preserve">
+    <value>Switch Type</value>
+  </data>
+  <data name="TankCarDamage" xml:space="preserve">
+    <value>Tank Car Damage</value>
+  </data>
+  <data name="TankSpec" xml:space="preserve">
+    <value>Tank Spec.</value>
+  </data>
+  <data name="TankSpecInit" xml:space="preserve">
+    <value>Tank Spec. Initial</value>
+  </data>
+  <data name="TCNo" xml:space="preserve">
+    <value>TC No</value>
+  </data>
+  <data name="TeamRoles" xml:space="preserve">
+    <value>Team Roles</value>
+  </data>
+  <data name="TempCauseCode" xml:space="preserve">
+    <value>The cause code selected is intended for use as a temporary code. A more specific cause code must be selected or added.</value>
+  </data>
+  <data name="TieMaterialType" xml:space="preserve">
+    <value>Tie Material Type</value>
+  </data>
+  <data name="Tieplates" xml:space="preserve">
+    <value>Tieplates</value>
+  </data>
+  <data name="TiePlateSize" xml:space="preserve">
+    <value>Tie Plate Size</value>
+  </data>
+  <data name="TiePlateType" xml:space="preserve">
+    <value>Tie Plate Type</value>
+  </data>
+  <data name="TieSize" xml:space="preserve">
+    <value>Tie Size</value>
+  </data>
+  <data name="Time" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="TimeLastSleepCauseCode" xml:space="preserve">
+    <value>Time Since Last Sleep cannot be blank based on the Cause Code indicated.</value>
+  </data>
+  <data name="TimeMissing" xml:space="preserve">
+    <value>Time is missing data, cannot be blank.</value>
+  </data>
+  <data name="TimeOfDay" xml:space="preserve">
+    <value>Time of Day</value>
+  </data>
+  <data name="TimeOfDayCauseCode" xml:space="preserve">
+    <value>Time of Day cannot be blank based on the Cause Code indicated.</value>
+  </data>
+  <data name="TimeOfSleepPeriodFrom" xml:space="preserve">
+    <value>Time of Sleep Period From</value>
+  </data>
+  <data name="TimeSinceLastSleep" xml:space="preserve">
+    <value>Time Since Last Sleep</value>
+  </data>
+  <data name="TimeSleepFromCauseCode" xml:space="preserve">
+    <value>Time of Sleep Period From cannot be blank based on the Cause Code indicated.</value>
+  </data>
+  <data name="TimetableDirection" xml:space="preserve">
+    <value>Timetable Direction</value>
+  </data>
+  <data name="TimeZone" xml:space="preserve">
+    <value>Time Zone</value>
+  </data>
+  <data name="TimeZoneMissing" xml:space="preserve">
+    <value>Time Zone is missing data, cannot be blank.</value>
+  </data>
+  <data name="TotalInjuries" xml:space="preserve">
+    <value>Total Injuries</value>
+  </data>
+  <data name="TotalRSInvolved" xml:space="preserve">
+    <value>Total RS Involved</value>
+  </data>
+  <data name="TotalRSNoMatch" xml:space="preserve">
+    <value>Total entered does not match the R/S records entered.</value>
+  </data>
+  <data name="Totals" xml:space="preserve">
+    <value>Totals</value>
+  </data>
+  <data name="Track" xml:space="preserve">
+    <value>Track</value>
+  </data>
+  <data name="TrackAlignCauseCode" xml:space="preserve">
+    <value>Track Alignment (Curvature) cannot be blank based on the Cause Code indicated.</value>
+  </data>
+  <data name="TrackAlignment" xml:space="preserve">
+    <value>Track Alignment (Curvature)</value>
+  </data>
+  <data name="TrackFastenerType" xml:space="preserve">
+    <value>Track Fastener Type</value>
+  </data>
+  <data name="TrackGradePerc" xml:space="preserve">
+    <value>Track Grade %</value>
+  </data>
+  <data name="TrackGradient" xml:space="preserve">
+    <value>Track Gradient</value>
+  </data>
+  <data name="TrackNoName" xml:space="preserve">
+    <value>Track No/Name</value>
+  </data>
+  <data name="TrackOwner" xml:space="preserve">
+    <value>Track Owner</value>
+  </data>
+  <data name="TrackType" xml:space="preserve">
+    <value>Track Type</value>
+  </data>
+  <data name="Train" xml:space="preserve">
+    <value>Train</value>
+  </data>
+  <data name="TrainCollisionType" xml:space="preserve">
+    <value>Train Collision Type</value>
+  </data>
+  <data name="TrainDirectionToSwitch" xml:space="preserve">
+    <value>Train Direction to Switch</value>
+  </data>
+  <data name="TrainLength" xml:space="preserve">
+    <value>Train Length</value>
+  </data>
+  <data name="TrainName" xml:space="preserve">
+    <value>Train Name</value>
+  </data>
+  <data name="TrainOperator" xml:space="preserve">
+    <value>Train Operator</value>
+  </data>
+  <data name="Trains" xml:space="preserve">
+    <value>Trains</value>
+  </data>
+  <data name="TrainSpeedGreaterThan0" xml:space="preserve">
+    <value>Train Speed must be greater than 0 for at least one train.</value>
+  </data>
+  <data name="TrainTonnage" xml:space="preserve">
+    <value>Train Tonnage</value>
+  </data>
+  <data name="TrainType" xml:space="preserve">
+    <value>Train Type</value>
+  </data>
+  <data name="Trespasser" xml:space="preserve">
+    <value>Trespasser</value>
+  </data>
+  <data name="TurnoutNo" xml:space="preserve">
+    <value>Turnout No</value>
+  </data>
+  <data name="TwoTrainsMinimum" xml:space="preserve">
+    <value>At least 2 Trains should be entered according to Collision Type.</value>
+  </data>
+  <data name="TwoTrainsMinimumAfterDerail" xml:space="preserve">
+    <value>At least 2 Trains should be entered for Collision After Derailment.</value>
+  </data>
+  <data name="VehicleCarryingDGIndicator" xml:space="preserve">
+    <value>Vehicle Carrying DG Indicator</value>
+  </data>
+  <data name="VehicleInvolvedIndicator" xml:space="preserve">
+    <value>Vehicle Involved Indicator</value>
+  </data>
+  <data name="VehicleReleasedDG" xml:space="preserve">
+    <value>Vehicle Released DG</value>
+  </data>
+  <data name="VehicleType" xml:space="preserve">
+    <value>Vehicle Type</value>
+  </data>
+  <data name="WheelLocation" xml:space="preserve">
+    <value>Wheel Location</value>
+  </data>
+  <data name="WheelLocationCauseCode" xml:space="preserve">
+    <value>Wheel Location cannot be blank based on the Cause Code indicated.</value>
+  </data>
+  <data name="YardName" xml:space="preserve">
+    <value>Yard Name</value>
+  </data>
+  <data name="YardOwner" xml:space="preserve">
+    <value>Yard Owner</value>
+  </data>
+  <data name="YardType" xml:space="preserve">
+    <value>Yard Type</value>
+  </data>
+</root>

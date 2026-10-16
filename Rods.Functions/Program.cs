@@ -1,43 +1,77 @@
-//using Microsoft.AspNetCore.Authentication;
-//using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.Azure.Functions.Worker;
-using Microsoft.Azure.Functions.Worker.Extensions.OpenApi.Extensions;
+using Microsoft.Azure.Functions.Worker.Builder;
+using Microsoft.Azure.Functions.Worker.Extensions.OpenApi;
+using Microsoft.Azure.Functions.Worker.Extensions.OpenApi.Functions;
+using Microsoft.Azure.WebJobs.Extensions.OpenApi.Core.Abstractions;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
 using TSB.RODS.Data;
-//using Microsoft.Identity.Web;
+using TSB.RODS.Data.Core;
+using TSB.RODS.Data.OpenAPIs.CASS;
+using TSB.RODS.Data.OpenAPIs.TimeReporting;
+using TSB.RODS.Data.OpenAPIs.WMM;
+using TSB.RODS.Data.Repositories;
+using TSB.RODS.Data.Utilities;
 
-JsonSerializerSettings jss = new JsonSerializerSettings
+var builder = FunctionsApplication.CreateBuilder(args);
+
+builder.Services.AddSingleton<IOpenApiHttpTriggerContext, OpenApiHttpTriggerContext>();
+builder.Services.AddSingleton<IOpenApiTriggerFunction, OpenApiTriggerFunction>();
+builder.Services.AddApplicationInsightsTelemetryWorkerService();
+builder.Services.ConfigureFunctionsApplicationInsights();
+builder.Services.AddHttpClient<SecurityRepository>();
+builder.Services.AddAutoMapper(_ => { }, typeof(AutoMapperProfile).Assembly);
+builder.Services.AddHttpClient();
+builder.Services.AddHttpClient<ICassServiceClient, CassServiceClient>(client =>
 {
-    ContractResolver = new DefaultContractResolver()
-};
+    client.BaseAddress = new Uri(builder.Configuration["CassBaseUrl"]
+        ?? throw new InvalidOperationException("CassBaseUrl must be configured."));
+});
+builder.Services.AddTransient<CassServiceClient>(provider =>
+    (CassServiceClient)provider.GetRequiredService<ICassServiceClient>());
+builder.Services.AddHttpClient<IWMMServiceClient, WMMServiceClient>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["WmmBaseUrl"]
+        ?? throw new InvalidOperationException("WmmBaseUrl must be configured."));
+});
+builder.Services.AddHttpClient<ITimeReportingServiceClient, TimeReportingServiceClient>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["TimeReportingBaseUrl"]
+        ?? throw new InvalidOperationException("TimeReportingBaseUrl must be configured."));
+});
+var sqlConnection = builder.Configuration.GetConnectionString("RODSAzureDB");
+if (string.IsNullOrWhiteSpace(sqlConnection))
+{
+    throw new InvalidOperationException("Connection string 'RODSAzureDB' must be configured.");
+}
 
+builder.Services.AddDbContext<RodsDbContext>(options =>
+    options.UseSqlServer(sqlConnection,
+        sqlOptions => sqlOptions.EnableRetryOnFailure(3, TimeSpan.FromSeconds(5), null)));
 
-var host = new HostBuilder()
-    .ConfigureFunctionsWorkerDefaults(worker => worker.UseNewtonsoftJson(jss))
-    .ConfigureOpenApi()
-    .ConfigureServices(services =>
-    {
-        services.AddApplicationInsightsTelemetryWorkerService();
-        services.ConfigureFunctionsApplicationInsights();
-        services.AddHttpClient<SecurityRepository>();
-        services.AddDbContext<RodsDbContext>(
-            o => o.UseSqlServer(Environment.GetEnvironmentVariable("RODSDB_CONNECTION_STRING"),
-            builder =>
-            {
-                builder.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null);
-            }));
+builder.Services.AddScoped<TSB.RODS.Data.LookupsRepository>();
+builder.Services.AddScoped<TSBUser>();
+builder.Services.AddScoped<TSB.RODS.Data.Repositories.LookupsRepository>();
+builder.Services.AddScoped<TSBUserRepository>();
+builder.Services.AddScoped<TSB.RODS.Data.Repositories.OccurrenceRepository>();
+builder.Services.AddScoped<BaseRepository>();
+builder.Services.AddScoped<TSB.RODS.Data.Repositories.AdministrationRepository>();
+builder.Services.AddScoped<AdvancedQueryRepository>();
+builder.Services.AddScoped<CassRepository>();
+builder.Services.AddScoped<ComponentsRepository>();
+builder.Services.AddScoped<CrossingsRepository>();
+builder.Services.AddScoped<EnviroConditionRepository>();
+builder.Services.AddScoped<InjuriesRepository>();
+builder.Services.AddScoped<MedicalIndividualRepository>();
+builder.Services.AddScoped<MissingMandatoryRepository>();
+builder.Services.AddScoped<NotificationDetailsRepository>();
+builder.Services.AddScoped<OccEvacuationRepository>();
+builder.Services.AddScoped<ReportsRepository>();
+builder.Services.AddScoped<RollingStockRepository>();
+builder.Services.AddScoped<SubdivisionRepository>();
+builder.Services.AddScoped<SummaryRepository>();
+builder.Services.AddScoped<TracksRepository>();
+builder.Services.AddScoped<TrainRepository>();
+builder.Services.AddScoped<TrespasserRepository>();
+builder.Services.AddScoped<Localization>();
 
-        #region Repositories
-        services.AddScoped<LookupsRepository>();
-        #endregion
-
-    })
-    .Build();
-
-host.Run();
+await builder.Build().RunAsync();

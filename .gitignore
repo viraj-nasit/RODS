@@ -365,8 +365,3 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
-/MARSIS.App/Properties/launchSettings.json
-.vscode/extensions.json
-.vscode/tasks.json
-.vscode/launch.json
-.vscode/settings.json
