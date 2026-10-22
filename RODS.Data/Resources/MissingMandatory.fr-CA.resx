@@ -1,0 +1,930 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AccIncType" xml:space="preserve">
+    <value>Type d'accident/d'incident</value>
+  </data>
+  <data name="AccIncTypeMissing" xml:space="preserve">
+    <value>Données manquantes au type d'accident/d'incident. Le champ ne peut être vide.</value>
+  </data>
+  <data name="ActivityType" xml:space="preserve">
+    <value>Type d'activité</value>
+  </data>
+  <data name="ActivityTypeMissing" xml:space="preserve">
+    <value>Données manquantes au type d'activité. Le champ ne peut être vide.</value>
+  </data>
+  <data name="Allfields" xml:space="preserve">
+    <value>Tous les champs</value>
+  </data>
+  <data name="ApproxTrainSpeed" xml:space="preserve">
+    <value>Vitesse approximative du train</value>
+  </data>
+  <data name="AreaEvacMissing" xml:space="preserve">
+    <value>Données manquantes à l'indicateur de région évacuée. Le champ ne peut être vide.</value>
+  </data>
+  <data name="AreaEvacuatedIndicator" xml:space="preserve">
+    <value>Indicateur de région évacuée</value>
+  </data>
+  <data name="AreaEvacuation" xml:space="preserve">
+    <value>Évacuation des environs</value>
+  </data>
+  <data name="AWD" xml:space="preserve">
+    <value>Dispositif de signalisation automatique</value>
+  </data>
+  <data name="AWDType" xml:space="preserve">
+    <value>Type de dispositif de signalisation automatique</value>
+  </data>
+  <data name="AxleLocation" xml:space="preserve">
+    <value>Emplacement de l'essieu</value>
+  </data>
+  <data name="AxleLocationCauseCode" xml:space="preserve">
+    <value>Selon le code de cause indiqué, le champ pour l'emplacement de l'essieu ne peut être vide.</value>
+  </data>
+  <data name="BallastType" xml:space="preserve">
+    <value>Type de ballast</value>
+  </data>
+  <data name="CarLoadStatus" xml:space="preserve">
+    <value>État du chargement du wagon</value>
+  </data>
+  <data name="CauseCode" xml:space="preserve">
+    <value>Code de cause</value>
+  </data>
+  <data name="CircadianCauseCode" xml:space="preserve">
+    <value>Selon le code de cause indiqué, le champ pour la perturbation du rythme circadien ne peut être vide.</value>
+  </data>
+  <data name="CircadianDisruption" xml:space="preserve">
+    <value>Perturbation du rythme circadien</value>
+  </data>
+  <data name="CityMissing" xml:space="preserve">
+    <value>Données manquantes à la ville/le village le plus près. Le champ ne peut être vide.</value>
+  </data>
+  <data name="Class" xml:space="preserve">
+    <value>Catégorie</value>
+  </data>
+  <data name="Class1" xml:space="preserve">
+    <value>Catégorie 1</value>
+  </data>
+  <data name="ClassMissing" xml:space="preserve">
+    <value>Données manquantes à la catégorie. Le champ ne peut être vide.</value>
+  </data>
+  <data name="CollisionAfterDerailment" xml:space="preserve">
+    <value>Collision après le déraillement</value>
+  </data>
+  <data name="ConsigneeName" xml:space="preserve">
+    <value>Nom/Emplacement du destinataire</value>
+  </data>
+  <data name="Crashworthiness" xml:space="preserve">
+    <value>Résistance aux chocs</value>
+  </data>
+  <data name="CrashworthinessInformationAvailable" xml:space="preserve">
+    <value>Information disponible sur la résistance aux chocs</value>
+  </data>
+  <data name="CrewMemberCauseCode" xml:space="preserve">
+    <value>Selon le code de cause indiqué, le type de membre d'équipe ne peut être vide.</value>
+  </data>
+  <data name="CrewMemberType" xml:space="preserve">
+    <value>Type de membre d'équipe</value>
+  </data>
+  <data name="CrewWorkload" xml:space="preserve">
+    <value>Équipe/Charge de travail</value>
+  </data>
+  <data name="Crossing" xml:space="preserve">
+    <value>Passage à niveau</value>
+  </data>
+  <data name="CrossingLocation" xml:space="preserve">
+    <value>Emplacement du passage à niveau</value>
+  </data>
+  <data name="CrossingType" xml:space="preserve">
+    <value>Type de passage à niveau</value>
+  </data>
+  <data name="CrossingVehicle" xml:space="preserve">
+    <value>Véhicule au passage à niveau</value>
+  </data>
+  <data name="CurvatureDegree" xml:space="preserve">
+    <value>Degré de courbure de voie</value>
+  </data>
+  <data name="DamageLocation" xml:space="preserve">
+    <value>Emplacement des dommages</value>
+  </data>
+  <data name="DataMissingAccIncType" xml:space="preserve">
+    <value>Selon le type d'accident/d'incident, des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingAccIncTypeCauseCode" xml:space="preserve">
+    <value>Selon le type d'accident/d'incident et le code de cause, des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingAccIncTypeTrespasser" xml:space="preserve">
+    <value>Selon le type d'intrus de l'accident/l'incident, des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingCrossingImpactType" xml:space="preserve">
+    <value>Selon le type d'impact au passage à niveau, des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingCrossingType" xml:space="preserve">
+    <value>Selon le type de passage à niveau, des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingDeployed" xml:space="preserve">
+    <value>Selon l'indicateur d'envoi sur les lieux, des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingDGRS" xml:space="preserve">
+    <value>Selon les indicateurs de marchandises dangereuses pour le matériel roulant, des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingDriverVisibility" xml:space="preserve">
+    <value>Des données sont manquantes pour la visibilitée du conducteur.</value>
+  </data>
+  <data name="DataMissingDriverVisibilityObstrType" xml:space="preserve">
+    <value>Des données sont manquantes pour le type d'obstruction de la visibilitée.</value>
+  </data>
+  <data name="DataMissingFence" xml:space="preserve">
+    <value>Selon l'indicateur de clôture, des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingFuelLost" xml:space="preserve">
+    <value>Selon l'indicateur de carburant perdu, des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingImpactType" xml:space="preserve">
+    <value>Selon le type d'impact au passage à niveau, des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingInjuries" xml:space="preserve">
+    <value>Selon l'indicateur de blessures, des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingOccClass" xml:space="preserve">
+    <value>Selon la catégorie de l'événement, des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingRSType" xml:space="preserve">
+    <value>Selon le type de matériel roulant, des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingSignCondition" xml:space="preserve">
+    <value>Selon l'indicateur de l'état du panneau, des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingTrackAlign" xml:space="preserve">
+    <value>Selon l'alignement de la voie (courbure), des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingVehicleDG" xml:space="preserve">
+    <value>Selon les véhicles transportant des marchandises dangereuses, des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingVehicleInvolved" xml:space="preserve">
+    <value>Selon l'indicateur de véhicule impliqué, des données sont manquantes.</value>
+  </data>
+  <data name="DataMissingVisibilityObstructed" xml:space="preserve">
+    <value>Selon l'indicateur de visibilité du mécanicien obstruée, des données sont manquantes.</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="DateMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour la date. Le champ ne peut être vide.</value>
+  </data>
+  <data name="DeployedIndicator" xml:space="preserve">
+    <value>Indicateur d'envoi sur les lieux</value>
+  </data>
+  <data name="DeployedMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour l'indicateur d'envoi sur les lieux. Le champ ne peut être vide.</value>
+  </data>
+  <data name="DerailedRS" xml:space="preserve">
+    <value>Matériel roulant déraillé</value>
+  </data>
+  <data name="DerailedRSIndicator" xml:space="preserve">
+    <value>Indicateur de matériel roulant déraillé</value>
+  </data>
+  <data name="DerailedRSMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour l'indicateur de matériel roulant déraillé. Le champ ne peut être vide.</value>
+  </data>
+  <data name="DGCargo" xml:space="preserve">
+    <value>Chargement de marchandises dangereuses</value>
+  </data>
+  <data name="DGCarsIndicator" xml:space="preserve">
+    <value>Indicateur de wagons de marchandises dangereuses</value>
+  </data>
+  <data name="DGCarsInvolved" xml:space="preserve">
+    <value>Wagons de marchandises dangereuses impliqués</value>
+  </data>
+  <data name="DGCarsInvolvedIndicator" xml:space="preserve">
+    <value>Indicateur de wagons de marchandises dangereuses impliqués</value>
+  </data>
+  <data name="DGCarsMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour l'indicateur de wagons de marchandises dangereuses impliqués. Le champ ne peut être vide.</value>
+  </data>
+  <data name="DGProductType" xml:space="preserve">
+    <value>Type de marchandises dangereuses</value>
+  </data>
+  <data name="DGReleasedCarIndicator" xml:space="preserve">
+    <value>Indicateur de wagons avec déversement de marchandises dangereuses</value>
+  </data>
+  <data name="DGReleasedCars" xml:space="preserve">
+    <value>Wagons avec déversement de marchandises dangereuses</value>
+  </data>
+  <data name="DGReleasedCarsGreaterDGInvolvedReq" xml:space="preserve">
+    <value>Le nombre de wagons avec dév. de MD ne peut pas être plus grand que le nombre de wagons de MD impliqués.</value>
+  </data>
+  <data name="DGReleasedIndicator" xml:space="preserve">
+    <value>Indicateur de déversement de marchandises dangereuses</value>
+  </data>
+  <data name="DiscoveredBy" xml:space="preserve">
+    <value>Découvert par</value>
+  </data>
+  <data name="DriverAction" xml:space="preserve">
+    <value>Comportement du conducteur</value>
+  </data>
+  <data name="DriverVisibilityObstructedIndicator" xml:space="preserve">
+    <value>Indicateur de visibilité du conducteur obstruée</value>
+  </data>
+  <data name="EaseOfEgress" xml:space="preserve">
+    <value>Facilité de sortie</value>
+  </data>
+  <data name="EnvironmentalConditions" xml:space="preserve">
+    <value>Conditions environnementales</value>
+  </data>
+  <data name="Equipment" xml:space="preserve">
+    <value>Équipement</value>
+  </data>
+  <data name="EvacuationEgressRS" xml:space="preserve">
+    <value>Évacuation/Sortie du matériel roulant</value>
+  </data>
+  <data name="ExplosionIndicator" xml:space="preserve">
+    <value>Indicateur d'explosion</value>
+  </data>
+  <data name="ExplosionMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour l'indicateur d'explosion. Le champ ne peut être vide.</value>
+  </data>
+  <data name="FenceCondition" xml:space="preserve">
+    <value>État de la clôture</value>
+  </data>
+  <data name="FireIndicator" xml:space="preserve">
+    <value>Indicateur d'incendie</value>
+  </data>
+  <data name="FireMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour l'indicateur d'incendie. Le champ ne peut être vide.</value>
+  </data>
+  <data name="FrogType" xml:space="preserve">
+    <value>Type de coeur de croisement</value>
+  </data>
+  <data name="FuelLostIndicator" xml:space="preserve">
+    <value>Indicateur de propergol ou carburant déversé</value>
+  </data>
+  <data name="FuelMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour l'indicateur de propergol ou carburant déversé. Le champ ne peut être vide.</value>
+  </data>
+  <data name="Geometry" xml:space="preserve">
+    <value>Géométrie</value>
+  </data>
+  <data name="GreaterThan0" xml:space="preserve">
+    <value>Le nombre doit être supérieur à 0.</value>
+  </data>
+  <data name="GreaterThan0AccIncType" xml:space="preserve">
+    <value>Selon le type d'accident/d'incident, le nombre doit être supérieur à 0.</value>
+  </data>
+  <data name="GreaterThan0DerailedRS" xml:space="preserve">
+    <value>Selon l'indicateur de matériel roulant déraillé, le nombre doit être supérieur à 0.</value>
+  </data>
+  <data name="GreaterThan0DGReleased" xml:space="preserve">
+    <value>Selon l'indicateur de wagons avec déversement de marchandises dangereuses, le nombre doit être supérieur à 0.</value>
+  </data>
+  <data name="GreaterThan0DGRS" xml:space="preserve">
+    <value>Selon les indicateurs de marchandises dangereuses pour le matériel roulant, le nombre doit être supérieur à 0.</value>
+  </data>
+  <data name="HoursAwake" xml:space="preserve">
+    <value>Heures d'éveil</value>
+  </data>
+  <data name="HowWasFuelLost" xml:space="preserve">
+    <value>De quelle façon le carburant a été perdu</value>
+  </data>
+  <data name="HrsAwakeCauseCode" xml:space="preserve">
+    <value>Selon le code de cause indiqué, le champ pour le nombre d'heures d'éveil ne peut être vide.</value>
+  </data>
+  <data name="HrsDutyCauseCode" xml:space="preserve">
+    <value>Selon le code de cause indiqué, le champ pour le nombre d'heures en fonction/sur appel ne peut être vide.</value>
+  </data>
+  <data name="HrsOnDuty" xml:space="preserve">
+    <value>Nombre d'heures en fonction/sur appel</value>
+  </data>
+  <data name="HrsWorked3DaysCauseCode" xml:space="preserve">
+    <value>Selon le code de cause indiqué, le champ pour le nombre d'heures travaillées dans les 3 derniers jours ne peut être vide.</value>
+  </data>
+  <data name="HrsWorkedCauseCode" xml:space="preserve">
+    <value>Selon le code de cause indiqué, le champ pour le nombre d'heures travaillées dans les 24 dernières heures ne peut être vide.</value>
+  </data>
+  <data name="HrsWorkedLast24hrs" xml:space="preserve">
+    <value>Heures travaillées dans les 24 dernières heures</value>
+  </data>
+  <data name="HrsWorkedLast3days" xml:space="preserve">
+    <value>Heures travaillées dans les 3 derniers jours.</value>
+  </data>
+  <data name="ImpactType" xml:space="preserve">
+    <value>Type d'impact</value>
+  </data>
+  <data name="Injuries" xml:space="preserve">
+    <value>Blessures</value>
+  </data>
+  <data name="InjuriesIndicator" xml:space="preserve">
+    <value>Indicateur de blessures</value>
+  </data>
+  <data name="InjuriesMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour l'indicateur de blessures. Le champ ne peut être vide.</value>
+  </data>
+  <data name="InspectionHistory" xml:space="preserve">
+    <value>Historique d'inspection</value>
+  </data>
+  <data name="InsulatedIndicator" xml:space="preserve">
+    <value>Indicateur d'isolant</value>
+  </data>
+  <data name="InvalidDataAccIncType" xml:space="preserve">
+    <value>Selon le type d'accident/d'incident, les données ne sont pas valables</value>
+  </data>
+  <data name="InvalidDataAccIncTypeTotalRSInvolved" xml:space="preserve">
+    <value>Le nombre total de matériel roulant est plus grand que 2.  Le type d'accident/d'incident ne peut être un incident.</value>
+  </data>
+  <data name="InvalidDataCollision" xml:space="preserve">
+    <value>Selon l'indicateur de collision après le déraillement, les données ne sont pas valables.</value>
+  </data>
+  <data name="InvalidDataDGCars" xml:space="preserve">
+    <value>Selon l'indicateur de wagons de marchandises dangereuses impliqués, les données ne sont pas valables</value>
+  </data>
+  <data name="InvalidDataDGReleased" xml:space="preserve">
+    <value>Selon l'indicateur de wagons avec déversement de marchandises dangereuses, les données ne sont pas valables.</value>
+  </data>
+  <data name="InvalidDataInjuries" xml:space="preserve">
+    <value>Selon l'indicateur de blessures, les données ne sont pas valables.</value>
+  </data>
+  <data name="InvalidDataOccType" xml:space="preserve">
+    <value>Selon le type d'événement, les données ne sont pas valables.</value>
+  </data>
+  <data name="InvalidDataTrainType" xml:space="preserve">
+    <value>Selon le type de train/matériel roulant, les données ne sont pas valables.</value>
+  </data>
+  <data name="InvalidNoOfCarsTrainType" xml:space="preserve">
+    <value>Selon le type de train, le nombre de wagons n'est pas valable.</value>
+  </data>
+  <data name="InvalidWatchlistCheckBoxes" xml:space="preserve">
+    <value>La valeur n'est pas valide pour Immobilisation, Manœvures, ou Perte de maîtrise</value>
+  </data>
+  <data name="LeakType" xml:space="preserve">
+    <value>Type de fuite</value>
+  </data>
+  <data name="MandatoryDataMissing" xml:space="preserve">
+    <value>Données obligatoires manquantes</value>
+  </data>
+  <data name="MethodTrainControl" xml:space="preserve">
+    <value>Méthode de contrôle du mouvement des trains</value>
+  </data>
+  <data name="MissingRSDerailed" xml:space="preserve">
+    <value>Selon le type d'accident/d'incident, manque l'enregistrement sur le matériel roulant avec l'indicateur de matériel roulant déraillé.</value>
+  </data>
+  <data name="MissingRSDGCar" xml:space="preserve">
+    <value>Selon le type d'accident/d'incident, manque l'enregistrement sur le matériel roulant avec l'indicateur de wagons de marchandises dangereuses.</value>
+  </data>
+  <data name="MissingRSDGCarOccDG" xml:space="preserve">
+    <value>Selon les wagons de marchandises dangereuses impliqués, manque l'enregistremenet sur le matériel roulant avec les wagons de marchandises dangereuses.</value>
+  </data>
+  <data name="MissingRSDGReleased" xml:space="preserve">
+    <value>Selon l'indicateur de wagons avec déversement de marchandises dangereuses, manque l'enregistrement sur le matériel roulant avec l'indicateur de marchandises dangereuses déversées.</value>
+  </data>
+  <data name="NearestTown" xml:space="preserve">
+    <value>Village/Ville le plus près</value>
+  </data>
+  <data name="NoDataAccIncType" xml:space="preserve">
+    <value>Selon le type d'accident/d'incident, aucune donnée ne devrait être précisée.</value>
+  </data>
+  <data name="NoDataAreaEvac" xml:space="preserve">
+    <value>Selon l'indicateur de la région évacuée, aucune donnée ne devrait être précisée.</value>
+  </data>
+  <data name="NoDriverActionAbandonedVehicle" xml:space="preserve">
+    <value>Il ne peut y avoir de comportement du conducteur lorsqu'il s'agit d'un véhicule abandonné.</value>
+  </data>
+  <data name="NoOfCars" xml:space="preserve">
+    <value>Nombre de wagons</value>
+  </data>
+  <data name="NoOfCarsNoOfLocomotives" xml:space="preserve">
+    <value>Nombre de wagons et nombre  de locomotives</value>
+  </data>
+  <data name="NoOfCarsOrLocoGreaterThan0" xml:space="preserve">
+    <value>Au moins un des nombres de wagons et nombres de locomotives doit être supérieur à 0.</value>
+  </data>
+  <data name="NoOfDGProductsInvolved" xml:space="preserve">
+    <value>Nombre de marchandises dangereuses impliquées</value>
+  </data>
+  <data name="NoOfDGProductsReleased" xml:space="preserve">
+    <value>Nombre de marchandises dangereuses déversées.</value>
+  </data>
+  <data name="NoOfFastenersPerTie" xml:space="preserve">
+    <value>Nombre d'attaches par traverse :</value>
+  </data>
+  <data name="NoOfTracks" xml:space="preserve">
+    <value>Nombre de voies</value>
+  </data>
+  <data name="NoOfTracksInvolved" xml:space="preserve">
+    <value>Nombre de voies impliquées</value>
+  </data>
+  <data name="NoOfTrainsInvolved" xml:space="preserve">
+    <value>Nombre de trains impliqués</value>
+  </data>
+  <data name="NoOfVehiclesInvolved" xml:space="preserve">
+    <value>Nombre de véhicules impliqués</value>
+  </data>
+  <data name="NoPersonsEvacuated" xml:space="preserve">
+    <value>Nombre de personnes évacuées</value>
+  </data>
+  <data name="NotificationDetails" xml:space="preserve">
+    <value>Détails de l'avis</value>
+  </data>
+  <data name="NoTrainsInvolved" xml:space="preserve">
+    <value>Nombre de trains impliqués</value>
+  </data>
+  <data name="NoTrainsMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour le nombre de trains impliqués. Le champ ne peut être vide.</value>
+  </data>
+  <data name="NumberOfTrainsMismatch" xml:space="preserve">
+    <value>Le nombre de trains inscrits doit être équivalent au nombre de trains impliqués.</value>
+  </data>
+  <data name="NumberTiesPer100ft" xml:space="preserve">
+    <value>Nombre de traverses par 100 pieds</value>
+  </data>
+  <data name="ObstructionType" xml:space="preserve">
+    <value>Type d'obstruction</value>
+  </data>
+  <data name="OccSummaryMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour le sommaire de l'événement. Le champ ne peut être vide.</value>
+  </data>
+  <data name="Occurrence" xml:space="preserve">
+    <value>Événement</value>
+  </data>
+  <data name="OccurrenceSummary" xml:space="preserve">
+    <value>Sommaire de l'événement</value>
+  </data>
+  <data name="OccurrenceType" xml:space="preserve">
+    <value>Type d'événement</value>
+  </data>
+  <data name="OneRSDGLeaker" xml:space="preserve">
+    <value>Il peut seulement y avoir un matériel roulant pour un incident de fuite de marchandises dangereuses.</value>
+  </data>
+  <data name="Only1Train" xml:space="preserve">
+    <value>Seulement 1 train devrait être inscrit.</value>
+  </data>
+  <data name="Only1TrainCollisionType" xml:space="preserve">
+    <value>Selon le type de collision, seulement 1 train devrait être inscrit.</value>
+  </data>
+  <data name="OnSite" xml:space="preserve">
+    <value>Sur place</value>
+  </data>
+  <data name="PrimaryCauseCode" xml:space="preserve">
+    <value>Code de cause principale</value>
+  </data>
+  <data name="ProductName" xml:space="preserve">
+    <value>Nom du produit</value>
+  </data>
+  <data name="Province" xml:space="preserve">
+    <value>Province</value>
+  </data>
+  <data name="ProvinceMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour la province. Le champ ne peut être vide.</value>
+  </data>
+  <data name="QualityOfSleep" xml:space="preserve">
+    <value>Qualité du sommeil</value>
+  </data>
+  <data name="QualitySleepCauseCode" xml:space="preserve">
+    <value>Selon le code de cause indiqué, le champ pour la qualité du sommeil ne peut être laissé vide.</value>
+  </data>
+  <data name="QuantityCarried" xml:space="preserve">
+    <value>Quantité transportée</value>
+  </data>
+  <data name="QuantityRate" xml:space="preserve">
+    <value>Quantité/Taux</value>
+  </data>
+  <data name="Rail" xml:space="preserve">
+    <value>Rail</value>
+  </data>
+  <data name="RailManufacturer" xml:space="preserve">
+    <value>Fabricant du rail</value>
+  </data>
+  <data name="RailManufacturerDate" xml:space="preserve">
+    <value>Date de fabrication du rail</value>
+  </data>
+  <data name="RailType" xml:space="preserve">
+    <value>Type de rail</value>
+  </data>
+  <data name="RailWeight" xml:space="preserve">
+    <value>Poids du rail</value>
+  </data>
+  <data name="ReleaseLocation" xml:space="preserve">
+    <value>Emplacement du déversement</value>
+  </data>
+  <data name="ReleaseQuantityRate" xml:space="preserve">
+    <value>Quantité/taux du déversement</value>
+  </data>
+  <data name="ReleaseType" xml:space="preserve">
+    <value>Type de déversement</value>
+  </data>
+  <data name="RemainingCargoOffloaded" xml:space="preserve">
+    <value>Reste des marchandises déchargées</value>
+  </data>
+  <data name="ReportedBy" xml:space="preserve">
+    <value>Signalé par (personne)</value>
+  </data>
+  <data name="ReportedByMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour le champ signalé par (personne). Le champ ne peut être vide.</value>
+  </data>
+  <data name="ReportedCo" xml:space="preserve">
+    <value>Signalé par (compagnie)</value>
+  </data>
+  <data name="ReportedCoMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour le champ signalé par (compagnie). Le champ ne peut être vide.</value>
+  </data>
+  <data name="ReportedDate" xml:space="preserve">
+    <value>Signalé le (date)</value>
+  </data>
+  <data name="ReportedDateMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour le champ signalé le (date). Le champ ne peut être vide.</value>
+  </data>
+  <data name="ReportedTakenBy" xml:space="preserve">
+    <value>Rapport reçu par</value>
+  </data>
+  <data name="ReportedTakenByMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour le champ rapport reçu par. Le champ ne peut être vide.</value>
+  </data>
+  <data name="ReportedTime" xml:space="preserve">
+    <value>Signalé à (heure)</value>
+  </data>
+  <data name="ReportedTimeMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour le champ signalé à (heure). Le champ ne peut être vide.</value>
+  </data>
+  <data name="ResponsibleRegion" xml:space="preserve">
+    <value>Région responsable</value>
+  </data>
+  <data name="ResponsibleRegionMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour le champ région responsable. Le champ ne peut être vide.</value>
+  </data>
+  <data name="RiskOfCollision" xml:space="preserve">
+    <value>Risque de collision</value>
+  </data>
+  <data name="RollingStock" xml:space="preserve">
+    <value>Matériel roulant</value>
+  </data>
+  <data name="RollingStocks" xml:space="preserve">
+    <value>Matériel roulant</value>
+  </data>
+  <data name="RollingStockType" xml:space="preserve">
+    <value>Type de matériel roulant</value>
+  </data>
+  <data name="RSEvacuation" xml:space="preserve">
+    <value>Évacuation du matériel roulant</value>
+  </data>
+  <data name="RSInitial" xml:space="preserve">
+    <value>Initiales de matériel roulant</value>
+  </data>
+  <data name="RSInvolvedTotalReq" xml:space="preserve">
+    <value>Le total du mat. roulant impliqué ne s'additionne pas.</value>
+  </data>
+  <data name="RSNo" xml:space="preserve">
+    <value>Numéro du matériel roulant</value>
+  </data>
+  <data name="RSPosition" xml:space="preserve">
+    <value>Emplacement du matériel roulant</value>
+  </data>
+  <data name="ShipperName" xml:space="preserve">
+    <value>Nom/Emplacement de l'expéditeur</value>
+  </data>
+  <data name="ShippingType" xml:space="preserve">
+    <value>Type d'expédition</value>
+  </data>
+  <data name="SignCondition" xml:space="preserve">
+    <value>État du panneau</value>
+  </data>
+  <data name="SleepDebt" xml:space="preserve">
+    <value>Dette de sommeil</value>
+  </data>
+  <data name="SleepDebtCauseCode" xml:space="preserve">
+    <value>Selon le code de cause indiqué, le champ pour la dette de sommeil ne peut être vide.</value>
+  </data>
+  <data name="SleepLast72CauseCode" xml:space="preserve">
+    <value>Selon le code de cause indiqué, le champ pour le sommeil des 72 dernières heures ne peut être vide.</value>
+  </data>
+  <data name="SleepLast72Hours" xml:space="preserve">
+    <value>Sommeil lors des 72 dernières heures</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Gare (ferroviaire)</value>
+  </data>
+  <data name="StationMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour le champ gare (chemin de fer). Le champ ne peut être vide.</value>
+  </data>
+  <data name="StreetName" xml:space="preserve">
+    <value>Nom de la rue</value>
+  </data>
+  <data name="SubdMileage" xml:space="preserve">
+    <value>Point milliaire de la subdivision</value>
+  </data>
+  <data name="SubdMileageMissing" xml:space="preserve">
+    <value>Le champ point milliaire de la subdivision doit se trouver entre le point milliaire du départ et de fin.</value>
+  </data>
+  <data name="SubdName" xml:space="preserve">
+    <value>Nom de la subdivision</value>
+  </data>
+  <data name="SubdNameMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour le champ nom de la subdivision. Le champ ne peut être vide.</value>
+  </data>
+  <data name="SubdOwner" xml:space="preserve">
+    <value>Propriétaire de la subdivision</value>
+  </data>
+  <data name="SubdOwnerMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour le champ propriétaire de la subdivision. Le champ ne peut être vide.</value>
+  </data>
+  <data name="SubgradeType" xml:space="preserve">
+    <value>Type de plate-forme</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Sommaire</value>
+  </data>
+  <data name="SwitchPosition" xml:space="preserve">
+    <value>Position d'aiguillage</value>
+  </data>
+  <data name="SwitchType" xml:space="preserve">
+    <value>Type d'aiguillage</value>
+  </data>
+  <data name="TankCarDamage" xml:space="preserve">
+    <value>Dommages au wagon-citerne</value>
+  </data>
+  <data name="TankSpec" xml:space="preserve">
+    <value>Spécifications de la citerne</value>
+  </data>
+  <data name="TankSpecInit" xml:space="preserve">
+    <value>Initiales de spécifications de la citerne</value>
+  </data>
+  <data name="TCNo" xml:space="preserve">
+    <value>Numéro de TC</value>
+  </data>
+  <data name="TeamRoles" xml:space="preserve">
+    <value>Rôles de l'équipe</value>
+  </data>
+  <data name="TempCauseCode" xml:space="preserve">
+    <value>Le code de cause choisi est pour une utilisation temporaire seulement. Vous devez choisir ou ajouter un code plus spécifique.</value>
+  </data>
+  <data name="TieMaterialType" xml:space="preserve">
+    <value>Type de matériel des traverses</value>
+  </data>
+  <data name="Tieplates" xml:space="preserve">
+    <value>Selles de rail</value>
+  </data>
+  <data name="TiePlateSize" xml:space="preserve">
+    <value>Taille des selles de rail</value>
+  </data>
+  <data name="TiePlateType" xml:space="preserve">
+    <value>Type de selles de rail</value>
+  </data>
+  <data name="TieSize" xml:space="preserve">
+    <value>Taille des traverses</value>
+  </data>
+  <data name="Time" xml:space="preserve">
+    <value>Heure</value>
+  </data>
+  <data name="TimeLastSleepCauseCode" xml:space="preserve">
+    <value>Selon le code de cause, le champ pour le nombre d'heures depuis le réveil ne peut être vide.</value>
+  </data>
+  <data name="TimeMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour l'heure. Le champ ne peut être vide.</value>
+  </data>
+  <data name="TimeOfDay" xml:space="preserve">
+    <value>Période de la journée</value>
+  </data>
+  <data name="TimeOfDayCauseCode" xml:space="preserve">
+    <value>Selon le code de cause, le champ pour la période de la journée ne peut être vide.</value>
+  </data>
+  <data name="TimeOfSleepPeriodFrom" xml:space="preserve">
+    <value>Période de sommeil de</value>
+  </data>
+  <data name="TimeSinceLastSleep" xml:space="preserve">
+    <value>Nombre d'heures depuis le réveil</value>
+  </data>
+  <data name="TimeSleepFromCauseCode" xml:space="preserve">
+    <value>Selon le code de cause, le champ pour le nombre d'heures depuis le réveil ne peut être vide.</value>
+  </data>
+  <data name="TimetableDirection" xml:space="preserve">
+    <value>Direction de l'indicateur</value>
+  </data>
+  <data name="TimeZone" xml:space="preserve">
+    <value>Fuseau horaire</value>
+  </data>
+  <data name="TimeZoneMissing" xml:space="preserve">
+    <value>Des données sont manquantes pour le champ fuseau horaire. Le champ ne peut être vide.</value>
+  </data>
+  <data name="TotalInjuries" xml:space="preserve">
+    <value>Nombre total de blessés</value>
+  </data>
+  <data name="TotalRSInvolved" xml:space="preserve">
+    <value>Nombre total de matériel roulant impliqué</value>
+  </data>
+  <data name="TotalRSNoMatch" xml:space="preserve">
+    <value>Le total entré ne correspond pas au nombre de matériel roulant entré.</value>
+  </data>
+  <data name="Totals" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="Track" xml:space="preserve">
+    <value>Voie</value>
+  </data>
+  <data name="TrackAlignCauseCode" xml:space="preserve">
+    <value>Selon le code de cause, l'alignement de la voie (courbure) ne peut être vide.</value>
+  </data>
+  <data name="TrackAlignment" xml:space="preserve">
+    <value>Alignement de la voie (courbure)</value>
+  </data>
+  <data name="TrackFastenerType" xml:space="preserve">
+    <value>Type d'attaches de voie</value>
+  </data>
+  <data name="TrackGradePerc" xml:space="preserve">
+    <value>Palier de la voie (%)</value>
+  </data>
+  <data name="TrackGradient" xml:space="preserve">
+    <value>Déclivité de la voie</value>
+  </data>
+  <data name="TrackNoName" xml:space="preserve">
+    <value>Numéro/Nom de la voie</value>
+  </data>
+  <data name="TrackOwner" xml:space="preserve">
+    <value>Propriétaire de la voie</value>
+  </data>
+  <data name="TrackType" xml:space="preserve">
+    <value>Type de voie</value>
+  </data>
+  <data name="Train" xml:space="preserve">
+    <value>Train</value>
+  </data>
+  <data name="TrainCollisionType" xml:space="preserve">
+    <value>Type de collision</value>
+  </data>
+  <data name="TrainDirectionToSwitch" xml:space="preserve">
+    <value>Direction du train à l'aiguillage</value>
+  </data>
+  <data name="TrainLength" xml:space="preserve">
+    <value>Longueur du train</value>
+  </data>
+  <data name="TrainName" xml:space="preserve">
+    <value>Nom du train</value>
+  </data>
+  <data name="TrainOperator" xml:space="preserve">
+    <value>Exploitant de train</value>
+  </data>
+  <data name="Trains" xml:space="preserve">
+    <value>Trains</value>
+  </data>
+  <data name="TrainSpeedGreaterThan0" xml:space="preserve">
+    <value>La vitesse du train doit être supérieure à 0 pour au moins un train.</value>
+  </data>
+  <data name="TrainTonnage" xml:space="preserve">
+    <value>Tonnage du train</value>
+  </data>
+  <data name="TrainType" xml:space="preserve">
+    <value>Type de train</value>
+  </data>
+  <data name="Trespasser" xml:space="preserve">
+    <value>Intrus</value>
+  </data>
+  <data name="TurnoutNo" xml:space="preserve">
+    <value>Numéro de branchement</value>
+  </data>
+  <data name="TwoTrainsMinimum" xml:space="preserve">
+    <value>Selon le type de collision, au moins 2 trains devraient être inscrits.</value>
+  </data>
+  <data name="TwoTrainsMinimumAfterDerail" xml:space="preserve">
+    <value>Selon la collision après le déraillement, au moins 2 trains devraient être inscrits.</value>
+  </data>
+  <data name="VehicleCarryingDGIndicator" xml:space="preserve">
+    <value>Indicateur de véhicule transportant des marchandises dangereuses</value>
+  </data>
+  <data name="VehicleInvolvedIndicator" xml:space="preserve">
+    <value>Indicateur de véhicule impliqué</value>
+  </data>
+  <data name="VehicleReleasedDG" xml:space="preserve">
+    <value>Véhicule ayant déversé des marchandises dangereuses</value>
+  </data>
+  <data name="VehicleType" xml:space="preserve">
+    <value>Type de véhicule</value>
+  </data>
+  <data name="WheelLocation" xml:space="preserve">
+    <value>Emplacement de la roue</value>
+  </data>
+  <data name="WheelLocationCauseCode" xml:space="preserve">
+    <value>Selon le code de cause, le champ pour l'emplacement de la roue ne peut être vide.</value>
+  </data>
+  <data name="YardName" xml:space="preserve">
+    <value>Nom de la gare de triage</value>
+  </data>
+  <data name="YardOwner" xml:space="preserve">
+    <value>Propriétaire de la gare de triage</value>
+  </data>
+  <data name="YardType" xml:space="preserve">
+    <value>Type de gare de triage</value>
+  </data>
+</root>

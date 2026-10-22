@@ -1,0 +1,402 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ChangingFromLocomotive" xml:space="preserve">
+    <value>You're changing FROM locomotive</value>
+  </data>
+  <data name="ChangingOccYearWarning" xml:space="preserve">
+    <value>Changing the Year will cause the Occurrence Number to Change.  Please contact Informatics Help Desk to complete this change.</value>
+  </data>
+  <data name="ChangingToLocomotive" xml:space="preserve">
+    <value>You're changing TO locomotive</value>
+  </data>
+  <data name="CloseOccConfirm" xml:space="preserve">
+    <value>Are you sure you want to close this occurrence?</value>
+  </data>
+  <data name="CloseoutMM" xml:space="preserve">
+    <value>Closeout Missing Mandatory List</value>
+  </data>
+  <data name="DateValidation" xml:space="preserve">
+    <value>Date Validation</value>
+  </data>
+  <data name="DerailedRSIndicator" xml:space="preserve">
+    <value>The Derailed RS indicator must be set to Yes to enter a value.</value>
+  </data>
+  <data name="DGCarsInvolvedIndicator" xml:space="preserve">
+    <value>The DG Cars Involved indicator must be set to Yes to enter a value.</value>
+  </data>
+  <data name="DGReleasedCarsIndicator" xml:space="preserve">
+    <value>The DG Released Cars indicator must be set to Yes to enter a value.</value>
+  </data>
+  <data name="Employee" xml:space="preserve">
+    <value>Employee</value>
+  </data>
+  <data name="EnterTrainNum" xml:space="preserve">
+    <value>You have to enter a Train No.</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>***inactive***</value>
+  </data>
+  <data name="Injuries" xml:space="preserve">
+    <value>Injuries</value>
+  </data>
+  <data name="InvalidEntry" xml:space="preserve">
+    <value>Invalid Entry</value>
+  </data>
+  <data name="LeadLocomotiveNum" xml:space="preserve">
+    <value>Lead Locomotive Number</value>
+  </data>
+  <data name="LeadLocomotiveNumFormat" xml:space="preserve">
+    <value>The Lead Locomotive Number (&lt;strong&gt;{0}&lt;/strong&gt;) must be &lt;strong&gt;2-4 letters, space, 1-6 numbers&lt;/strong&gt;</value>
+  </data>
+  <data name="Motorist" xml:space="preserve">
+    <value>Vehicle Operator</value>
+  </data>
+  <data name="MotorVehPass" xml:space="preserve">
+    <value>Vehicle Passenger</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="NoDeleteTrain" xml:space="preserve">
+    <value>Cannot delete train</value>
+  </data>
+  <data name="NoResults" xml:space="preserve">
+    <value>No occurrences match your selected criteria.</value>
+  </data>
+  <data name="NoSearchCriteria" xml:space="preserve">
+    <value>Please select a search criteria before executing search.</value>
+  </data>
+  <data name="NumberValidation" xml:space="preserve">
+    <value>Number Validation</value>
+  </data>
+  <data name="NumTrainsInvolved" xml:space="preserve">
+    <value>Number of Trains Involved: {0}</value>
+  </data>
+  <data name="NumValueRestrictions" xml:space="preserve">
+    <value>The value entered must be between &lt;strong&gt;{0}&lt;/strong&gt; and  &lt;strong&gt;{1}&lt;/strong&gt;</value>
+  </data>
+  <data name="OccDateFormat" xml:space="preserve">
+    <value>The date entered (&lt;strong&gt;{0}&lt;/strong&gt;) must be in the following format (&lt;strong&gt;yyyy/mm/dd&lt;/strong&gt;)</value>
+  </data>
+  <data name="OccDateRestrictions" xml:space="preserve">
+    <value>The date entered must be between &lt;strong&gt;{0}&lt;/strong&gt; and  &lt;strong&gt;{1}&lt;/strong&gt;&lt;br/&gt;&lt;br/&gt;</value>
+  </data>
+  <data name="OccReleasedToIIC" xml:space="preserve">
+    <value>Occurrence was released to IIC.</value>
+  </data>
+  <data name="ReleasedToIIC" xml:space="preserve">
+    <value>Released to IIC</value>
+  </data>
+  <data name="OccTypeAndDateReq" xml:space="preserve">
+    <value>Occurrence Type and Date are required to save.</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Passenger" xml:space="preserve">
+    <value>R/S Passenger</value>
+  </data>
+  <data name="Pedestrian" xml:space="preserve">
+    <value>Pedestrian</value>
+  </data>
+  <data name="PrimaryCauseCodeReq" xml:space="preserve">
+    <value>You must enter a Primary Cause Code if you wish to enter Contributing Cause Codes.</value>
+  </data>
+  <data name="ReleaseToIIC" xml:space="preserve">
+    <value>Release to IIC</value>
+  </data>
+  <data name="ReleaseToIICValidation" xml:space="preserve">
+    <value>The following fields are mandatory and must be populated before this occurrence can be released to the IIC.</value>
+  </data>
+  <data name="RemoveRS" xml:space="preserve">
+    <value>You must remove the Rolling Stock before removing the Train.</value>
+  </data>
+  <data name="SelectAgencies" xml:space="preserve">
+    <value>Click to Select Agencies Involved</value>
+  </data>
+  <data name="Signals" xml:space="preserve">
+    <value>Signals - {0}</value>
+  </data>
+  <data name="SpellCheck" xml:space="preserve">
+    <value>Spell Check</value>
+  </data>
+  <data name="TextLength2000" xml:space="preserve">
+    <value>The length of the textbox is 2000 characters. The text will be stripped to 2000</value>
+  </data>
+  <data name="TextLength4000" xml:space="preserve">
+    <value>The length of the textbox is 4000 characters. The text will be stripped to 4000</value>
+  </data>
+  <data name="TextValidation" xml:space="preserve">
+    <value>Text Validation</value>
+  </data>
+  <data name="TrainOperation" xml:space="preserve">
+    <value>Train Operation - {0}</value>
+  </data>
+  <data name="TrainRequired" xml:space="preserve">
+    <value>Train Required</value>
+  </data>
+  <data name="Trespasser" xml:space="preserve">
+    <value>Trespasser</value>
+  </data>
+  <data name="UnsavedData" xml:space="preserve">
+    <value>You have unsaved data.  Are you sure you want to proceed?</value>
+  </data>
+  <data name="ViewAgencies" xml:space="preserve">
+    <value>Click to View Agencies Involved</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="OccClosed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="OccNo" xml:space="preserve">
+    <value>Occurrence No: </value>
+  </data>
+  <data name="OccOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Derailed" xml:space="preserve">
+    <value>Derailed</value>
+  </data>
+  <data name="DG" xml:space="preserve">
+    <value>DG</value>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Released" xml:space="preserve">
+    <value>Released</value>
+  </data>
+  <data name="RSNo" xml:space="preserve">
+    <value>RS No.</value>
+  </data>
+  <data name="RSType" xml:space="preserve">
+    <value>RS Type</value>
+  </data>
+  <data name="Ascending" xml:space="preserve">
+    <value>Ascending</value>
+  </data>
+  <data name="Descending" xml:space="preserve">
+    <value>Descending</value>
+  </data>
+  <data name="NotificationDetails" xml:space="preserve">
+    <value>Notification Details</value>
+  </data>
+  <data name="Occurrence" xml:space="preserve">
+    <value>Occurrence</value>
+  </data>
+  <data name="UnsavedChangesMessage" xml:space="preserve">
+    <value>You have unsaved chages. Please Save before continuing.</value>
+  </data>
+  <data name="UnsavedChangesTitle" xml:space="preserve">
+    <value>Unsaved Changes</value>
+  </data>
+  <data name="AddNewComponentManufacturer" xml:space="preserve">
+    <value>Add New Component Manufacturer</value>
+  </data>
+  <data name="AddNewLabName" xml:space="preserve">
+    <value>Add New Lab Name</value>
+  </data>
+  <data name="AddNewRailManufacturer" xml:space="preserve">
+    <value>Add New Rail Manufacturer</value>
+  </data>
+  <data name="AddNewReportedBy" xml:space="preserve">
+    <value>Add New Reported By</value>
+  </data>
+  <data name="AddNewReportingCompany" xml:space="preserve">
+    <value>Add New Reporting Company</value>
+  </data>
+  <data name="AddNewTrackOwner" xml:space="preserve">
+    <value>Add New Track Owner</value>
+  </data>
+  <data name="AddNewTrainControl" xml:space="preserve">
+    <value>Add New Method of Train Control</value>
+  </data>
+  <data name="AddNewTrainOperator" xml:space="preserve">
+    <value>Add New Train Operator</value>
+  </data>
+  <data name="AddNewVehicleType" xml:space="preserve">
+    <value>Add New Vehicle Type</value>
+  </data>
+  <data name="AddNewYardOwner" xml:space="preserve">
+    <value>Add New Yard Owner</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Insert" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="FromToDateMandatory" xml:space="preserve">
+    <value>You must select a From and To date to generate report.</value>
+  </data>
+  <data name="OneOccurrenceMin" xml:space="preserve">
+    <value>You must add at least one occurrence to generate report.</value>
+  </data>
+  <data name="TimeError" xml:space="preserve">
+    <value>Time Error</value>
+  </data>
+  <data name="TimeFormatError" xml:space="preserve">
+    <value>The time entered is in the wrong format.</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>UNEXPECTED ERROR!</value>
+  </data>
+  <data name="UnexpectedErrorDetails" xml:space="preserve">
+    <value>An unexpected error has occurred in the application. The application administrator has been notified.</value>
+  </data>
+  <data name="ViewMyOccurrences" xml:space="preserve">
+    <value>View my occurrences</value>
+  </data>
+  <data name="AddNewYardName" xml:space="preserve">
+    <value>Add New Yard Name</value>
+  </data>
+  <data name="DGCargoQuantityReq" xml:space="preserve">
+    <value># of Products Released is greater than zero. Quantity is required to save.</value>
+  </data>
+  <data name="DGReleasedCarsGreaterDGInvolvedReq" xml:space="preserve">
+    <value># of DG Released R/S cannot be greater than # of DG Cars Involved</value>
+  </data>
+  <data name="ProductsReleasedNumReq" xml:space="preserve">
+    <value># of Products Released cannot be greater than # of Products Involved</value>
+  </data>
+  <data name="RSInvolvedTotalReqDerailedRSTotal" xml:space="preserve">
+    <value>Derailed RS cannot be higher than Total RS Involved</value>
+  </data>
+  <data name="RSInvolvedTotalReqDGCarsInvolvedTotal" xml:space="preserve">
+    <value>DG Cars Involved cannot be higher than Total RS Involved</value>
+  </data>
+  <data name="RSInvolvedTotalReqDGReleasedCarsTotal" xml:space="preserve">
+    <value>DG Released R/S cannot be higher than Total RS Involved</value>
+  </data>
+  <data name="msgConfirmGenerateDailyNotification" xml:space="preserve">
+    <value>Do you want to commit the Daily Report?</value>
+  </data>
+  <data name="msgNoSelectedOccs" xml:space="preserve">
+    <value>Please select at least 1 Occurrence for the Daily Notification</value>
+  </data>
+  <data name="OccClosedMsg" xml:space="preserve">
+    <value>Occurrence closed</value>
+  </data>
+</root>
