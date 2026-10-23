@@ -1,20 +1,24 @@
 import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { Header } from '../Header'
-import { Sidebar } from '../Sidebar'
+import { LeftNav } from '../LeftNav'
 import './Layout.css'
 
-const desktopSidebarQuery = '(min-width: 48rem)'
+const desktopLeftNavQuery = '(min-width: 48rem)'
 
 export const MainLayout = () => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(() =>
-    window.matchMedia(desktopSidebarQuery).matches,
+  const [isLeftNavOpen, setIsLeftNavOpen] = useState(() =>
+    window.matchMedia(desktopLeftNavQuery).matches,
+  )
+  const [isLeftNavPinned, setIsLeftNavPinned] = useState(() =>
+    window.matchMedia(desktopLeftNavQuery).matches,
   )
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia(desktopSidebarQuery)
+    const mediaQuery = window.matchMedia(desktopLeftNavQuery)
     const handleViewportChange = (event: MediaQueryListEvent) => {
-      setIsSidebarOpen(event.matches)
+      setIsLeftNavOpen(event.matches)
+      setIsLeftNavPinned(event.matches)
     }
 
     mediaQuery.addEventListener('change', handleViewportChange)
@@ -22,11 +26,16 @@ export const MainLayout = () => {
   }, [])
 
   return (
-    <div className={`layout-shell ${isSidebarOpen ? 'sidebar-open' : 'sidebar-collapsed'}`}>
+    <div className={`layout-shell ${isLeftNavPinned && isLeftNavOpen ? 'left-nav-open' : 'left-nav-collapsed'}`}>
       <Header />
-      <Sidebar
-        isOpen={isSidebarOpen}
-        onToggle={() => setIsSidebarOpen((current) => !current)}
+      <LeftNav
+        isOpen={isLeftNavOpen}
+        isPinned={isLeftNavPinned}
+        onToggle={setIsLeftNavOpen}
+        onTogglePin={() => {
+          setIsLeftNavPinned(!isLeftNavPinned)
+          setIsLeftNavOpen(!isLeftNavPinned)
+        }}
       />
       <main id="main-content" className="main-content">
         <Outlet />
