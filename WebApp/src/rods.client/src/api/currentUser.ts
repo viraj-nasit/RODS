@@ -23,7 +23,7 @@ export const getCurrentUser = async (
   )
 
   if (!response.ok) {
-    throw new Error(`Unable to load the RODS user profile (${response.status}).`)
+    throw new Error(`msg_profile_load_failed|${response.status}`)
   }
 
   return response.json() as Promise<CurrentUserResponse>

@@ -1,29 +1,26 @@
 import { Image, SearchBox, Switch } from '@fluentui/react-components'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useMatch } from 'react-router-dom'
 import rodsLogo from '../../assets/rods-logo.png'
+import { useLanguage } from '../../contexts/LanguageContext'
+import { useSearch } from '../../contexts/SearchContext'
+import { ToolBar } from '../ToolBar'
 import { UserInfo } from '../UserInfo'
 import './Header.css'
 
-type Language = 'en' | 'fr'
-
-const getInitialLanguage = (): Language =>
-  localStorage.getItem('rods-language') === 'fr' ? 'fr' : 'en'
-
 export const Header = () => {
-  const [language, setLanguage] = useState<Language>(getInitialLanguage)
+  const { language, setLanguage, translate } = useLanguage()
   const [searchValue, setSearchValue] = useState('')
-
-  const selectLanguage = (nextLanguage: Language) => {
-    setLanguage(nextLanguage)
-    localStorage.setItem('rods-language', nextLanguage)
-    document.documentElement.lang = nextLanguage
-  }
+  const { isSearching, search } = useSearch()
+  const occurrenceMatch = useMatch('/Occurrence/:occNo')
+  const occurrenceNumber = occurrenceMatch?.params.occNo
+    ? decodeURIComponent(occurrenceMatch.params.occNo)
+    : ''
 
   return (
     <header className="header">
       <div className="logo-section">
-        <Link to="/" className="logo-home-link" aria-label="RODS home">
+        <Link to="/" className="logo-home-link" aria-label={translate('lbl_rods_home')}>
           <div className="logo-circle">
             <Image src={rodsLogo} alt="RODS" height={40} />
           </div>
@@ -34,24 +31,43 @@ export const Header = () => {
         </div>
       </div>
 
+      <div
+        className={`header-occurrence-slot${occurrenceNumber ? '' : ' header-occurrence-slot--hidden'}`}
+      >
+        {occurrenceNumber ? (
+          <span className="occurrence-number">{occurrenceNumber}</span>
+        ) : null}
+      </div>
+
       <div className="tools-section" role="search">
         <SearchBox
           className="search-box"
-          aria-label="Global search"
-          placeholder="Search"
+          aria-label={translate('text-search-placeholder')}
+          placeholder={translate('text-search-placeholder')}
           value={searchValue}
-          dismiss={searchValue ? { 'aria-label': 'Clear search' } : undefined}
+          disabled={isSearching}
+          dismiss={{ 'aria-label': translate('btn_clear') }}
           onChange={(_event, data) => setSearchValue(data.value)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter') return
+            event.preventDefault()
+            void search(searchValue)
+          }}
         />
+        <ToolBar />
       </div>
 
       <div className="profile-section">
         <Switch
           className="language-switch"
-          label={{ children: language === 'fr' ? 'EN' : 'FR' }}
-          aria-label="Language"
+          label={{
+            children: language === 'fr'
+              ? translate('lbl_language_en')
+              : translate('lbl_language_fr'),
+          }}
+          aria-label={translate('lbl_language')}
           checked={language === 'fr'}
-          onChange={(_event, data) => selectLanguage(data.checked ? 'fr' : 'en')}
+          onChange={(_event, data) => setLanguage(data.checked ? 'fr' : 'en')}
         />
         <UserInfo />
       </div>

@@ -1,0 +1,238 @@
+.app-toolbar {
+  column-gap: 0;
+  padding: 0;
+  background-color: transparent;
+}
+
+.header .app-toolbar .toolbar-action-btn.fui-Button {
+  color: white;
+  border: 1px solid rgb(255 255 255 / 50%);
+  border-radius: 4px;
+  min-width: 32px;
+  padding-inline: 0;
+  --colorNeutralForeground1: white;
+  --colorNeutralForeground2: white;
+  --colorNeutralForeground2BrandSelected: white;
+}
+
+.header .app-toolbar .toolbar-action-btn.fui-Button .fui-Button__icon {
+  color: white !important;
+}
+
+.header .app-toolbar .toolbar-action-btn.fui-Button .fui-Button__icon svg path {
+  fill: white !important;
+}
+
+.header .app-toolbar .toolbar-action-btn.fui-Button:hover:not(:disabled) {
+  color: var(--rods-primary-color);
+  background-color: rgb(255 255 255 / 90%);
+  border-color: rgb(255 255 255 / 90%);
+  --colorNeutralForeground1: var(--rods-primary-color);
+  --colorNeutralForeground2: var(--rods-primary-color);
+  --colorNeutralForeground2BrandSelected: var(--rods-primary-color);
+}
+
+.header .app-toolbar .toolbar-action-btn.fui-Button:hover:not(:disabled) .fui-Button__icon {
+  color: var(--rods-primary-color) !important;
+}
+
+.header .app-toolbar .toolbar-action-btn.fui-Button:hover:not(:disabled) .fui-Button__icon svg path {
+  fill: var(--rods-primary-color) !important;
+}
+
+.header .app-toolbar .toolbar-action-btn.fui-Button:disabled {
+  color: rgb(255 255 255 / 55%);
+  border-color: rgb(255 255 255 / 28%);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.header .app-toolbar .toolbar-action-btn.fui-Button:disabled .fui-Button__icon,
+.header .app-toolbar .toolbar-action-btn.fui-Button:disabled .fui-Button__icon svg path {
+  color: rgb(255 255 255 / 55%) !important;
+  fill: rgb(255 255 255 / 55%) !important;
+}
+
+.header .app-toolbar {
+  column-gap: 0.5rem;
+  gap: 0.5rem;
+}
+
+.header .app-toolbar .fui-ToolbarDivider,
+.header .app-toolbar .fui-Divider {
+  height: 24px;
+  padding: 0 0.35rem !important;
+  margin: 0 !important;
+  --colorNeutralStroke2: rgb(255 255 255 / 40%);
+}
+
+.toolbar-advanced-search-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.toolbar-advanced-search-icon::after {
+  content: '+';
+  position: absolute;
+  top: -4px;
+  right: -3px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: white;
+}
+
+.header .app-toolbar .toolbar-action-btn.fui-Button:hover:not(:disabled) .toolbar-advanced-search-icon::after {
+  color: var(--rods-primary-color);
+}
+
+.header .app-toolbar .toolbar-action-btn.fui-Button:disabled .toolbar-advanced-search-icon::after {
+  color: rgb(255 255 255 / 55%);
+}
+
+.occurrence-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.occurrence-page-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  background-color: #a9c6e6;
+  box-sizing: border-box;
+}
+
+.occurrence-page-title {
+  min-width: 0;
+  color: var(--rods-primary-color);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.occurrence-page-tools-heading {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.occurrence-page-tools-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  margin-left: auto;
+}
+
+.occurrence-tools .app-toolbar .fui-Button {
+  box-sizing: border-box;
+  height: 32px;
+  min-height: 32px;
+  max-height: 32px;
+  padding-block: 0;
+}
+
+.occurrence-page-tools .app-toolbar .toolbar-action-btn.fui-Button {
+  min-width: 32px;
+  padding-inline: 0;
+  color: #fff;
+  background-color: var(--rods-primary-color);
+  border: 1px solid var(--rods-primary-color);
+  border-radius: 4px;
+  --colorNeutralForeground1: #fff;
+  --colorNeutralForeground2: #fff;
+  --colorNeutralForeground2BrandSelected: var(--rods-primary-color);
+  --colorSubtleBackground: var(--rods-primary-color);
+  --colorSubtleBackgroundHover: #fff;
+  --colorSubtleBackgroundPressed: #fff;
+}
+
+.occurrence-page-tools .app-toolbar .toolbar-action-btn--text.fui-Button {
+  min-width: auto;
+  margin-inline-end: 1rem;
+  padding-inline: 0.75rem;
+  line-height: 1;
+}
+
+.occurrence-page-tools .app-toolbar .toolbar-action-btn.fui-Button .fui-Button__icon {
+  color: #fff !important;
+}
+
+.occurrence-page-tools .app-toolbar .toolbar-action-btn.fui-Button .fui-Button__icon svg path {
+  fill: #fff !important;
+}
+
+.occurrence-page-tools .app-toolbar .toolbar-action-btn.fui-Button:disabled {
+  color: rgb(255 255 255 / 72%);
+  background-color: rgb(42 80 105 / 38%);
+  border-color: rgb(42 80 105 / 28%);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.occurrence-page-tools .app-toolbar .toolbar-action-btn.fui-Button:disabled .fui-Button__icon {
+  color: rgb(255 255 255 / 72%) !important;
+}
+
+.occurrence-page-tools .app-toolbar .toolbar-action-btn.fui-Button:disabled .fui-Button__icon svg path,
+.occurrence-page-tools .app-toolbar .toolbar-action-btn.fui-Button:disabled .toolbar-status-check path {
+  fill: rgb(255 255 255 / 72%) !important;
+}
+
+.occurrence-page-tools .app-toolbar .fui-Divider {
+  height: 24px;
+  padding: 0 0.5rem !important;
+  margin: 0 !important;
+  --colorNeutralStroke2: var(--rods-primary-color);
+}
+
+.toolbar-status-icon,
+.toolbar-mandatory-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.toolbar-status-check {
+  position: absolute;
+  inset: 0;
+  width: 10px !important;
+  height: 10px !important;
+  margin: auto;
+  font-size: 10px;
+}
+
+.occurrence-page {
+  display: grid;
+  gap: 0.75rem;
+  min-height: 12rem;
+  padding: 2rem;
+  border: 1px dashed var(--rods-border-color);
+  border-radius: 0.5rem;
+  color: var(--rods-muted-text-color);
+  background: var(--rods-surface-color);
+}
+
+.occurrence-page h1 {
+  margin: 0;
+  color: var(--rods-primary-color);
+  font-size: 1.5rem;
+}
+
+.occurrence-page p {
+  margin: 0;
+}

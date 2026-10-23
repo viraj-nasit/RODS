@@ -82,7 +82,7 @@ export const CurrentUserProvider = ({ children }: { children: ReactNode }) => {
           error:
             reason instanceof Error
               ? reason.message
-              : 'Unable to load the RODS user profile.',
+              : 'msg_profile_unavailable',
         })
       })
 

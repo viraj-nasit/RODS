@@ -65,17 +65,43 @@
   font-size: 11px;
 }
 
+.header-occurrence-slot {
+  display: flex;
+  width: 11rem;
+  min-width: 11rem;
+  flex: 0 0 11rem;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.header-occurrence-slot--hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.occurrence-number {
+  overflow: hidden;
+  color: #ffffff;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .tools-section {
   display: flex;
   min-width: 0;
   flex-grow: 1;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
 }
 
 .search-box {
-  width: 450px;
-  max-width: 100%;
+  width: auto;
+  max-width: 28rem;
+  min-width: 10rem;
+  flex: 1 1 16rem;
 }
 
 .profile-section {
@@ -169,6 +195,10 @@
   .logo-section {
     width: auto;
     flex: 0 0 auto;
+  }
+
+  .header-occurrence-slot--hidden {
+    display: none;
   }
 
   .tools-section,

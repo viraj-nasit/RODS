@@ -1,4 +1,5 @@
 import { Button, Tooltip } from '@fluentui/react-components'
+import { useLanguage } from '../../contexts/LanguageContext'
 import './Sidebar.css'
 
 interface SidebarProps {
@@ -19,31 +20,35 @@ const SidebarToggleIcon = ({ isOpen }: { isOpen: boolean }) => (
   </svg>
 )
 
-export const Sidebar = ({ isOpen, onToggle }: SidebarProps) => (
-  <aside className={`app-sidebar ${isOpen ? 'is-open' : 'is-collapsed'}`}>
-    <div className="sidebar-controls">
-      <Tooltip
-        content={isOpen ? 'Collapse navigation' : 'Expand navigation'}
-        relationship="label"
-      >
-        <Button
-          appearance="subtle"
-          aria-controls="primary-navigation"
-          aria-expanded={isOpen}
-          aria-label={isOpen ? 'Collapse navigation' : 'Expand navigation'}
-          icon={<SidebarToggleIcon isOpen={isOpen} />}
-          onClick={onToggle}
-        />
-      </Tooltip>
-    </div>
+export const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
+  const { translate } = useLanguage()
+  const toggleLabel = isOpen
+    ? translate('lbl_collapse_navigation')
+    : translate('lbl_expand_navigation')
 
-    <nav
-      id="primary-navigation"
-      className="sidebar-content"
-      aria-label="Primary navigation"
-      inert={!isOpen}
-    >
-      <span>Navigation Component Placeholder</span>
-    </nav>
-  </aside>
-)
+  return (
+    <aside className={`app-sidebar ${isOpen ? 'is-open' : 'is-collapsed'}`}>
+      <div className="sidebar-controls">
+        <Tooltip content={toggleLabel} relationship="label">
+          <Button
+            appearance="subtle"
+            aria-controls="primary-navigation"
+            aria-expanded={isOpen}
+            aria-label={toggleLabel}
+            icon={<SidebarToggleIcon isOpen={isOpen} />}
+            onClick={onToggle}
+          />
+        </Tooltip>
+      </div>
+
+      <nav
+        id="primary-navigation"
+        className="sidebar-content"
+        aria-label={translate('lbl_primary_navigation')}
+        inert={!isOpen}
+      >
+        <span>{translate('lbl_navigation_placeholder')}</span>
+      </nav>
+    </aside>
+  )
+}
