@@ -1,0 +1,170 @@
+.nav-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem;
+}
+
+a.nav-link {
+  width: 100%;
+  min-width: 0;
+  padding: 0.55rem 0.75rem;
+  border-left: 2px solid transparent;
+  box-sizing: border-box;
+  color: #323130;
+  font-family: inherit;
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+
+a.nav-link:hover {
+  border-left-color: var(--rods-primary-color);
+  color: var(--rods-primary-color);
+  background-color: #eaeaea;
+  text-decoration: none;
+}
+
+.nav-link-row {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  border-left: 2px solid transparent;
+  color: #323130;
+  box-sizing: border-box;
+}
+
+.nav-link-row:hover {
+  border-left-color: var(--rods-primary-color);
+  color: var(--rods-primary-color);
+  background-color: #eaeaea;
+}
+
+.nav-link-row > a.nav-link {
+  flex: 1;
+  width: auto;
+  padding-right: 0.25rem;
+  border-left: 0;
+}
+
+.nav-link-row > a.nav-link:hover {
+  border-left-color: transparent;
+  background-color: transparent;
+}
+
+.nav-expand-button {
+  display: flex;
+  flex: 0 0 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.nav-expand-button .nav-expand-icon {
+  margin-left: 0;
+}
+
+.nav-items {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  line-height: 1;
+  width: 100%;
+}
+
+.nav-item-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.nav-item-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.nav-overview .nav-item-name > span:first-child {
+  font-weight: 600;
+}
+
+.nav-overview .nav-item-subtitle {
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 1;
+}
+
+.nav-item-subtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  opacity: 0.8;
+  word-break: break-all;
+}
+
+.nav-item-subtitle-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.nav-item-subtitle-icon svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+.nav-expand-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin-left: 0.5rem;
+}
+
+.nav-container--nested {
+  gap: 0.1rem;
+  margin: 0.15rem 0 0.15rem 0.85rem;
+  padding: 0.15rem 0 0.15rem 0.55rem;
+}
+
+.nav-items svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+.nav-selected {
+  border-left-color: var(--rods-primary-color);
+  color: #00a1db !important;
+  background-color: #edebe9 !important;
+  font-weight: 600 !important;
+}
+
+.nav-link-row.nav-selected > a.nav-link {
+  color: #00a1db !important;
+}
+
+.nav-link-row.nav-selected .nav-item-name > span:first-child {
+  font-weight: 600 !important;
+}
+
+.nav-disabled {
+  display: block;
+  border-left: 2px solid transparent;
+  box-sizing: border-box;
+  color: #8a8a8a;
+  cursor: default;
+  user-select: none;
+}
+
+.nav-disabled .nav-items {
+  padding: 0.55rem 0.75rem;
+  box-sizing: border-box;
+}
