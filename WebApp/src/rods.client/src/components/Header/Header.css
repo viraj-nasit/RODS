@@ -67,9 +67,9 @@
 
 .header-occurrence-slot {
   display: flex;
-  width: 11rem;
-  min-width: 11rem;
-  flex: 0 0 11rem;
+  width: 14rem;
+  min-width: 14rem;
+  flex: 0 0 14rem;
   align-items: center;
   box-sizing: border-box;
 }

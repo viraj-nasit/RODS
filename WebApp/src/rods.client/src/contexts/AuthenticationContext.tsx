@@ -12,7 +12,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-// import { loginRequest } from '../auth/authConfig'
+import { loginRequest } from '../auth/authConfig'
 
 export interface AuthenticatedIdentity {
   userId: string
@@ -70,7 +70,7 @@ export const MsalAuthenticationProvider = ({
 }) => {
   const { accounts, inProgress, instance } = useMsal()
   const isAuthenticated = useIsAuthenticated()
-  const [error] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const account = instance.getActiveAccount() ?? accounts[0] ?? null
 
   useEffect(() => {
@@ -82,13 +82,13 @@ export const MsalAuthenticationProvider = ({
       return
     }
 
-    // sessionStorage.setItem('rods-login-requested', 'true')
-    // instance.loginRedirect(loginRequest).catch((reason: unknown) => {
-    //   sessionStorage.removeItem('rods-login-requested')
-    //   setError(
-    //     reason instanceof Error ? reason.message : 'Unable to start sign-in.',
-    //   )
-    // })
+    sessionStorage.setItem('rods-login-requested', 'true')
+    instance.loginRedirect(loginRequest).catch((reason: unknown) => {
+      sessionStorage.removeItem('rods-login-requested')
+      setError(
+        reason instanceof Error ? reason.message : 'msg_sign_in_failed',
+      )
+    })
   }, [inProgress, instance, isAuthenticated])
 
   useEffect(() => {

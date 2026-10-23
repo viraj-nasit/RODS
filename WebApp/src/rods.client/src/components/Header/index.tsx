@@ -8,6 +8,26 @@ import { ToolBar } from '../ToolBar'
 import { UserInfo } from '../UserInfo'
 import './Header.css'
 
+// Match configured hosts exactly; an unknown configuration must not look like production.
+const occurrenceEnvironmentSuffix = (() => {
+  try {
+    const hostname = new URL(import.meta.env.VITE_REDIRECT_URI).hostname
+    switch (hostname) {
+      case 'localhost':
+      case '127.0.0.1':
+      case '[::1]':
+        return '-DEV'
+      default:
+        if (hostname.includes('-dev.')) return '-DEV'
+        if (hostname.includes('-stg.')) return '-STG'
+        if (hostname.includes('-prd.')) return ''
+        return '-UNKNOWN'
+    }
+  } catch {
+    return '-UNKNOWN'
+  }
+})()
+
 export const Header = () => {
   const { language, setLanguage, translate } = useLanguage()
   const [searchValue, setSearchValue] = useState('')
@@ -35,7 +55,10 @@ export const Header = () => {
         className={`header-occurrence-slot${occurrenceNumber ? '' : ' header-occurrence-slot--hidden'}`}
       >
         {occurrenceNumber ? (
-          <span className="occurrence-number">{occurrenceNumber}</span>
+          <span className="occurrence-number">
+            {occurrenceNumber}
+            {occurrenceEnvironmentSuffix}
+          </span>
         ) : null}
       </div>
 

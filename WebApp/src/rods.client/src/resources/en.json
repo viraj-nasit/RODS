@@ -49,5 +49,6 @@
   "msg_profile_unavailable": "Unable to load the RODS user profile.",
   "msg_profile_load_failed": "Unable to load the RODS user profile ({0}).",
   "msg_auth_init_failed": "Unable to initialize authentication.",
+  "msg_sign_in_failed": "Unable to start sign-in.",
   "msg_request_failed": "Request failed ({0})."
 }
