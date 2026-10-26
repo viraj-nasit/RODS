@@ -12,7 +12,6 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { loginRequest } from '../auth/authConfig'
 
 export interface AuthenticatedIdentity {
   userId: string
@@ -32,13 +31,8 @@ const AuthenticationContext = createContext<AuthenticationContextValue | null>(
   null,
 )
 
-const getObjectId = (account: AccountInfo) => {
-  const objectId = account.idTokenClaims?.oid
-  return typeof objectId === 'string' && objectId ? objectId : account.localAccountId
-}
-
 const toIdentity = (account: AccountInfo): AuthenticatedIdentity => ({
-  userId: getObjectId(account),
+  userId: account.username || account.localAccountId,
   username: account.username,
   displayName: account.name?.trim() || account.username,
 })
@@ -83,7 +77,7 @@ export const MsalAuthenticationProvider = ({
     }
 
     sessionStorage.setItem('rods-login-requested', 'true')
-    instance.loginRedirect(loginRequest).catch((reason: unknown) => {
+    instance.loginRedirect().catch((reason: unknown) => {
       sessionStorage.removeItem('rods-login-requested')
       setError(
         reason instanceof Error ? reason.message : 'Unable to start sign-in.',
@@ -122,4 +116,3 @@ export const useAuthentication = () => {
   }
   return context
 }
-
