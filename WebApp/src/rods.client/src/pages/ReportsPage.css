@@ -1,0 +1,224 @@
+.reports-page {
+  max-width: 52rem;
+  color: #323130;
+}
+
+.reports-page--daily {
+  max-width: 76rem;
+}
+
+.reports-page--daily .reports-row {
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.reports-daily-board {
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rods-border-color);
+}
+
+.reports-page--daily .reports-date {
+  width: 11rem;
+}
+
+.reports-page h1 {
+  margin: 0 0 1.25rem;
+  color: var(--rods-primary-color);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.reports-message {
+  margin-bottom: 1rem;
+}
+
+.reports-row {
+  display: grid;
+  grid-template-columns: 18rem minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+  align-items: start;
+  margin-bottom: 1.25rem;
+}
+
+.reports-label {
+  padding-top: 0.2rem;
+  font-weight: 600;
+}
+
+.reports-radios {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.reports-page .fui-Radio__indicator,
+.reports-page .fui-Checkbox__indicator {
+  margin-left: 0;
+}
+
+.reports-entry,
+.reports-dates,
+.reports-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.reports-entry .fui-Input,
+.reports-dates .fui-Input,
+.reports-date {
+  width: 16rem;
+}
+
+.reports-daily-actions {
+  align-items: start;
+}
+
+.reports-daily-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.reports-tip {
+  display: inline-flex;
+}
+
+.reports-daily-count {
+  margin-left: auto;
+  font-weight: 700;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.reports-selected {
+  align-items: flex-start;
+}
+
+.reports-list {
+  box-sizing: border-box;
+  width: 16rem;
+  height: 8.5rem;
+  border: 1px solid var(--colorNeutralStroke1);
+  border-bottom-color: var(--colorNeutralStrokeAccessible);
+  border-radius: var(--borderRadiusMedium);
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+  outline: 2px solid transparent;
+  appearance: none;
+}
+
+.reports-list:hover {
+  border-color: var(--colorNeutralStroke1Hover);
+  border-bottom-color: var(--colorNeutralStrokeAccessibleHover);
+}
+
+.reports-list:focus,
+.reports-list:focus-visible,
+.reports-list:focus-within {
+  outline: 2px solid transparent;
+  border-color: var(--colorNeutralStroke1Pressed);
+  border-bottom-color: var(--colorNeutralStrokeAccessiblePressed);
+  box-shadow: inset 0 -2px 0 var(--colorCompoundBrandStroke);
+}
+
+.reports-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 0.5rem;
+  margin-left: calc(18rem + 1rem);
+}
+
+.reports-page .reports-primary {
+  background-color: var(--rods-primary-color);
+  color: #ffffff;
+}
+
+.reports-page .reports-primary:hover:not(:disabled) {
+  background-color: #1e3c50;
+  color: #ffffff;
+}
+
+.reports-results {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+}
+
+.reports-results th,
+.reports-results td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--rods-border-color);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.reports-results th {
+  color: var(--rods-primary-color);
+  font-weight: 600;
+  background: #f7f7f7;
+}
+
+.reports-results input[type='checkbox'] {
+  accent-color: var(--rods-primary-color);
+}
+
+.reports-results tbody tr:nth-child(even) {
+  background: #f3f3f3;
+}
+
+.reports-results tbody tr.is-selected,
+.reports-results tbody tr.is-selected:hover {
+  background: var(--rods-primary-color);
+  color: #ffffff;
+}
+
+.reports-results tbody tr.is-selected input[type='checkbox'] {
+  accent-color: #ffffff;
+}
+
+.reports-results tbody tr:hover {
+  background: #eaeaea;
+}
+
+.reports-results-wrap {
+  width: 100%;
+  max-height: 18rem;
+  overflow: auto;
+  border: 1px solid var(--rods-border-color);
+}
+
+.reports-empty {
+  margin: 0;
+  color: var(--rods-muted-text-color);
+}
+
+@media (max-width: 40rem) {
+  .reports-row {
+    grid-template-columns: 1fr;
+  }
+
+  .reports-entry .fui-Input,
+  .reports-dates .fui-Input,
+  .reports-list {
+    width: 100%;
+  }
+
+  .reports-actions {
+    margin-left: 0;
+  }
+}

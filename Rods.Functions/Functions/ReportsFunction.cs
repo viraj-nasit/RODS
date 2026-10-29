@@ -30,8 +30,13 @@ namespace RODS.Functions.Functions
         [OpenApiResponseWithBody(statusCode: HttpStatusCode.OK, contentType: "application/json", bodyType: typeof(string))]
         [OpenApiResponseWithBody(statusCode: HttpStatusCode.InternalServerError, contentType: "application/json", bodyType: typeof(string))]
         public string GetReportPath2([HttpTrigger(AuthorizationLevel.Anonymous, "get",
-            Route = "reports/GetReportPath")] HttpRequestData req, ReportType reportType)
+            Route = "reports/GetReportPath")] HttpRequestData req)
         {
+            var reportTypeValue = req.Query["reportType"];
+            if (!Enum.TryParse<ReportType>(reportTypeValue, true, out var reportType))
+            {
+                throw new ArgumentException("reportType is required. Use DailyNotification, InternalOccurrence, or PublicPreliminary.");
+            }
 
             return _reportsRepository.GetReportPath(reportType);
         }
@@ -44,8 +49,11 @@ namespace RODS.Functions.Functions
         [OpenApiResponseWithBody(statusCode: HttpStatusCode.OK, contentType: "application/json", bodyType: typeof(List<DailyNotifOccs>))]
         [OpenApiResponseWithBody(statusCode: HttpStatusCode.InternalServerError, contentType: "application/json", bodyType: typeof(string))]
         public async Task<List<DailyNotifOccs>> GetDailyNotifOccurrences([HttpTrigger(AuthorizationLevel.Anonymous, "get",
-            Route = "reports/GetDailyNotifOccurrences")] HttpRequestData req, DateTime? dateFrom, DateTime? dateTo, bool? includePreviouslyReported = false)
+            Route = "reports/GetDailyNotifOccurrences")] HttpRequestData req)
         {
+            DateTime? dateFrom = DateTime.TryParse(req.Query["dateFrom"], out var from) ? from : null;
+            DateTime? dateTo = DateTime.TryParse(req.Query["dateTo"], out var to) ? to : null;
+            var includePreviouslyReported = bool.TryParse(req.Query["includePreviouslyReported"], out var include) && include;
 
             return await _reportsRepository.GetDailyNotifOccurrences(dateFrom, dateTo, includePreviouslyReported);
         }
