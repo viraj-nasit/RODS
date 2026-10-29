@@ -7,6 +7,7 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   --rods-primary-color: #2a5069;
+  --nav-link-selected-bg: #edebe9;
   --rods-navigation-color: #f2f2f2;
   --rods-page-color: #ffffff;
   --rods-surface-color: #ffffff;

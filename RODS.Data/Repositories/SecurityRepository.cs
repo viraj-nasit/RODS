@@ -22,7 +22,8 @@ public sealed class SecurityRepository
     {
         _httpClient = httpClient;
         _cassServiceBaseUrl =
-            configuration["CASS_SERVICE_BASE_URL"]?.TrimEnd('/') ?? string.Empty;
+            (configuration["CassBaseUrl"] ?? configuration["CASS_SERVICE_BASE_URL"])
+            ?.TrimEnd('/') ?? string.Empty;
         _rodsAdminGroup = EmptyToNull(configuration["AD_GROUPS_RODS_ADMIN"]);
         _rodsUsersGroup = EmptyToNull(configuration["AD_GROUPS_RODS_USERS"]);
     }
@@ -36,7 +37,7 @@ public sealed class SecurityRepository
         if (string.IsNullOrWhiteSpace(_cassServiceBaseUrl))
         {
             throw new InvalidOperationException(
-                "CASS_SERVICE_BASE_URL must be configured to resolve RODS users.");
+                "CassBaseUrl must be configured to resolve RODS users.");
         }
 
         var individualUrl =
@@ -106,6 +107,11 @@ public sealed class SecurityRepository
         }
 
         if (_rodsUsersGroup is not null && groups.Contains(_rodsUsersGroup))
+        {
+            return RodsUserClass.RODS_USERS;
+        }
+
+        if (_rodsAdminGroup is null && _rodsUsersGroup is null)
         {
             return RodsUserClass.RODS_USERS;
         }

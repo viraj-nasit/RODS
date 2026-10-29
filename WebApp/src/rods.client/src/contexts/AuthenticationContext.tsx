@@ -79,9 +79,7 @@ export const MsalAuthenticationProvider = ({
     sessionStorage.setItem('rods-login-requested', 'true')
     instance.loginRedirect().catch((reason: unknown) => {
       sessionStorage.removeItem('rods-login-requested')
-      setError(
-        reason instanceof Error ? reason.message : 'Unable to start sign-in.',
-      )
+      setError(reason instanceof Error ? reason.message : 'auth_start_failed')
     })
   }, [inProgress, instance, isAuthenticated])
 

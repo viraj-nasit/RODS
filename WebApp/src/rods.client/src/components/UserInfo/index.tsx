@@ -1,6 +1,7 @@
 import { Text } from '@fluentui/react-components'
 import { useAuthentication } from '../../contexts/AuthenticationContext'
 import { useCurrentUser } from '../../contexts/CurrentUserContext'
+import { useLanguage } from '../../contexts/LanguageContext'
 
 const getInitials = (name: string) =>
   name
@@ -19,25 +20,28 @@ const UserGlyph = () => (
 export const UserInfo = () => {
   const authentication = useAuthentication()
   const { user, isLoading, error: profileError } = useCurrentUser()
+  const { text, translate } = useLanguage()
   const displayName = user?.userFullName || authentication.identity?.displayName || ''
   const secondaryText =
     user?.rodsUserClassString ||
     authentication.identity?.username ||
-    (authentication.isConfigured ? 'Signing in…' : 'Authentication not configured')
-  const error = profileError || authentication.error
-  const accessibleStatus = error || (isLoading ? 'Loading RODS profile' : undefined)
+    (authentication.isConfigured
+      ? translate('user_signing_in')
+      : translate('user_auth_not_configured'))
+  const error = text(profileError || authentication.error)
+  const accessibleStatus = error || (isLoading ? translate('user_loading_profile') : undefined)
 
   return (
     <div
       className="userinfo"
-      aria-label="User profile"
+      aria-label={translate('user_profile')}
       title={accessibleStatus}
     >
       <span className="userIcon" aria-hidden="true">
         {getInitials(displayName) || <UserGlyph />}
       </span>
       <span className="userinfo-details">
-        <Text>{displayName || 'User profile'}</Text>
+        <Text>{displayName || translate('user_profile')}</Text>
         <Text>{secondaryText}</Text>
       </span>
     </div>
