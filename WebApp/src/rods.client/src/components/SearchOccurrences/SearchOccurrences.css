@@ -1,0 +1,47 @@
+.occurrence-search-dialog {
+  width: min(38rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  color: #323130;
+}
+
+.occurrence-search-dialog .fui-DialogTitle {
+  color: var(--rods-primary-color);
+}
+
+.occurrence-search-dialog .fui-MessageBar,
+.occurrence-search-dialog .fui-Spinner {
+  margin-bottom: 0.75rem;
+}
+
+.occurrence-search-fields {
+  min-width: 0;
+  padding: 0;
+  margin: 1rem 0;
+  border: 0;
+}
+
+.occurrence-search-row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.occurrence-search-row label,
+.occurrence-search-row > span {
+  font-weight: 600;
+}
+
+.occurrence-search-hint {
+  margin: 0 0 0.75rem;
+  color: var(--rods-muted-text-color);
+}
+
+@media (max-width: 30rem) {
+  .occurrence-search-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}

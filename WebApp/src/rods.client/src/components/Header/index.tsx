@@ -1,14 +1,23 @@
-import { Image, SearchBox, Switch } from '@fluentui/react-components'
-import { useState } from 'react'
+import { Button, Image, SearchBox, Switch } from '@fluentui/react-components'
+import { SearchRegular } from '@fluentui/react-icons'
+import { useState, type Ref } from 'react'
 import { Link } from 'react-router-dom'
 import rodsLogo from '../../assets/rods-logo.png'
 import { useLanguage } from '../../contexts/LanguageContext'
 import { UserInfo } from '../UserInfo'
+import { SearchOccurrencesDialog } from '../SearchOccurrences'
+import type { SearchOccurrencesHandler } from '../../api/occurrenceSearch'
 import './Header.css'
 
-export const Header = () => {
+interface HeaderProps {
+  onSearchOccurrences?: SearchOccurrencesHandler
+  searchInputRef?: Ref<HTMLInputElement>
+}
+
+export const Header = ({ onSearchOccurrences, searchInputRef }: HeaderProps) => {
   const { language, setLanguage, translate } = useLanguage()
   const [searchValue, setSearchValue] = useState('')
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
 
   return (
     <header className="header">
@@ -30,6 +39,16 @@ export const Header = () => {
           aria-label={translate('header_search')}
           placeholder={translate('header_search_placeholder')}
           value={searchValue}
+          maxLength={20}
+          input={{ ref: searchInputRef }}
+          contentBefore={<Button appearance="transparent" icon={<SearchRegular />}
+            aria-haspopup="dialog" aria-expanded={isSearchOpen}
+            aria-label={translate('search_title')} onClick={() => setIsSearchOpen(true)} />}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter') return
+            event.preventDefault()
+            setIsSearchOpen(true)
+          }}
           dismiss={
             searchValue ? { 'aria-label': translate('header_clear_search') } : undefined
           }
@@ -50,6 +69,9 @@ export const Header = () => {
         />
         <UserInfo />
       </div>
+
+      {isSearchOpen && <SearchOccurrencesDialog open={isSearchOpen} onOpenChange={setIsSearchOpen}
+        initialOccurrenceNumber={searchValue} onSearch={onSearchOccurrences} />}
     </header>
   )
 }

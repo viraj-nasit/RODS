@@ -1,0 +1,78 @@
+.occurrences-grid-scroll {
+  max-height: 60dvh;
+  overflow: auto;
+  border: 1px solid var(--rods-border-color);
+}
+
+.occurrences-grid table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.occurrences-grid th,
+.occurrences-grid td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--rods-border-color);
+}
+
+.occurrences-grid th {
+  background: #f7f7f7;
+}
+
+.occurrences-grid th button {
+  padding-left: 0;
+  color: var(--rods-primary-color);
+  font-weight: 600;
+  text-align: left;
+}
+
+.occurrences-grid tbody tr:nth-child(even) {
+  background: #f3f3f3;
+}
+
+.occurrences-grid a {
+  color: var(--rods-primary-color);
+  font-weight: 600;
+}
+
+.occurrences-grid-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.occurrences-results-dialog {
+  width: min(70rem, calc(100vw - 2rem));
+  max-width: 70rem;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+.occurrences-page h1,
+.occurrence-page h1 {
+  color: var(--rods-primary-color);
+  font-size: 1.5rem;
+}
+
+.occurrence-page dl {
+  display: grid;
+  grid-template-columns: minmax(7rem, 12rem) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.occurrence-page dt {
+  font-weight: 600;
+}
+
+.occurrence-page dd {
+  margin: 0;
+}
+
+.occurrence-page p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
