@@ -294,6 +294,12 @@ namespace TSB.RODS.Data
         public DateTime? ReleasedDate { get; set; }
     }
 
+    public class MyOccurrencesPage
+    {
+        public required List<MyOccurrence> Items { get; set; }
+        public int TotalItems { get; set; }
+    }
+
 
     public class DailyNotifOccs
     {

@@ -2,11 +2,11 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Debug RODS Functions",
+            "name": "Debug RODS Functions (after startup)",
             "type": "coreclr",
             "request": "attach",
             "processId": "${command:azureFunctions.pickProcess}",
-            "preLaunchTask": "debug (functions)",
+            "preLaunchTask": "run (functions)",
             "justMyCode": true
         },
         {
