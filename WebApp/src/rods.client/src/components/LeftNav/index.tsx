@@ -80,6 +80,11 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
         url: '/reports',
         key: 'reports',
       },
+      {
+        name: translate('nav_administration'),
+        url: '/administration',
+        key: 'administration',
+      },
     ],
     [occurrenceBasePath, translate],
   )

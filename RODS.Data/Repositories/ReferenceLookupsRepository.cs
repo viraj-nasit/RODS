@@ -63,8 +63,18 @@ namespace TSB.RODS.Data.Repositories
         public async Task<CauseCodeVm> GetCauseByCauseCodeAsync(int causeCodeId) =>
             _mapper.Map<CauseCodeVm>(await _db.CAUSE_CODE_L.FindAsync(causeCodeId));
 
-        public async Task<List<CityTownVm>> GetCityTownAsync(string? lang, LookupStatusFilter? filter = LookupStatusFilter.ActiveOnly) =>
-            _mapper.Map<List<CityTownVm>>(await GetFilteredAndOrderedListAsync(_db.CITY_TOWN_L, lang, filter));
+        public async Task<List<CityTownVm>> GetCityTownAsync(string? lang, LookupStatusFilter? filter = LookupStatusFilter.ActiveOnly)
+        {
+            _ = lang;
+            IQueryable<CITY_TOWN_L> query = filter switch
+            {
+                LookupStatusFilter.ActiveOnly => _db.CITY_TOWN_L.Where(town => town.STATUS == 0),
+                LookupStatusFilter.InactiveOnly => _db.CITY_TOWN_L.Where(town => town.STATUS == 1),
+                _ => _db.CITY_TOWN_L,
+            };
+
+            return _mapper.Map<List<CityTownVm>>(await query.OrderBy(town => town.CITY_TOWN_NAME).ToListAsync());
+        }
 
         public async Task<List<ClassVm>> GetClassAsync(string? lang, LookupStatusFilter? filter = LookupStatusFilter.ActiveOnly) =>
             _mapper.Map<List<ClassVm>>(await GetFilteredAndOrderedListAsync(_db.CLASS_L, lang, filter));
