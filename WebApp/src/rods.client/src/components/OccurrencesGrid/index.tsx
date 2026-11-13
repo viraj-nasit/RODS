@@ -10,7 +10,7 @@ import { isMessageKey, useLanguage, type Language, type MessageKey } from '../..
 import './OccurrencesGrid.css'
 
 interface OccurrencesGridProps {
-  criteria?: OccurrenceSearchCriteria
+  criteria: OccurrenceSearchCriteria
   initialResult?: { data: OccurrencePage; userId: string; language: Language }
   onOpen?: () => void
 }

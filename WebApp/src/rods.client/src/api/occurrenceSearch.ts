@@ -83,14 +83,14 @@ const requestOccurrences = async (
 
 export const getOccurrencesPage = async (
   userId: string, query: OccurrenceQuery, language: Language, signal: AbortSignal,
-  criteria?: OccurrenceSearchCriteria,
+  criteria: OccurrenceSearchCriteria,
 ): Promise<OccurrencePage> => {
   const parameters = new URLSearchParams({
     page: String(query.page), pageSize: String(query.pageSize), sortBy: query.sortBy,
     descending: String(query.descending), language,
   })
   const result = await requestOccurrences(
-    `/Occurrence/${criteria === undefined ? 'My' : 'Search'}/${encodeURIComponent(userId)}?${parameters}`,
+    `/Occurrence/Search/${encodeURIComponent(userId)}?${parameters}`,
     signal, criteria,
   )
   const rows = read(result, 'items') as Record<string, unknown>[]

@@ -95,21 +95,6 @@ namespace TSB.RODS.Data.Repositories
             };
         }
 
-        public async Task<OccurrenceSearchPageVm> GetMyOccurrencesPageAsync(
-            RodsCurrentUser user, int page, int pageSize, string sortBy, bool descending, string language)
-        {
-            if (user.RODSUserClass == (int)RodsUserClass.NO_ACCESS || !user.CASSIndividualID.HasValue)
-                throw new UnauthorizedAccessException();
-            var rows = await GetMyOccurrences(user.CASSIndividualID.Value.ToString(),
-                user.RODSUserClass == (int)RodsUserClass.RODS_ADMIN);
-            var ordered = OrderOccurrences(rows.AsQueryable(), sortBy, descending, language);
-            return new OccurrenceSearchPageVm
-            {
-                Items = ordered.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
-                TotalCount = rows.Count()
-            };
-        }
-
         private IQueryable<OCCURRENCE> VisibleOccurrences(RodsUserClass userClass)
         {
             var query = _db.OCCURRENCE.AsNoTracking();

@@ -52,7 +52,6 @@
   overflow-y: auto;
 }
 
-.occurrences-page h1,
 .occurrence-page h1 {
   color: var(--rods-primary-color);
   font-size: 1.5rem;

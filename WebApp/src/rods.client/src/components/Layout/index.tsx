@@ -69,7 +69,7 @@ export const MainLayout = () => {
       }}>
         <DialogSurface className="occurrences-results-dialog">
           <DialogBody>
-            <DialogTitle>{translate('nav_view_my_occurrences')}</DialogTitle>
+            <DialogTitle>{translate('search_title')}</DialogTitle>
             <DialogContent>
               {searchResults && <OccurrencesGrid criteria={searchResults.criteria}
                 initialResult={searchResults.initialResult} onOpen={() => setSearchResults(null)} />}

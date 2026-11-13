@@ -31,19 +31,6 @@ public sealed class OccurrenceSearchFunction(
                 paging.Page, paging.Size, paging.Sort, paging.Descending, paging.Language, cancellationToken);
         }, cancellationToken);
 
-    [Function(nameof(GetMyOccurrencesPage))]
-    [OpenApiOperation(operationId: nameof(GetMyOccurrencesPage), tags: ["Occurrences"])]
-    [OpenApiResponseWithBody(HttpStatusCode.OK, "application/json", typeof(OccurrenceSearchPageVm))]
-    public Task<HttpResponseData> GetMyOccurrencesPage(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "Occurrence/My/{userId}")] HttpRequestData req,
-        string userId, CancellationToken cancellationToken) =>
-        WithUser(req, userId, async user =>
-        {
-            var paging = ReadPaging(req);
-            return await occurrences.GetMyOccurrencesPageAsync(user, paging.Page, paging.Size,
-                paging.Sort, paging.Descending, paging.Language);
-        }, cancellationToken);
-
     [Function(nameof(OpenOccurrence))]
     [OpenApiOperation(operationId: nameof(OpenOccurrence), tags: ["Occurrences"])]
     [OpenApiResponseWithBody(HttpStatusCode.OK, "application/json", typeof(OccurrenceVm))]
