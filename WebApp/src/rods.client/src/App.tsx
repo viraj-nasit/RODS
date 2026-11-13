@@ -4,6 +4,7 @@ import { CurrentUserProvider } from './contexts/CurrentUserContext'
 import { useLanguage } from './contexts/LanguageContext'
 import { AdministrationPage } from './pages/AdministrationPage'
 import { ReportsPage } from './pages/ReportsPage'
+import { MyOccurrencesPage } from './pages/MyOccurrencesPage'
 import './App.css'
 
 const ContentPlaceholder = () => {
@@ -21,6 +22,7 @@ const router = createBrowserRouter([
     element: <MainLayout />,
     children: [
       { path: '/administration', element: <AdministrationPage /> },
+      { path: '/', element: <MyOccurrencesPage /> },
       { path: '/reports', element: <ReportsPage /> },
       { path: '*', element: <ContentPlaceholder /> },
     ],

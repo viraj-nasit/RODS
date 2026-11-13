@@ -3,6 +3,7 @@
     "azureFunctions.deploySubpath": "Rods.Functions/bin/Release/net10.0/publish",
     "azureFunctions.projectLanguage": "C#",
     "azureFunctions.projectRuntime": "~4",
+    "azureFunctions.validateEmulators": false,
     "debug.internalConsoleOptions": "neverOpen",
     "azureFunctions.preDeployTask": "publish (functions)"
 }
