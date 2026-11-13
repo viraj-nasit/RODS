@@ -2,6 +2,7 @@ import { RouterProvider, createBrowserRouter } from 'react-router-dom'
 import { MainLayout } from './components/Layout'
 import { CurrentUserProvider } from './contexts/CurrentUserContext'
 import { useLanguage } from './contexts/LanguageContext'
+import { AdministrationPage } from './pages/AdministrationPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { OccurrencePage } from './pages/OccurrencePage'
 import './App.css'
@@ -21,6 +22,7 @@ const router = createBrowserRouter([
     element: <MainLayout />,
     children: [
       { path: '/occurrence/:occurrenceNumber', element: <OccurrencePage /> },
+      { path: '/administration', element: <AdministrationPage /> },
       { path: '/reports', element: <ReportsPage /> },
       { path: '*', element: <ContentPlaceholder /> },
     ],

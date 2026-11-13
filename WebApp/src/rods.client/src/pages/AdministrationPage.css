@@ -1,0 +1,115 @@
+.admin-page {
+  max-width: 76rem;
+  color: #323130;
+}
+
+.admin-page h1 {
+  margin: 0 0 1.25rem;
+  color: var(--rods-primary-color);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.admin-toolbar .fui-Dropdown,
+.admin-toolbar .admin-filter {
+  width: 18rem;
+  max-width: 100%;
+}
+
+.admin-form-row {
+  display: grid;
+  grid-template-columns: 18rem minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.admin-label {
+  font-weight: 600;
+}
+
+.admin-toolbar .fui-Button {
+  white-space: nowrap;
+}
+
+.admin-page .admin-primary {
+  background-color: var(--rods-primary-color);
+  border-color: var(--rods-primary-color);
+  color: #ffffff;
+}
+
+.admin-page .admin-primary:hover:not(:disabled) {
+  background-color: #1e3c50;
+  border-color: #1e3c50;
+  color: #ffffff;
+}
+
+.admin-message {
+  margin-bottom: 1rem;
+}
+
+.admin-grid {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.admin-grid .tsb-grid,
+.admin-grid .fui-Table,
+.admin-grid [role="row"] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.admin-grid .fui-TableCell,
+.admin-grid .fui-TableHeaderCell {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-grid .fui-TableHeaderCell button {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.admin-empty {
+  padding: 1rem 0;
+}
+
+.admin-form-row .fui-Input,
+.admin-form-row .fui-Dropdown {
+  width: 16rem;
+  max-width: 100%;
+}
+
+.admin-drawer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+}
+
+.admin-drawer-form .admin-form-row {
+  grid-template-columns: 1fr;
+  margin-bottom: 0;
+}
+
+.admin-drawer-form .fui-Input,
+.admin-drawer-form .fui-Dropdown {
+  width: 100%;
+}
+
+@media (max-width: 40rem) {
+  .admin-form-row {
+    grid-template-columns: 1fr;
+  }
+}

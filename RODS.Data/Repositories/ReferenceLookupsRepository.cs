@@ -65,13 +65,15 @@ namespace TSB.RODS.Data.Repositories
 
         public async Task<List<CityTownVm>> GetCityTownAsync(string? lang, LookupStatusFilter? filter = LookupStatusFilter.ActiveOnly)
         {
-            var query = filter switch
+            _ = lang;
+            IQueryable<CITY_TOWN_L> query = filter switch
             {
-                LookupStatusFilter.ActiveOnly => _db.CITY_TOWN_L.Where(c => c.STATUS == 0),
-                LookupStatusFilter.InactiveOnly => _db.CITY_TOWN_L.Where(c => c.STATUS == 1),
-                _ => _db.CITY_TOWN_L.AsQueryable()
+                LookupStatusFilter.ActiveOnly => _db.CITY_TOWN_L.Where(town => town.STATUS == 0),
+                LookupStatusFilter.InactiveOnly => _db.CITY_TOWN_L.Where(town => town.STATUS == 1),
+                _ => _db.CITY_TOWN_L,
             };
-            return _mapper.Map<List<CityTownVm>>(await query.OrderBy(c => c.CITY_TOWN_NAME).ToListAsync());
+
+            return _mapper.Map<List<CityTownVm>>(await query.OrderBy(town => town.CITY_TOWN_NAME).ToListAsync());
         }
 
         public async Task<List<ClassVm>> GetClassAsync(string? lang, LookupStatusFilter? filter = LookupStatusFilter.ActiveOnly) =>
