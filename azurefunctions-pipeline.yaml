@@ -92,8 +92,18 @@ stages:
         command: publish
         projects: $(project)
         publishWebProjects: false
-        zipAfterPublish: true
+        zipAfterPublish: false
         arguments: --no-build --configuration $(envName) --output $(Build.ArtifactStagingDirectory)/$(envName)
+
+    - task: ArchiveFiles@2
+      displayName: Archive Function App
+      inputs:
+        rootFolderOrFile: '$(Build.ArtifactStagingDirectory)/$(envName)/publish'
+        includeRootFolder: false
+        archiveType: 'zip'
+        archiveFile: '$(Build.ArtifactStagingDirectory)/$(envName)/$(projectName).zip'
+        replaceExistingArchive: true
+
     - task: AzureFunctionApp@2
       displayName: Run Azure Function Deploy
       inputs:
