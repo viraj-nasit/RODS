@@ -3,17 +3,18 @@ import { MainLayout } from './components/Layout'
 import { CurrentUserProvider } from './contexts/CurrentUserContext'
 import { useLanguage } from './contexts/LanguageContext'
 import { AdministrationPage } from './pages/AdministrationPage'
-import { ReportsPage } from './pages/ReportsPage'
-import { OccurrencePage } from './pages/OccurrencePage'
 import { MyOccurrencesPage } from './pages/MyOccurrencesPage'
+import { OccurrenceLayout } from './pages/OccurrenceLayout'
+import { OccurrencePage } from './pages/OccurrencePage'
+import { ReportsPage } from './pages/ReportsPage'
 import './App.css'
 
 const ContentPlaceholder = () => {
   const { translate } = useLanguage()
 
   return (
-    <section className="content-placeholder" aria-label={translate('content_label')}>
-      {translate('content_placeholder')}
+    <section className="content-placeholder" aria-label={translate('lbl_application_content')}>
+      {translate('lbl_content_placeholder')}
     </section>
   )
 }
@@ -22,10 +23,14 @@ const router = createBrowserRouter([
   {
     element: <MainLayout />,
     children: [
-      { path: '/occurrence/:occurrenceNumber', element: <OccurrencePage /> },
-      { path: '/administration', element: <AdministrationPage /> },
       { path: '/', element: <MyOccurrencesPage /> },
       { path: '/reports', element: <ReportsPage /> },
+      { path: '/administration', element: <AdministrationPage /> },
+      {
+        path: '/Occurrence/:occNo',
+        element: <OccurrenceLayout />,
+        children: [{ index: true, element: <OccurrencePage /> }],
+      },
       { path: '*', element: <ContentPlaceholder /> },
     ],
   },

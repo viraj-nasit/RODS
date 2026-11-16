@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet } from 'react-router-dom'
+import { SearchProvider } from '../../contexts/SearchContext'
+import { FindOccurrence } from '../Search/FindOccurrence'
+import { SearchResultsPanel } from '../Search/SearchResultsPanel'
 import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle } from '@fluentui/react-components'
 import { defaultOccurrenceQuery, getOccurrencesPage, type OccurrencePage, type OccurrenceSearchCriteria } from '../../api/occurrenceSearch'
 import { useCurrentUser } from '../../contexts/CurrentUserContext'
@@ -50,6 +53,7 @@ export const MainLayout = () => {
   }, [])
 
   return (
+    <SearchProvider>
     <div className={`layout-shell ${isLeftNavPinned && isLeftNavOpen ? 'left-nav-open' : 'left-nav-collapsed'}`}>
       <Header onSearchOccurrences={searchOccurrences} searchInputRef={searchInputRef} />
       <LeftNav
@@ -81,5 +85,8 @@ export const MainLayout = () => {
         </DialogSurface>
       </Dialog>
     </div>
+    <SearchResultsPanel />
+    <FindOccurrence />
+    </SearchProvider>
   )
 }

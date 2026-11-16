@@ -20,28 +20,32 @@ const UserGlyph = () => (
 export const UserInfo = () => {
   const authentication = useAuthentication()
   const { user, isLoading, error: profileError } = useCurrentUser()
-  const { text, translate } = useLanguage()
+  const { translate, translateMessage } = useLanguage()
   const displayName = user?.userFullName || authentication.identity?.displayName || ''
   const secondaryText =
     user?.rodsUserClassString ||
     authentication.identity?.username ||
     (authentication.isConfigured
-      ? translate('user_signing_in')
-      : translate('user_auth_not_configured'))
-  const error = text(profileError || authentication.error)
-  const accessibleStatus = error || (isLoading ? translate('user_loading_profile') : undefined)
+      ? translate('msg_signing_in')
+      : translate('msg_auth_not_configured'))
+  const error = profileError
+    ? translateMessage(profileError)
+    : authentication.error
+      ? translateMessage(authentication.error)
+      : undefined
+  const accessibleStatus = error || (isLoading ? translate('msg_loading_profile') : undefined)
 
   return (
     <div
       className="userinfo"
-      aria-label={translate('user_profile')}
+      aria-label={translate('lbl_user_profile')}
       title={accessibleStatus}
     >
       <span className="userIcon" aria-hidden="true">
         {getInitials(displayName) || <UserGlyph />}
       </span>
       <span className="userinfo-details">
-        <Text>{displayName || translate('user_profile')}</Text>
+        <Text>{displayName || translate('lbl_user_profile')}</Text>
         <Text>{secondaryText}</Text>
       </span>
     </div>

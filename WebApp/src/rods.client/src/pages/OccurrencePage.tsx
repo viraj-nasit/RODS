@@ -6,7 +6,7 @@ import { useCurrentUser } from '../contexts/CurrentUserContext'
 import { isMessageKey, useLanguage, type MessageKey } from '../contexts/LanguageContext'
 
 export const OccurrencePage = () => {
-  const { occurrenceNumber = '' } = useParams()
+  const { occNo: occurrenceNumber = '' } = useParams()
   const { user, isLoading: profileLoading, error: profileError } = useCurrentUser()
   const { translate } = useLanguage()
   const [retry, setRetry] = useState(0)

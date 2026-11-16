@@ -7,6 +7,7 @@ import {
 } from '@fluentui/react-icons'
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { useCurrentUser } from '../../contexts/CurrentUserContext'
 import { useLanguage, type MessageKey } from '../../contexts/LanguageContext'
 import { TSBNav, type NavItem } from '../TSB/TSBNav'
 import './LeftNav.css'
@@ -53,11 +54,14 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
   const [isHovered, setIsHovered] = useState(false)
   const [isContentFocused, setIsContentFocused] = useState(false)
   const isVisible = isOpen || (!isPinned && (isHovered || isContentFocused))
+  const { user } = useCurrentUser()
+  const { translate } = useLanguage()
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const { translate } = useLanguage()
   const occurrenceId = pathname.match(/^\/occurrence\/([^/]+)(?:\/|$)/i)?.[1]
   const occurrenceBasePath = occurrenceId ? `/occurrence/${occurrenceId}` : null
+  const hasReportAccess =
+    user?.rodsUserClassString === 'RODS_USERS' || user?.rodsUserClassString === 'RODS_ADMIN'
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(() => new Set())
 
   const items: NavItem[] = useMemo(
@@ -75,24 +79,18 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
         expandable: index === 0,
         showExpandIndicator: index === 0,
       })),
-      {
-        name: translate('nav_reports'),
-        url: '/reports',
-        key: 'reports',
-      },
-      {
-        name: translate('nav_administration'),
-        url: '/administration',
-        key: 'administration',
-      },
+      ...(hasReportAccess
+        ? [{ name: translate('nav_reports'), url: '/reports', key: 'reports' }]
+        : []),
+      ...(user?.rodsUserClassString === 'RODS_ADMIN'
+        ? [{ name: translate('nav_administration'), url: '/administration', key: 'administration' }]
+        : []),
     ],
-    [occurrenceBasePath, translate],
+    [hasReportAccess, occurrenceBasePath, translate, user?.rodsUserClassString],
   )
 
   const selectedKey =
-    pathname === '/'
-      ? 'occurrences'
-      : (findNavItemByPath(items, pathname)?.item.key ?? '')
+    pathname === '/' ? 'occurrences' : (findNavItemByPath(items, pathname)?.item.key ?? '')
 
   useEffect(() => {
     const match = findNavItemByPath(items, pathname)
