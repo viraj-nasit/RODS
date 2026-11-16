@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
+import { SearchProvider } from '../../contexts/SearchContext'
+import { FindOccurrence } from '../Search/FindOccurrence'
+import { SearchResultsPanel } from '../Search/SearchResultsPanel'
 import { Header } from '../Header'
 import { LeftNav } from '../LeftNav'
 import './Layout.css'
@@ -26,20 +29,24 @@ export const MainLayout = () => {
   }, [])
 
   return (
-    <div className={`layout-shell ${isLeftNavPinned && isLeftNavOpen ? 'left-nav-open' : 'left-nav-collapsed'}`}>
-      <Header />
-      <LeftNav
-        isOpen={isLeftNavOpen}
-        isPinned={isLeftNavPinned}
-        onToggle={setIsLeftNavOpen}
-        onTogglePin={() => {
-          setIsLeftNavPinned(!isLeftNavPinned)
-          setIsLeftNavOpen(!isLeftNavPinned)
-        }}
-      />
-      <main id="main-content" className="main-content">
-        <Outlet />
-      </main>
-    </div>
+    <SearchProvider>
+      <div className={`layout-shell ${isLeftNavPinned && isLeftNavOpen ? 'left-nav-open' : 'left-nav-collapsed'}`}>
+        <Header />
+        <LeftNav
+          isOpen={isLeftNavOpen}
+          isPinned={isLeftNavPinned}
+          onToggle={setIsLeftNavOpen}
+          onTogglePin={() => {
+            setIsLeftNavPinned(!isLeftNavPinned)
+            setIsLeftNavOpen(!isLeftNavPinned)
+          }}
+        />
+        <main id="main-content" className="main-content">
+          <Outlet />
+        </main>
+      </div>
+      <SearchResultsPanel />
+      <FindOccurrence />
+    </SearchProvider>
   )
 }

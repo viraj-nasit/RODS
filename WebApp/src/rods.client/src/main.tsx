@@ -8,7 +8,7 @@ import {
   MsalAuthenticationProvider,
   UnconfiguredAuthenticationProvider,
 } from './contexts/AuthenticationContext'
-import { LanguageProvider } from './contexts/LanguageContext'
+import { LanguageProvider, formatTranslatedMessage } from './contexts/LanguageContext'
 import './index.css'
 import App from './App.tsx'
 
@@ -17,7 +17,9 @@ const root = createRoot(document.getElementById('root')!)
 const app = (
   <StrictMode>
     <FluentProvider theme={webLightTheme}>
-      <App />
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>
     </FluentProvider>
   </StrictMode>
 )
@@ -47,7 +49,9 @@ const initializeApplication = async () => {
       </LanguageProvider>,
     )
   } catch (reason: unknown) {
-    const message = reason instanceof Error ? reason.message : 'auth_init_failed'
+    const message = formatTranslatedMessage(
+      reason instanceof Error ? reason.message : 'msg_auth_init_failed',
+    )
     root.render(
       <LanguageProvider>
         <UnconfiguredAuthenticationProvider error={message}>{app}</UnconfiguredAuthenticationProvider>
