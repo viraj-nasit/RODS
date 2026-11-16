@@ -92,6 +92,7 @@ stages:
         command: publish
         projects: $(project)
         publishWebProjects: false
+        zipAfterPublish: true
         arguments: --no-build --configuration $(envName) --output $(Build.ArtifactStagingDirectory)/$(envName)
     - task: AzureFunctionApp@2
       displayName: Run Azure Function Deploy
