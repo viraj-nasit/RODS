@@ -15,24 +15,24 @@ variables:
   isPR: $[eq(variables['Build.Reason'], 'PullRequest')]
 
   ${{ if eq(variables['Build.SourceBranchName'], 'stg') }}:
-    app: RODS-
-    projectFolder: RODS
+    app: RODS-React
+    projectFolder: Rods.Functions
     projectName: RODS.Functions
     project: $(projectFolder)/$(projectName).csproj
     envName: stg
     connectionARM: TSB Prod Service Connection-RODS
     functionName: func-rods-v2-stg-xxx
   ${{ elseif eq(variables['Build.SourceBranchName'], 'prd') }}:
-    app: RODS-
-    projectFolder: RODS
+    app: RODS-React
+    projectFolder: Rods.Functions
     projectName: RODS.Functions
     project: $(projectFolder)/$(projectName).csproj
     envName: prd
     connectionARM: TSB Prod Service Connection-RODS
     functionName: func-rods-v2-prd-xxx
   ${{ else }}:
-    app: RODS-
-    projectFolder: RODS
+    app: RODS-React
+    projectFolder: Rods.Functions
     projectName: RODS.Functions
     project: $(projectFolder)/$(projectName).csproj
     envName: dev
