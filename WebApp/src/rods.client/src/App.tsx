@@ -5,6 +5,7 @@ import { useLanguage } from './contexts/LanguageContext'
 import { AdministrationPage } from './pages/AdministrationPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { OccurrencePage } from './pages/OccurrencePage'
+import { MyOccurrencesPage } from './pages/MyOccurrencesPage'
 import './App.css'
 
 const ContentPlaceholder = () => {
@@ -23,6 +24,7 @@ const router = createBrowserRouter([
     children: [
       { path: '/occurrence/:occurrenceNumber', element: <OccurrencePage /> },
       { path: '/administration', element: <AdministrationPage /> },
+      { path: '/', element: <MyOccurrencesPage /> },
       { path: '/reports', element: <ReportsPage /> },
       { path: '*', element: <ContentPlaceholder /> },
     ],

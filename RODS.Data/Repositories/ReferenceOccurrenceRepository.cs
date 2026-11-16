@@ -228,15 +228,8 @@ namespace TSB.RODS.Data.Repositories
                                                    }).Distinct().ToListAsync();
 
 
-            IEnumerable<RODS.Data.OpenAPIs.CASS.IndividualInvestigation> userInvestigationList = [];
-            try
-            {
-                userInvestigationList = await _cassServiceClient.RetrieveIndividualInvestigationsAsync("RODS", int.Parse(userId), false, null);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex.Message, ex.StackTrace);
-            }
+            IEnumerable<RODS.Data.OpenAPIs.CASS.IndividualInvestigation> userInvestigationList =
+                await _cassServiceClient.RetrieveIndividualInvestigationsAsync("RODS", int.Parse(userId), false, null);
 
             List<MyOccurrence> myOccs = (from occ in myOccList
                                          join inv in userInvestigationList on occ.OccNo equals inv.OccNo
@@ -250,6 +243,54 @@ namespace TSB.RODS.Data.Repositories
             }
 
             return myOccs.GroupBy(o => o.OccNo).Select(x => x.First()).ToList();
+        }
+
+        public async Task<MyOccurrencesPage> GetMyOccurrencesPage(
+            int cassIndividualId, bool isAdmin, int page, int pageSize,
+            string sortBy, bool descending, bool french, CancellationToken cancellationToken)
+        {
+            var investigations = await _cassServiceClient.RetrieveIndividualInvestigationsAsync(
+                "RODS", cassIndividualId, false, null, cancellationToken);
+            var occurrenceNumbers = investigations
+                .Where(investigation => investigation.OccNo != null)
+                .Select(investigation => investigation.OccNo)
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+
+            var query = _db.OCCURRENCE.AsNoTracking()
+                .Where(occ => occ.CLOSEOUT_IIC_DT == null &&
+                    ((occ.RELEASE_DT != null &&
+                        occurrenceNumbers.Contains(EF.Functions.Collate(occ.OCC_NO, "Latin1_General_100_BIN2")) &&
+                        _db.INVESTIGATION_TEAM.Any(team => team.OCC_NO == occ.OCC_NO)) ||
+                     (isAdmin && occ.RELEASE_DT == null)))
+                .Select(occ => new MyOccurrence
+                {
+                    OccNo = occ.OCC_NO,
+                    AccIncTypeEng = occ.ACC_INC_TYPE == null ? null! : occ.ACC_INC_TYPE.DESC_ENG,
+                    AccIncTypeFre = occ.ACC_INC_TYPE == null ? null! : occ.ACC_INC_TYPE.DESC_FRE,
+                    OccDate = occ.OCC_DT,
+                    ReleasedDate = occ.RELEASE_DT
+                });
+
+            var totalItems = await query.CountAsync(cancellationToken);
+            IOrderedQueryable<MyOccurrence> ordered = (sortBy, descending) switch
+            {
+                ("occNo", false) => query.OrderBy(occ => occ.OccNo),
+                ("occNo", true) => query.OrderByDescending(occ => occ.OccNo),
+                ("type", false) => query.OrderBy(occ => (french ? occ.AccIncTypeFre : occ.AccIncTypeEng) ?? ""),
+                ("type", true) => query.OrderByDescending(occ => (french ? occ.AccIncTypeFre : occ.AccIncTypeEng) ?? ""),
+                ("occDate", false) => query.OrderBy(occ => occ.OccDate),
+                ("occDate", true) => query.OrderByDescending(occ => occ.OccDate),
+                ("releasedDate", false) => query.OrderBy(occ => occ.ReleasedDate),
+                ("releasedDate", true) => query.OrderByDescending(occ => occ.ReleasedDate),
+                _ => throw new ArgumentOutOfRangeException(nameof(sortBy))
+            };
+
+            var items = await ordered.ThenBy(occ => occ.OccNo)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken);
+            return new MyOccurrencesPage { Items = items, TotalItems = totalItems };
         }
 
         public List<LastUpdateInfo> GetLastUpdateInfo(string oCC_NO, string lang)
