@@ -37,7 +37,7 @@ variables:
     project: $(projectFolder)/$(projectName).csproj
     envName: dev
     connectionARM: TSB Service Connection-RODS
-    functionName: func-rods-v2-dev-285  
+    functionName: func-rods-dev-285  
 
 pool:
   name: TSB Self Hosted Pool
