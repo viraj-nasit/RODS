@@ -27,9 +27,9 @@ const app = (
 const initializeApplication = async () => {
   if (!msalConfig) {
     root.render(
-      <UnconfiguredAuthenticationProvider>
-        {app}
-      </UnconfiguredAuthenticationProvider>,
+      <LanguageProvider>
+        <UnconfiguredAuthenticationProvider>{app}</UnconfiguredAuthenticationProvider>
+      </LanguageProvider>,
     )
     return
   }
@@ -42,18 +42,20 @@ const initializeApplication = async () => {
     if (activeAccount) msalInstance.setActiveAccount(activeAccount)
 
     root.render(
-      <MsalProvider instance={msalInstance}>
-        <MsalAuthenticationProvider>{app}</MsalAuthenticationProvider>
-      </MsalProvider>,
+      <LanguageProvider>
+        <MsalProvider instance={msalInstance}>
+          <MsalAuthenticationProvider>{app}</MsalAuthenticationProvider>
+        </MsalProvider>
+      </LanguageProvider>,
     )
   } catch (reason: unknown) {
     const message = formatTranslatedMessage(
       reason instanceof Error ? reason.message : 'msg_auth_init_failed',
     )
     root.render(
-      <UnconfiguredAuthenticationProvider error={message}>
-        {app}
-      </UnconfiguredAuthenticationProvider>,
+      <LanguageProvider>
+        <UnconfiguredAuthenticationProvider error={message}>{app}</UnconfiguredAuthenticationProvider>
+      </LanguageProvider>,
     )
   }
 }

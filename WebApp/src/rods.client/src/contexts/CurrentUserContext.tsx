@@ -79,10 +79,7 @@ export const CurrentUserProvider = ({ children }: { children: ReactNode }) => {
           userId: identity.userId,
           profile: null,
           isLoading: false,
-          error:
-            reason instanceof Error
-              ? reason.message
-              : 'msg_profile_unavailable',
+          error: reason instanceof Error ? reason.message : 'msg_profile_unavailable',
         })
       })
 

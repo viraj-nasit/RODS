@@ -113,8 +113,8 @@ namespace RODS.Functions.Functions
         public async Task<HttpResponseData> SPO_GetOccurrenceSymmaryByNo([HttpTrigger(AuthorizationLevel.Anonymous, "get",
             Route = "Occurrence/SPO_GetOccurrenceSymmaryByNo/{occNo}")] HttpRequestData req, string? occNo)
         {
-            var result = await _occurrenceRepository.GetOccurrenceSymmaryByNo(occNo);
-
+            string? result = await _occurrenceRepository.GetOccurrenceSymmaryByNo(occNo);
+            result ??= string.Empty; // Ensure result is not null
             var response = req.CreateResponse(HttpStatusCode.OK);
             response.Headers.Add("Content-Type", "application/json");
 

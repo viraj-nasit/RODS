@@ -42,11 +42,11 @@ export const Header = () => {
       <div className="logo-section">
         <Link to="/" className="logo-home-link" aria-label={translate('lbl_rods_home')}>
           <div className="logo-circle">
-            <Image src={rodsLogo} alt="RODS" height={40} />
+            <Image src={rodsLogo} alt={translate('header_logo_alt')} height={40} />
           </div>
         </Link>
         <div>
-          <span className="title">RODS</span>
+          <span className="title">{translate('header_title')}</span>
           <span className="version"> v0.0.0</span>
         </div>
       </div>
@@ -69,7 +69,7 @@ export const Header = () => {
           placeholder={translate('text-search-placeholder')}
           value={searchValue}
           disabled={isSearching}
-          dismiss={{ 'aria-label': translate('btn_clear') }}
+          dismiss={searchValue ? { 'aria-label': translate('btn_clear') } : undefined}
           onChange={(_event, data) => setSearchValue(data.value)}
           onKeyDown={(event) => {
             if (event.key !== 'Enter') return
@@ -84,9 +84,8 @@ export const Header = () => {
         <Switch
           className="language-switch"
           label={{
-            children: language === 'fr'
-              ? translate('lbl_language_en')
-              : translate('lbl_language_fr'),
+            children:
+              language === 'fr' ? translate('lbl_language_en') : translate('lbl_language_fr'),
           }}
           aria-label={translate('lbl_language')}
           checked={language === 'fr'}

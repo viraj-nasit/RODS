@@ -95,11 +95,11 @@ If the command is missing, install the CLI with `npm install --global azurite`.
 1. Open the repository root in VS Code so its shared `.vscode` configuration is loaded.
 2. Configure the ignored `Rods.Functions/local.settings.json` as described above.
 3. Set a breakpoint in a Function handler or the shared `RODS.Data` code.
-4. Select **Debug RODS Functions** in **Run and Debug**, then press **F5**.
+4. Select **Debug RODS Functions (after startup)** in **Run and Debug**, then press **F5**.
 5. `http://localhost:7048/api/swagger/ui` opens automatically in your default browser once the backend responds; execute a request that reaches the breakpoint.
 
 F5 builds the Debug configuration, starts Azurite, starts the Functions host on port 7048,
-and attaches the C# debugger to the isolated worker before application startup.
+and attaches the C# debugger to the isolated worker after application startup.
 The browser launch waits up to two minutes for Swagger UI and reports an error if it cannot connect.
 The browser task runs alongside host startup so it does not block debugger attachment.
 To run without debugging, use **Tasks: Run Task** and select **run (functions)**; this also opens Swagger UI.

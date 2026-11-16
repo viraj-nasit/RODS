@@ -1,8 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
 import {
   createContext,
-  useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -10,68 +10,76 @@ import {
 import en from '../resources/en.json'
 import fr from '../resources/fr.json'
 
-export type AppLanguage = 'en' | 'fr'
+export type Language = 'en' | 'fr'
+export type AppLanguage = Language
+export type MessageKey = keyof typeof en
 
-const translations: Record<AppLanguage, Record<string, string>> = { en, fr }
-
+const translations: Record<Language, Record<MessageKey, string>> = { en, fr }
 const storageKey = 'rods-language'
 
-export const getLanguage = (): AppLanguage =>
+export const getLanguage = (): Language =>
   localStorage.getItem(storageKey) === 'fr' ? 'fr' : 'en'
 
-export const translateText = (key: string, language: AppLanguage = getLanguage()) =>
-  translations[language][key] || key
+export const isMessageKey = (value: string): value is MessageKey =>
+  Object.prototype.hasOwnProperty.call(en, value)
+
+export const translateText = (key: string, language: Language = getLanguage()) => {
+  if (!isMessageKey(key)) return key
+  return translations[language][key] ?? en[key]
+}
 
 export const formatTranslatedMessage = (
   value: string,
-  language: AppLanguage = getLanguage(),
+  language: Language = getLanguage(),
 ) => {
   const separator = value.indexOf('|')
   const key = separator === -1 ? value : value.slice(0, separator)
   const detail = separator === -1 ? undefined : value.slice(separator + 1)
-  const text = translateText(key, language)
-  return detail === undefined ? text : text.replace('{0}', detail)
+  const message = translateText(key, language)
+  return detail === undefined ? message : message.replace('{0}', detail)
 }
 
 interface LanguageContextValue {
-  language: AppLanguage
-  setLanguage: (language: AppLanguage) => void
-  translate: (key: string) => string
+  language: Language
+  setLanguage: (language: Language) => void
+  translate: (key: MessageKey) => string
+  formatMessage: (key: MessageKey, ...values: Array<string | number>) => string
   translateMessage: (value: string) => string
+  text: (value: string | null | undefined) => string
 }
 
 const LanguageContext = createContext<LanguageContextValue | null>(null)
 
-const applyLanguage = (language: AppLanguage) => {
-  localStorage.setItem(storageKey, language)
-  document.documentElement.lang = language
-}
-
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [language, setLanguageState] = useState<AppLanguage>(() => {
-    const initialLanguage = getLanguage()
-    document.documentElement.lang = initialLanguage
-    return initialLanguage
-  })
+  const [language, setLanguage] = useState<Language>(getLanguage)
 
-  const setLanguage = useCallback((nextLanguage: AppLanguage) => {
-    applyLanguage(nextLanguage)
-    setLanguageState(nextLanguage)
-  }, [])
+  useEffect(() => {
+    localStorage.setItem(storageKey, language)
+    document.documentElement.lang = language
+    document.title = translations[language].header_title
+  }, [language])
 
-  const value = useMemo<LanguageContextValue>(
-    () => ({
+  const value = useMemo<LanguageContextValue>(() => {
+    const translate = (key: MessageKey) => translations[language][key] ?? en[key]
+
+    return {
       language,
       setLanguage,
-      translate: (key: string) => translateText(key, language),
-      translateMessage: (value: string) => formatTranslatedMessage(value, language),
-    }),
-    [language, setLanguage],
-  )
+      translate,
+      formatMessage: (key, ...values) =>
+        values.reduce<string>(
+          (message, item, index) => message.replaceAll(`{${index}}`, String(item)),
+          translate(key),
+        ),
+      translateMessage: (item) => formatTranslatedMessage(item, language),
+      text: (item) => {
+        if (!item) return ''
+        return isMessageKey(item) ? translate(item) : item
+      },
+    }
+  }, [language])
 
-  return (
-    <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
-  )
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
 }
 
 export const useLanguage = () => {

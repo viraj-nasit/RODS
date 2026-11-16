@@ -100,7 +100,6 @@
 			"type": "shell",
 			"command": "azurite",
 			"args": [
-				"--silent",
 				"--location",
 				"${env:LOCALAPPDATA}\\RODS-React\\Azurite"
 			],
@@ -129,6 +128,7 @@
 				"start (azurite)",
 				"open swagger"
 			],
+			"dependsOrder": "sequence",
 			"options": {
 				"cwd": "${workspaceFolder}\\Rods.Functions\\bin\\Debug\\net10.0"
 			},
@@ -140,34 +140,6 @@
 			],
 			"isBackground": true,
 			"problemMatcher": "$func-dotnet-watch"
-		},
-		{
-			"label": "debug (functions)",
-			"type": "func",
-			"dependsOn": [
-				"build (functions)",
-				"start (azurite)",
-				"open swagger"
-			],
-			"options": {
-				"cwd": "${workspaceFolder}\\Rods.Functions\\bin\\Debug\\net10.0"
-			},
-			"command": "host start",
-			"args": [
-				"--port",
-				"7048",
-				"--dotnet-isolated-debug",
-				"--enable-json-output"
-			],
-			"isBackground": true,
-			"problemMatcher": {
-				"base": "$func-dotnet-watch",
-				"background": {
-					"activeOnStart": true,
-					"beginsPattern": "^.*(Job host stopped|signaling restart).*$",
-					"endsPattern": "^.*dotnet-worker-startup.*$"
-				}
-			}
 		}
 	]
 }
