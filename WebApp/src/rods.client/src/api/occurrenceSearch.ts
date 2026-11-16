@@ -44,6 +44,10 @@ export interface OccurrenceRow {
   releasedDate: string | null
   accIncTypeEng: string
   accIncTypeFre: string
+  occClassEng: string
+  occClassFre: string
+  provinceEng: string
+  provinceFre: string
 }
 
 export interface OccurrencePage {
@@ -55,12 +59,12 @@ export interface OccurrencePage {
 export interface OccurrenceQuery {
   page: number
   pageSize: number
-  sortBy: 'occNo' | 'occDate' | 'releasedDate' | 'accIncType'
+  sortBy: 'occNo' | 'occDate' | 'releasedDate' | 'accIncType' | 'occClass' | 'province'
   descending: boolean
 }
 
 export const defaultOccurrenceQuery: OccurrenceQuery = {
-  page: 1, pageSize: 25, sortBy: 'occDate', descending: true,
+  page: 1, pageSize: 10, sortBy: 'occDate', descending: true,
 }
 
 const read = (record: Record<string, unknown>, name: string) =>
@@ -101,6 +105,10 @@ export const getOccurrencesPage = async (
       releasedDate: read(row, 'releasedDate') as string | null,
       accIncTypeEng: read(row, 'accIncTypeEng') as string ?? '',
       accIncTypeFre: read(row, 'accIncTypeFre') as string ?? '',
+      occClassEng: read(row, 'occClassEng') as string ?? '',
+      occClassFre: read(row, 'occClassFre') as string ?? '',
+      provinceEng: read(row, 'provinceEng') as string ?? '',
+      provinceFre: read(row, 'provinceFre') as string ?? '',
     })),
     totalCount: read(result, 'totalCount') as number,
     isLimited: read(result, 'isLimited') as boolean,

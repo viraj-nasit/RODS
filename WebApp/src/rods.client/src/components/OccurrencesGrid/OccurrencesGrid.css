@@ -1,55 +1,71 @@
 .occurrences-grid-scroll {
-  max-height: 60dvh;
+  max-height: 50dvh;
   overflow: auto;
-  border: 1px solid var(--rods-border-color);
 }
 
-.occurrences-grid table {
+.occurrences-grid-controls {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.occurrences-grid .tsb-grid,
+.occurrences-grid .fui-DataGrid {
+  box-sizing: border-box;
   width: 100%;
-  border-collapse: collapse;
-  background: #fff;
+  max-width: 100%;
 }
 
-.occurrences-grid th,
-.occurrences-grid td {
-  padding: 0.5rem 0.75rem;
-  text-align: left;
-  border-bottom: 1px solid var(--rods-border-color);
+.occurrences-grid .fui-DataGridHeaderCell,
+.occurrences-grid .fui-DataGridCell {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: hidden;
 }
 
-.occurrences-grid th {
-  background: #f7f7f7;
+.find-occurrence-results-cell {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.occurrences-grid th button {
-  padding-left: 0;
-  color: var(--rods-primary-color);
-  font-weight: 600;
-  text-align: left;
+.occurrences-grid .fui-DataGridHeaderCell:last-child,
+.occurrences-grid .fui-DataGridCell:last-child {
+  overflow: visible;
+  flex: 0 0 auto;
+  justify-content: center;
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
 }
 
-.occurrences-grid tbody tr:nth-child(even) {
-  background: #f3f3f3;
-}
-
-.occurrences-grid a {
-  color: var(--rods-primary-color);
-  font-weight: 600;
-}
-
-.occurrences-grid-pagination {
+.find-occurrence-results-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 1rem;
+  justify-content: center;
+  width: 100%;
 }
 
-.occurrences-results-dialog {
-  width: min(70rem, calc(100vw - 2rem));
-  max-width: 70rem;
-  max-height: calc(100dvh - 2rem);
-  overflow-y: auto;
+.find-occurrence-results-actions .fui-Button {
+  min-width: 28px;
+  width: 28px;
+  padding: 0;
+}
+
+.occurrences-grid-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.occurrences-grid[aria-busy="true"] .occurrences-grid-controls {
+  opacity: 0.6;
 }
 
 .occurrence-page h1 {

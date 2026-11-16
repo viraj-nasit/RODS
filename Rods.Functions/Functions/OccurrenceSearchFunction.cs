@@ -96,7 +96,7 @@ public sealed class OccurrenceSearchFunction(
         if (!int.TryParse(req.Query["pageSize"] ?? "25", out var size) || size < 1 || size > 100)
             throw new ArgumentException("Page size must be between 1 and 100.");
         var sort = req.Query["sortBy"] ?? "occDate";
-        if (sort is not ("occNo" or "occDate" or "releasedDate" or "accIncType"))
+        if (sort is not ("occNo" or "occDate" or "releasedDate" or "accIncType" or "occClass" or "province"))
             throw new ArgumentException("Unsupported sort column.");
         if (!bool.TryParse(req.Query["descending"] ?? "true", out var descending))
             throw new ArgumentException("Descending must be true or false.");

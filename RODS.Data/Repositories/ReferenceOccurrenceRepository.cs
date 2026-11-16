@@ -77,13 +77,17 @@ namespace TSB.RODS.Data.Repositories
             if (criteria.CITY_TOWN_ID.HasValue) query = query.Where(o => o.CITY_TOWN_ID == criteria.CITY_TOWN_ID);
 
             var count = await query.CountAsync(cancellationToken);
-            var rows = query.Select(o => new MyOccurrence
+            var rows = query.Select(o => new OccurrenceSearchRowVm
             {
                 OccNo = o.OCC_NO,
                 OccDate = o.OCC_DT,
                 ReleasedDate = o.RELEASE_DT,
                 AccIncTypeEng = o.ACC_INC_TYPE == null ? "" : o.ACC_INC_TYPE.DESC_ENG,
-                AccIncTypeFre = o.ACC_INC_TYPE == null ? "" : o.ACC_INC_TYPE.DESC_FRE ?? o.ACC_INC_TYPE.DESC_ENG
+                AccIncTypeFre = o.ACC_INC_TYPE == null ? "" : o.ACC_INC_TYPE.DESC_FRE ?? o.ACC_INC_TYPE.DESC_ENG,
+                OccClassEng = o.CLASS == null ? "" : o.CLASS.DESC_ENG,
+                OccClassFre = o.CLASS == null ? "" : o.CLASS.DESC_FRE ?? o.CLASS.DESC_ENG,
+                ProvinceEng = o.PROVINCE == null ? "" : o.PROVINCE.DESC_ENG,
+                ProvinceFre = o.PROVINCE == null ? "" : o.PROVINCE.DESC_FRE ?? o.PROVINCE.DESC_ENG
             });
             var offset = (page - 1) * pageSize;
             return new OccurrenceSearchPageVm
@@ -106,15 +110,19 @@ namespace TSB.RODS.Data.Repositories
             };
         }
 
-        private static IOrderedQueryable<MyOccurrence> OrderOccurrences(
-            IQueryable<MyOccurrence> rows, string sortBy, bool descending, string language)
+        private static IOrderedQueryable<OccurrenceSearchRowVm> OrderOccurrences(
+            IQueryable<OccurrenceSearchRowVm> rows, string sortBy, bool descending, string language)
         {
-            IOrderedQueryable<MyOccurrence> ordered = sortBy switch
+            IOrderedQueryable<OccurrenceSearchRowVm> ordered = sortBy switch
             {
                 "occNo" => descending ? rows.OrderByDescending(o => o.OccNo) : rows.OrderBy(o => o.OccNo),
                 "releasedDate" => descending ? rows.OrderByDescending(o => o.ReleasedDate) : rows.OrderBy(o => o.ReleasedDate),
                 "accIncType" when language == "fr" => descending ? rows.OrderByDescending(o => o.AccIncTypeFre) : rows.OrderBy(o => o.AccIncTypeFre),
                 "accIncType" => descending ? rows.OrderByDescending(o => o.AccIncTypeEng) : rows.OrderBy(o => o.AccIncTypeEng),
+                "occClass" when language == "fr" => descending ? rows.OrderByDescending(o => o.OccClassFre) : rows.OrderBy(o => o.OccClassFre),
+                "occClass" => descending ? rows.OrderByDescending(o => o.OccClassEng) : rows.OrderBy(o => o.OccClassEng),
+                "province" when language == "fr" => descending ? rows.OrderByDescending(o => o.ProvinceFre) : rows.OrderBy(o => o.ProvinceFre),
+                "province" => descending ? rows.OrderByDescending(o => o.ProvinceEng) : rows.OrderBy(o => o.ProvinceEng),
                 _ => descending ? rows.OrderByDescending(o => o.OccDate) : rows.OrderBy(o => o.OccDate)
             };
             return ordered.ThenBy(o => o.OccNo);

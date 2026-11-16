@@ -1,112 +1,70 @@
 /* eslint-disable react-refresh/only-export-components */
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react'
-import { useNavigate } from 'react-router-dom'
-import {
-  searchOccurrences,
-  type OccurrenceSearchResult,
-} from '../api/occurrence'
+  defaultOccurrenceQuery, getOccurrencesPage,
+  type OccurrencePage, type OccurrenceSearchCriteria, type SearchOccurrencesHandler,
+} from '../api/occurrenceSearch'
 import { useCurrentUser } from './CurrentUserContext'
-import { useLanguage } from './LanguageContext'
+import { useLanguage, type Language } from './LanguageContext'
+
+interface SearchResults {
+  criteria: OccurrenceSearchCriteria
+  initialResult: { data: OccurrencePage; userId: string; language: Language }
+}
 
 interface SearchContextValue {
-  results: OccurrenceSearchResult[]
-  isResultsOpen: boolean
+  occurrenceNumber: string
+  setOccurrenceNumber: (value: string) => void
   isFindOpen: boolean
-  isSearching: boolean
-  openResults: () => void
-  closeResults: () => void
+  searchResults: SearchResults | null
   openFind: () => void
   closeFind: () => void
-  search: (criteria: string) => Promise<void>
-  openOccurrence: (occNo: string) => void
+  openResults: () => void
+  clearResults: () => void
+  search: SearchOccurrencesHandler
 }
 
 const SearchContext = createContext<SearchContextValue | null>(null)
 
 export const SearchProvider = ({ children }: { children: ReactNode }) => {
-  const navigate = useNavigate()
-  const { user } = useCurrentUser()
-  const { language, translate, translateMessage } = useLanguage()
-  const [results, setResults] = useState<OccurrenceSearchResult[]>([])
-  const [isResultsOpen, setIsResultsOpen] = useState(false)
+  const { user, isLoading, error } = useCurrentUser()
+  const { language } = useLanguage()
   const [isFindOpen, setIsFindOpen] = useState(false)
-  const [isSearching, setIsSearching] = useState(false)
+  const [occurrenceNumber, setOccurrenceNumber] = useState('')
+  const [searchResults, setSearchResults] = useState<SearchResults | null>(null)
+  const search = useCallback<SearchOccurrencesHandler>(async (criteria, signal) => {
+    if (!user || isLoading || error ||
+        (user.rodsUserClassString !== 'RODS_ADMIN' && user.rodsUserClassString !== 'RODS_USERS')) {
+      throw new Error('occurrences_no_access')
+    }
+    setSearchResults(null)
+    const data = await getOccurrencesPage(user.userId, defaultOccurrenceQuery, language, signal, criteria)
+    if (!signal.aborted) {
+      setSearchResults({ criteria, initialResult: { data, userId: user.userId, language } })
+    }
+  }, [error, isLoading, language, user])
 
-  const openOccurrence = useCallback(
-    (occNo: string) => {
-      setIsResultsOpen(false)
+  const value = useMemo<SearchContextValue>(() => ({
+    occurrenceNumber,
+    setOccurrenceNumber,
+    isFindOpen,
+    searchResults,
+    openFind: () => setIsFindOpen(true),
+    closeFind: () => {
       setIsFindOpen(false)
-      navigate(`/Occurrence/${encodeURIComponent(occNo)}`)
+      setOccurrenceNumber('')
+      setSearchResults(null)
     },
-    [navigate],
-  )
+    openResults: () => setIsFindOpen(true),
+    clearResults: () => { setSearchResults(null); setOccurrenceNumber('') },
+    search,
+  }), [isFindOpen, occurrenceNumber, search, searchResults])
 
-  const search = useCallback(
-    async (criteria: string) => {
-      const query = criteria.trim().toUpperCase()
-      if (!query) {
-        window.alert(translate('msg_quick_search_required'))
-        return
-      }
-
-      setIsSearching(true)
-      try {
-        const matches = await searchOccurrences(query, user, language)
-        setResults(matches)
-        if (matches.length === 1) {
-          openOccurrence(matches[0].occNo)
-        } else if (matches.length > 1) {
-          setIsFindOpen(false)
-          setIsResultsOpen(true)
-        } else {
-          setIsResultsOpen(false)
-          window.alert(translate('msg_quick_search_no_results').replace('{0}', query))
-        }
-      } catch (reason: unknown) {
-        window.alert(
-          translateMessage(
-            reason instanceof Error ? reason.message : 'msg_quick_search_failed',
-          ),
-        )
-      } finally {
-        setIsSearching(false)
-      }
-    },
-    [language, openOccurrence, translate, translateMessage, user],
-  )
-
-  const value = useMemo<SearchContextValue>(
-    () => ({
-      results,
-      isResultsOpen,
-      isFindOpen,
-      isSearching,
-      openResults: () => setIsResultsOpen(true),
-      closeResults: () => setIsResultsOpen(false),
-      openFind: () => setIsFindOpen(true),
-      closeFind: () => setIsFindOpen(false),
-      search,
-      openOccurrence,
-    }),
-    [isFindOpen, isResultsOpen, isSearching, openOccurrence, results, search],
-  )
-
-  return (
-    <SearchContext.Provider value={value}>{children}</SearchContext.Provider>
-  )
+  return <SearchContext.Provider value={value}>{children}</SearchContext.Provider>
 }
 
 export const useSearch = () => {
   const context = useContext(SearchContext)
-  if (!context) {
-    throw new Error('useSearch must be used within SearchProvider.')
-  }
+  if (!context) throw new Error('useSearch must be used within SearchProvider.')
   return context
 }

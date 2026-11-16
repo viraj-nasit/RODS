@@ -1,0 +1,37 @@
+.validation-summary-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.validation-summary-list li {
+  margin: 0;
+}
+
+.validation-summary-entry {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  color: var(--app-error-color, #a4262c);
+}
+
+.validation-summary-entry > span:last-child {
+  white-space: pre-line;
+}
+
+.validation-summary-entry--link,
+.validation-summary-entry--link:hover,
+.validation-summary-entry--link:focus-visible {
+  color: var(--app-error-color, #a4262c);
+  text-decoration: none;
+}
+
+.validation-summary-icon {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.1rem;
+  color: var(--app-error-color, #a4262c);
+}
