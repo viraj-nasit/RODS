@@ -21,13 +21,13 @@ variables:
     WebAppName: app-rods-v2-stg-xxx
   ${{ elseif eq(variables['Build.SourceBranchName'], 'prd') }}:
     app: RODS-React
-    projectFolder: WebApp/src/RODS.client
+    projectFolder: WebApp/src/rods.client
     envName: prd
     connectionARM: TSB Prod Service Connection-RODS
     WebAppName: app-rods-v2-prd-xxx
   ${{ else }}:
     app: RODS-
-    projectFolder: WebApp/src/RODS.client
+    projectFolder: WebApp/src/rods.client
     envName: dev
     connectionARM: TSB Service Connection-RODS
     WebAppName: app-rods-v2-dev-285  
