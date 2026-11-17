@@ -1,0 +1,103 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - dev
+  paths:
+    include:
+      - Rods.Functions
+      - RODS.Data
+
+name: $(app)$(Year:yyyy).$(Month).$(DayOfMonth)-rc$(Rev:.r)
+
+variables:
+  # Detect PR builds
+  isPR: $[eq(variables['Build.Reason'], 'PullRequest')]
+
+  ${{ if eq(variables['Build.SourceBranchName'], 'stg') }}:
+    app: RODS-React
+    projectFolder: Rods.Functions
+    projectName: RODS.Functions
+    project: $(projectFolder)/$(projectName).csproj
+    envName: stg
+    connectionARM: TSB Prod Service Connection-RODS
+    functionName: func-rods-v2-stg-xxx
+  ${{ elseif eq(variables['Build.SourceBranchName'], 'prd') }}:
+    app: RODS-React
+    projectFolder: Rods.Functions
+    projectName: RODS.Functions
+    project: $(projectFolder)/$(projectName).csproj
+    envName: prd
+    connectionARM: TSB Prod Service Connection-RODS
+    functionName: func-rods-v2-prd-xxx
+  ${{ else }}:
+    app: RODS-React
+    projectFolder: Rods.Functions
+    projectName: RODS.Functions
+    project: $(projectFolder)/$(projectName).csproj
+    envName: dev
+    connectionARM: TSB Service Connection-RODS
+    functionName: func-rods-dev-285  
+
+pool:
+  name: TSB Self Hosted Pool
+  demands: ['Agent.OS -equals Linux','zip']
+
+stages:
+- stage: CheckVariables
+  displayName: Check Variables
+  jobs:
+    - deployment: CheckVariablesJob
+      displayName: Check Variables job
+      environment: $(envName)
+      strategy:
+        runOnce:
+          deploy:
+            steps:
+            - script: |
+                echo 'Variables'
+                echo 'envName: $(envName)'
+                echo 'connectionARM: $(connectionARM)'
+                echo 'functionName: $(functionName)'
+              displayName: Check Variables
+- stage: BuildDeploy
+  displayName: Build and Deploy Stage
+  dependsOn: CheckVariables
+  jobs:
+  - job: BuildDeployJob
+    displayName: Build and Deploy Job
+    steps:
+    - checkout: self
+    - task: UseDotNet@2
+      displayName: Use DotNet
+      inputs:
+        version: 10.x
+    - task: DotNetCoreCLI@2
+      displayName: Run DotNet Restore
+      inputs:
+        command: restore
+        projects: $(project)
+    - task: CmdLine@2
+      displayName: Transform appsettings.json
+      inputs:
+        Script: yes | cp -f $(projectFolder)/appsettings.$(envName).json $(projectFolder)/appsettings.json
+    - task: DotNetCoreCLI@2
+      displayName: Run DotNet Build
+      inputs:
+        projects: $(project)
+        arguments: --no-restore --configuration $(envName)
+    - task: DotNetCoreCLI@2
+      displayName: Run DotNet Publish
+      inputs:
+        command: publish
+        projects: $(project)
+        publishWebProjects: false
+        arguments: --no-build --configuration $(envName) --output $(Build.ArtifactStagingDirectory)/$(envName)
+
+    - task: AzureFunctionApp@2
+      displayName: Run Azure Function Deploy
+      inputs:
+        connectedServiceNameARM: $(connectionARM)
+        appType: functionApp
+        appName: $(functionName)
+        package: $(Build.ArtifactStagingDirectory)/$(envName)/$(projectFolder).zip
