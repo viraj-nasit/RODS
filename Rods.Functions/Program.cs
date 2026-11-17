@@ -14,19 +14,21 @@ using TSB.RODS.Data.Utilities;
 
 var builder = FunctionsApplication.CreateBuilder(args);
 
+// Configure OpenAPI and telemetry.
 builder.Services.AddSingleton<IOpenApiHttpTriggerContext, OpenApiHttpTriggerContext>();
 builder.Services.AddSingleton<IOpenApiTriggerFunction, OpenApiTriggerFunction>();
 builder.Services.AddApplicationInsightsTelemetryWorkerService();
 builder.Services.ConfigureFunctionsApplicationInsights();
-builder.Services.AddHttpClient<SecurityRepository>();
-builder.Services.AddAutoMapper(_ => { }, typeof(AutoMapperProfile).Assembly);
+
+// Register outbound HTTP clients.
 builder.Services.AddHttpClient();
+builder.Services.AddHttpClient<SecurityRepository>();
 builder.Services.AddHttpClient<ICassServiceClient, CassServiceClient>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["CassBaseUrl"]
         ?? throw new InvalidOperationException("CassBaseUrl must be configured."));
 });
-builder.Services.AddTransient<CassServiceClient>(provider =>
+builder.Services.AddTransient(provider =>
     (CassServiceClient)provider.GetRequiredService<ICassServiceClient>());
 builder.Services.AddHttpClient<IWMMServiceClient, WMMServiceClient>(client =>
 {
@@ -38,6 +40,8 @@ builder.Services.AddHttpClient<ITimeReportingServiceClient, TimeReportingService
     client.BaseAddress = new Uri(builder.Configuration["TimeReportingBaseUrl"]
         ?? throw new InvalidOperationException("TimeReportingBaseUrl must be configured."));
 });
+
+// Configure database access.
 var sqlConnection = builder.Configuration.GetConnectionString("RODSAzureDB");
 if (string.IsNullOrWhiteSpace(sqlConnection))
 {
@@ -48,6 +52,8 @@ builder.Services.AddDbContext<RodsDbContext>(options =>
     options.UseSqlServer(sqlConnection,
         sqlOptions => sqlOptions.EnableRetryOnFailure(3, TimeSpan.FromSeconds(5), null)));
 
+// Register application services and repositories.
+builder.Services.AddAutoMapper(_ => { }, typeof(AutoMapperProfile).Assembly);
 builder.Services.AddScoped<TSB.RODS.Data.LookupsRepository>();
 builder.Services.AddScoped<TSBUser>();
 builder.Services.AddScoped<TSB.RODS.Data.Repositories.LookupsRepository>();
