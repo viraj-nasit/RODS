@@ -4,7 +4,6 @@ public sealed class OccurrenceSearchPageVm
 {
     public List<OccurrenceSearchRowVm> Items { get; set; } = [];
     public int TotalCount { get; set; }
-    public bool IsLimited { get; set; }
 }
 
 public sealed class OccurrenceSearchRowVm : MyOccurrence

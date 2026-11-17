@@ -53,7 +53,6 @@ export interface OccurrenceRow {
 export interface OccurrencePage {
   items: OccurrenceRow[]
   totalCount: number
-  isLimited: boolean
 }
 
 export interface OccurrenceQuery {
@@ -111,7 +110,6 @@ export const getOccurrencesPage = async (
       provinceFre: read(row, 'provinceFre') as string ?? '',
     })),
     totalCount: read(result, 'totalCount') as number,
-    isLimited: read(result, 'isLimited') as boolean,
   }
 }
 
@@ -144,9 +142,12 @@ export const getOccurrenceSearchLookup = async (
   lookup: SearchLookup,
   language: Language,
   signal: AbortSignal,
+  occurrenceTypeId?: number,
 ): Promise<SearchLookupOption[]> => {
   const query = new URLSearchParams({ lang: language, filter: 'All' })
-  const response = await fetch(`${apiBaseUrl}/lookups/${lookup}?${query}`, {
+  const path = lookup === 'accIncType' && occurrenceTypeId !== undefined
+    ? `/Occurrence/GetAccIncByOccType/${occurrenceTypeId}` : `/lookups/${lookup}`
+  const response = await fetch(`${apiBaseUrl}${path}?${query}`, {
     headers: { Accept: 'application/json' },
     signal,
   })

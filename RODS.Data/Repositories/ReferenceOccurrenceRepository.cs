@@ -32,7 +32,7 @@ namespace TSB.RODS.Data.Repositories
             _timeReportingServiceClient = timeReportingServiceClient;
         }
 
-        // Keep the legacy visibility rule and result limit; filtering stays in SQL.
+        // Keep the legacy visibility rule; filtering and paging stay in SQL.
         public async Task<OccurrenceSearchPageVm> SearchOccurrencesAsync(
             OccurrenceSearch criteria, RodsUserClass userClass, int page, int pageSize,
             string sortBy, bool descending, string language, CancellationToken cancellationToken)
@@ -93,9 +93,8 @@ namespace TSB.RODS.Data.Repositories
             return new OccurrenceSearchPageVm
             {
                 Items = await OrderOccurrences(rows, sortBy, descending, language)
-                    .Skip(offset).Take(Math.Max(0, Math.Min(pageSize, 1000 - offset))).ToListAsync(cancellationToken),
-                TotalCount = Math.Min(count, 1000),
-                IsLimited = count > 1000
+                    .Skip(offset).Take(pageSize).ToListAsync(cancellationToken),
+                TotalCount = count
             };
         }
 

@@ -145,7 +145,6 @@ export const OccurrencesGrid = ({ criteria, initialResult, onOpen }: Occurrences
     {error && <MessageBar intent="error"><MessageBarBody>
       {translate(error)}{' '}<Button type="button" onClick={refresh}>{translate('search_retry')}</Button>
     </MessageBarBody></MessageBar>}
-    {data?.isLimited && <MessageBar intent="info"><MessageBarBody>{translate('occurrences_limited')}</MessageBarBody></MessageBar>}
     {data && data.items.length > 0 && <fieldset className="occurrences-grid-controls" disabled={loading}>
       <div className="occurrences-grid-scroll">
         <TSBPagedDataGrid<SearchResultRow> columns={columns} items={data.items.map((row) => ({ ...row }))}

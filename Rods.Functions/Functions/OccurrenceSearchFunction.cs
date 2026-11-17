@@ -91,10 +91,12 @@ public sealed class OccurrenceSearchFunction(
 
     private static (int Page, int Size, string Sort, bool Descending, string Language) ReadPaging(HttpRequestData req)
     {
-        if (!int.TryParse(req.Query["page"] ?? "1", out var page) || page < 1 || page > 1000)
-            throw new ArgumentException("Page must be between 1 and 1000.");
+        if (!int.TryParse(req.Query["page"] ?? "1", out var page) || page < 1)
+            throw new ArgumentException("Page must be a positive integer.");
         if (!int.TryParse(req.Query["pageSize"] ?? "25", out var size) || size < 1 || size > 100)
             throw new ArgumentException("Page size must be between 1 and 100.");
+        if ((long)(page - 1) * size > int.MaxValue)
+            throw new ArgumentException("Page offset exceeds the supported range.");
         var sort = req.Query["sortBy"] ?? "occDate";
         if (sort is not ("occNo" or "occDate" or "releasedDate" or "accIncType" or "occClass" or "province"))
             throw new ArgumentException("Unsupported sort column.");
@@ -118,7 +120,7 @@ public sealed class OccurrenceSearchFunction(
             throw new ArgumentException("From date cannot be later than To date.");
         if (criteria.SUBD_MILEAGE.HasValue &&
             (decimal.Round(criteria.SUBD_MILEAGE.Value, 2) != criteria.SUBD_MILEAGE ||
-             criteria.SUBD_MILEAGE is < -999.99m or > 999.99m))
+             criteria.SUBD_MILEAGE is < 0m or > 999.99m))
             throw new ArgumentException("Mileage must have at most two decimal places and fit 000.00.");
         foreach (var id in new[] { criteria.CLASS_ID, criteria.OCC_TYPE_ID, criteria.ACC_INC_TYPE_ID,
             criteria.SUBD_OWNER_ID, criteria.SUBD_NAME_ID, criteria.PROVINCE_ID, criteria.CITY_TOWN_ID })
