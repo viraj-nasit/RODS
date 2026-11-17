@@ -1,0 +1,111 @@
+trigger:
+  batch: true
+  branches:
+   include:
+     - dev
+  paths:
+   include:
+     - WebApp
+
+name: $(app)$(Year:yyyy).$(Month).$(DayOfMonth)-rc$(Rev:.r)
+
+variables:
+  # Detect PR builds
+  isPR: $[eq(variables['Build.Reason'], 'PullRequest')]
+
+  ${{ if eq(variables['Build.SourceBranchName'], 'stg') }}:
+    app: RODS-React
+    projectFolder: WebApp/src/rods.client
+    envName: stg
+    connectionARM: TSB Prod Service Connection-RODS
+    WebAppName: app-rods-v2-stg-xxx
+  ${{ elseif eq(variables['Build.SourceBranchName'], 'prd') }}:
+    app: RODS-React
+    projectFolder: WebApp/src/rods.client
+    envName: prd
+    connectionARM: TSB Prod Service Connection-RODS
+    WebAppName: app-rods-v2-prd-xxx
+  ${{ else }}:
+    app: RODS-
+    projectFolder: WebApp/src/rods.client
+    envName: dev
+    connectionARM: TSB Service Connection-RODS
+    WebAppName: app-rods-v2-dev-285  
+
+pool:
+  name: TSB Self Hosted Pool
+  demands: ['Agent.OS -equals Linux','zip']
+
+stages:
+- stage: CheckVariables
+  displayName: Check Variables
+  jobs:
+    - deployment: CheckVariablesJob
+      displayName: Check Variables job
+      environment: $(envName)
+      strategy:
+        runOnce:
+          deploy:
+            steps:
+            - script: |
+                echo 'Variables'
+                echo 'envName: $(envName)'
+                echo 'connectionARM: $(connectionARM)'
+                echo 'WebAppName: $(WebAppName)'
+              displayName: Check Variables
+- stage: BuildDeploy
+  displayName: Build and Deploy Stage
+  dependsOn: CheckVariables
+  jobs:
+  - job: BuildDeployJob
+    displayName: Build and Deploy Job
+    steps:
+    - checkout: self
+    - task: CmdLine@2
+      displayName: Transform .env
+      inputs:
+        Script: yes | cp -f $(Build.Repository.LocalPath)/$(projectFolder)/.env.$(envName) $(Build.Repository.LocalPath)/$(projectFolder)/.env
+    - task: NodeTool@0
+      displayName: Install Node tool
+      inputs:
+        versionSpec: 24.x
+    - task: npmAuthenticate@0
+      displayName: Run npm Auth
+      inputs:
+        workingFile: $(Build.Repository.LocalPath)/$(projectFolder)/.npmrc
+    - script: |
+        cd $(Build.Repository.LocalPath)/$(projectFolder)
+        npm install
+      displayName: Run npm Install
+    - script: |
+        cd $(Build.Repository.LocalPath)/$(projectFolder)
+        npm run build
+      displayName: Run npm Run Build
+    - task: CopyFiles@2
+      displayName: Copy Build Dist
+      inputs:
+        SourceFolder: $(Build.Repository.LocalPath)/$(projectFolder)/dist
+        TargetFolder: $(Agent.TempDirectory)/output
+        CleanTargetFolder: True
+    - task: CopyFiles@2
+      displayName: Copy Build JSON and .env
+      inputs:
+        SourceFolder: $(Build.Repository.LocalPath)/$(projectFolder)
+        Contents: |
+          $(Build.Repository.LocalPath)/$(projectFolder)/package.json
+          $(Build.Repository.LocalPath)/$(projectFolder)/package-lock.json
+          $(Build.Repository.LocalPath)/$(projectFolder)/.env
+          $(Build.Repository.LocalPath)/$(projectFolder)/web.config
+        TargetFolder: $(Agent.TempDirectory)/output
+    - task: ArchiveFiles@2
+      displayName: Run Pack
+      inputs:
+        rootFolderOrFile: $(Agent.TempDirectory)/output
+        includeRootFolder: false
+        archiveFile: $(Build.ArtifactStagingDirectory)/$(envName)/WebApp.zip
+    - task: AzureRmWebAppDeployment@4
+      displayName: Run WebApp Deploy
+      inputs:
+        azureSubscription: $(connectionARM)
+        WebAppName: $(WebAppName)
+        packageForLinux: $(Build.ArtifactStagingDirectory)/$(envName)/WebApp.zip
