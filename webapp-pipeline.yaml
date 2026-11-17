@@ -15,7 +15,7 @@ variables:
 
   ${{ if eq(variables['Build.SourceBranchName'], 'stg') }}:
     app: RODS-React
-    projectFolder: WebApp/src/RODS.client
+    projectFolder: WebApp/src/rods.client
     envName: stg
     connectionARM: TSB Prod Service Connection-RODS
     WebAppName: app-rods-v2-stg-xxx
