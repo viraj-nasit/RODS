@@ -134,7 +134,7 @@ export const OccurrencesGrid = ({ criteria, initialResult, onOpen }: Occurrences
     {translate(profileError ? 'user_load_failed' : user ? 'occurrences_no_access' : 'occurrences_sign_in')}
   </MessageBarBody></MessageBar>
 
-  const refresh = () => {
+  const retryLoad = () => {
     if (loading) return
     setStartPage(1)
     setQuery((current) => ({ ...current, page: 1 }))
@@ -143,7 +143,7 @@ export const OccurrencesGrid = ({ criteria, initialResult, onOpen }: Occurrences
     <h2>{translate('lbl_search_results')}{data ? ' (' + data.totalCount + ')' : ''}</h2>
     {loading && <Spinner size="tiny" label={translate('search_searching')} />}
     {error && <MessageBar intent="error"><MessageBarBody>
-      {translate(error)}{' '}<Button type="button" onClick={refresh}>{translate('search_retry')}</Button>
+      {translate(error)}{' '}<Button type="button" onClick={retryLoad}>{translate('search_retry')}</Button>
     </MessageBarBody></MessageBar>}
     {data && data.items.length > 0 && <fieldset className="occurrences-grid-controls" disabled={loading}>
       <div className="occurrences-grid-scroll">
@@ -160,7 +160,7 @@ export const OccurrencesGrid = ({ criteria, initialResult, onOpen }: Occurrences
             setStartPage(1)
             setQuery((current) => ({ ...current, page: 1, pageSize }))
           }}
-          onRefresh={refresh} perPageLabel={translate('search_results_per_page')}
+          onRefresh={() => undefined} perPageLabel={translate('search_results_per_page')}
           itemLabel={translate('search_results_items')} refreshLabel={translate('btn_refresh')}
           sortState={{ sortColumn: query.sortBy, sortDirection: query.descending ? 'descending' : 'ascending' }}
           sortAndOrderBy={({ sortColumn, sortDirection }) => {
@@ -173,7 +173,6 @@ export const OccurrencesGrid = ({ criteria, initialResult, onOpen }: Occurrences
     </fieldset>}
     {!loading && !error && data?.items.length === 0 && <>
       <p role="status">{translate('reports_none_found')}</p>
-      <Button type="button" onClick={refresh}>{translate('btn_refresh')}</Button>
     </>}
   </div>
 }

@@ -10,6 +10,11 @@
   border: 0;
 }
 
+/* The shared grid has no showRefresh option; Search Occurrences uses Find instead. */
+.occurrences-grid .tsb-page-stats > button {
+  display: none;
+}
+
 .occurrences-grid .tsb-grid,
 .occurrences-grid .fui-DataGrid {
   box-sizing: border-box;

@@ -19,7 +19,6 @@ interface SearchContextValue {
   searchResults: SearchResults | null
   openFind: () => void
   closeFind: () => void
-  openResults: () => void
   clearResults: () => void
   search: SearchOccurrencesHandler
 }
@@ -55,7 +54,6 @@ export const SearchProvider = ({ children }: { children: ReactNode }) => {
       setOccurrenceNumber('')
       setSearchResults(null)
     },
-    openResults: () => setIsFindOpen(true),
     clearResults: () => { setSearchResults(null); setOccurrenceNumber('') },
     search,
   }), [isFindOpen, occurrenceNumber, search, searchResults])

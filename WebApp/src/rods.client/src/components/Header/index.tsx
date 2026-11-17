@@ -1,9 +1,9 @@
-import { Button, Image, SearchBox, Switch } from '@fluentui/react-components'
+import { Image, SearchBox, Switch } from '@fluentui/react-components'
 import { SearchRegular } from '@fluentui/react-icons'
+import { useState } from 'react'
 import { Link, useMatch } from 'react-router-dom'
 import rodsLogo from '../../assets/rods-logo.png'
 import { useLanguage } from '../../contexts/LanguageContext'
-import { useSearch } from '../../contexts/SearchContext'
 import { ToolBar } from '../ToolBar'
 import { UserInfo } from '../UserInfo'
 import './Header.css'
@@ -30,7 +30,7 @@ const occurrenceEnvironmentSuffix = (() => {
 
 export const Header = () => {
   const { language, setLanguage, translate } = useLanguage()
-  const { occurrenceNumber: searchValue, setOccurrenceNumber, openFind, isFindOpen } = useSearch()
+  const [searchValue, setSearchValue] = useState('')
   const occurrenceMatch = useMatch('/Occurrence/:occNo')
   const occurrenceNumber = occurrenceMatch?.params.occNo
     ? decodeURIComponent(occurrenceMatch.params.occNo)
@@ -68,15 +68,12 @@ export const Header = () => {
           placeholder={translate('text-search-placeholder')}
           value={searchValue}
           maxLength={20}
-          contentBefore={<Button appearance="transparent" icon={<SearchRegular />}
-            aria-haspopup="dialog" aria-expanded={isFindOpen}
-            aria-label={translate('lbl_find_occurrence')} onClick={openFind} />}
+          contentBefore={<SearchRegular aria-hidden="true" />}
           dismiss={searchValue ? { 'aria-label': translate('btn_clear') } : undefined}
-          onChange={(_event, data) => setOccurrenceNumber(data.value)}
+          onChange={(_event, data) => setSearchValue(data.value)}
           onKeyDown={(event) => {
             if (event.key !== 'Enter') return
             event.preventDefault()
-            openFind()
           }}
         />
         <ToolBar />
