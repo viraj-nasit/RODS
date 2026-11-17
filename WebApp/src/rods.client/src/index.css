@@ -40,6 +40,6 @@ select {
 
 @media (max-width: 48rem) {
   :root {
-    --rods-header-height: 9.25rem;
+    --rods-header-height: 11rem;
   }
 }

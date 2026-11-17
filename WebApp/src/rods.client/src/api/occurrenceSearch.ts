@@ -1,0 +1,171 @@
+import type { Language } from '../contexts/LanguageContext'
+
+// Matches the existing TSB.RODS.Data.OccurrenceSearch model. Dates remain date-only.
+export interface OccurrenceSearchCriteria {
+  OCC_NO?: string
+  OCC_DT?: string
+  DT_FROM?: string
+  DT_TO?: string
+  CLASS_ID?: number
+  OCC_TYPE_ID?: number
+  ACC_INC_TYPE_ID?: number
+  SUBD_OWNER_ID?: number
+  SUBD_NAME_ID?: number
+  SUBD_MILEAGE?: number
+  PROVINCE_ID?: number
+  CITY_TOWN_ID?: number
+}
+
+export type SearchOccurrencesHandler = (
+  criteria: OccurrenceSearchCriteria,
+  signal: AbortSignal,
+) => Promise<void>
+
+export interface SearchLookupOption {
+  id: number
+  label: string
+  parentId?: number
+}
+
+export type SearchLookup =
+  | 'class'
+  | 'occType'
+  | 'accIncType'
+  | 'subdOwner'
+  | 'subdName'
+  | 'province'
+  | 'cityTown'
+
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL?.trim() || '/api').replace(/\/$/, '')
+
+export interface OccurrenceRow {
+  occNo: string
+  occDate: string | null
+  releasedDate: string | null
+  accIncTypeEng: string
+  accIncTypeFre: string
+  occClassEng: string
+  occClassFre: string
+  provinceEng: string
+  provinceFre: string
+}
+
+export interface OccurrencePage {
+  items: OccurrenceRow[]
+  totalCount: number
+}
+
+export interface OccurrenceQuery {
+  page: number
+  pageSize: number
+  sortBy: 'occNo' | 'occDate' | 'releasedDate' | 'accIncType' | 'occClass' | 'province'
+  descending: boolean
+}
+
+export const defaultOccurrenceQuery: OccurrenceQuery = {
+  page: 1, pageSize: 10, sortBy: 'occDate', descending: true,
+}
+
+const read = (record: Record<string, unknown>, name: string) =>
+  record[name] ?? record[name[0].toUpperCase() + name.slice(1)]
+
+const requestOccurrences = async (
+  path: string, signal: AbortSignal, criteria?: OccurrenceSearchCriteria,
+): Promise<Record<string, unknown>> => {
+  const response = await fetch(`${apiBaseUrl}${path}`, {
+    method: criteria === undefined ? 'GET' : 'POST',
+    headers: { Accept: 'application/json', ...(criteria === undefined ? {} : { 'Content-Type': 'application/json' }) },
+    body: criteria === undefined ? undefined : JSON.stringify(criteria),
+    signal,
+  })
+  if (response.status === 403) throw new Error('occurrences_no_access')
+  if (response.status === 404) throw new Error('occurrences_not_found')
+  if (!response.ok) throw new Error('occurrences_load_failed')
+  return await response.json() as Record<string, unknown>
+}
+
+export const getOccurrencesPage = async (
+  userId: string, query: OccurrenceQuery, language: Language, signal: AbortSignal,
+  criteria: OccurrenceSearchCriteria,
+): Promise<OccurrencePage> => {
+  const parameters = new URLSearchParams({
+    page: String(query.page), pageSize: String(query.pageSize), sortBy: query.sortBy,
+    descending: String(query.descending), language,
+  })
+  const result = await requestOccurrences(
+    `/Occurrence/Search/${encodeURIComponent(userId)}?${parameters}`,
+    signal, criteria,
+  )
+  const rows = read(result, 'items') as Record<string, unknown>[]
+  return {
+    items: rows.map((row) => ({
+      occNo: read(row, 'occNo') as string,
+      occDate: read(row, 'occDate') as string | null,
+      releasedDate: read(row, 'releasedDate') as string | null,
+      accIncTypeEng: read(row, 'accIncTypeEng') as string ?? '',
+      accIncTypeFre: read(row, 'accIncTypeFre') as string ?? '',
+      occClassEng: read(row, 'occClassEng') as string ?? '',
+      occClassFre: read(row, 'occClassFre') as string ?? '',
+      provinceEng: read(row, 'provinceEng') as string ?? '',
+      provinceFre: read(row, 'provinceFre') as string ?? '',
+    })),
+    totalCount: read(result, 'totalCount') as number,
+  }
+}
+
+export interface OccurrenceRecord {
+  occId: number
+  occNo: string
+  occDt: string
+  releaseDt: string | null
+  initialSummary: string | null
+  currentSummary: string | null
+}
+
+export const openOccurrence = async (
+  userId: string, occurrenceNumber: string, signal: AbortSignal,
+): Promise<OccurrenceRecord> => {
+  const result = await requestOccurrences(
+    `/Occurrence/Open/${encodeURIComponent(userId)}/${encodeURIComponent(occurrenceNumber)}`, signal,
+  )
+  return {
+    occId: read(result, 'occId') as number,
+    occNo: read(result, 'occNo') as string,
+    occDt: read(result, 'occDt') as string,
+    releaseDt: read(result, 'releaseDt') as string | null,
+    initialSummary: read(result, 'initialSummary') as string | null,
+    currentSummary: read(result, 'currentSummary') as string | null,
+  }
+}
+
+export const getOccurrenceSearchLookup = async (
+  lookup: SearchLookup,
+  language: Language,
+  signal: AbortSignal,
+  occurrenceTypeId?: number,
+): Promise<SearchLookupOption[]> => {
+  const query = new URLSearchParams({ lang: language, filter: 'All' })
+  const path = lookup === 'accIncType' && occurrenceTypeId !== undefined
+    ? `/Occurrence/GetAccIncByOccType/${occurrenceTypeId}` : `/lookups/${lookup}`
+  const response = await fetch(`${apiBaseUrl}${path}?${query}`, {
+    headers: { Accept: 'application/json' },
+    signal,
+  })
+  if (!response.ok) throw new Error(`Unable to load ${lookup} (${response.status}).`)
+  const records = await response.json() as Record<string, unknown>[]
+
+  return records.map((record) => {
+    const read = (name: string) => record[name] ?? record[name[0].toUpperCase() + name.slice(1)]
+    const id = read(`${lookup}Id`)
+    const label = lookup === 'cityTown'
+      ? read('cityTownName')
+      : (language === 'fr' ? read('descFre') || read('descEng') : read('descEng'))
+    const parentId = lookup === 'subdName'
+      ? read('subdOwnerId')
+      : lookup === 'cityTown' ? read('provinceId') : undefined
+    if (typeof id !== 'number' || typeof label !== 'string') {
+      throw new Error(`Invalid ${lookup} lookup response.`)
+    }
+    return { id, label, parentId: typeof parentId === 'number' ? parentId : undefined }
+  })
+}

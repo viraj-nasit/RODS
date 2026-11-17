@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { SearchProvider } from '../../contexts/SearchContext'
 import { FindOccurrence } from '../Search/FindOccurrence'
-import { SearchResultsPanel } from '../Search/SearchResultsPanel'
 import { Header } from '../Header'
 import { LeftNav } from '../LeftNav'
 import './Layout.css'
@@ -23,7 +22,6 @@ export const MainLayout = () => {
       setIsLeftNavOpen(event.matches)
       setIsLeftNavPinned(event.matches)
     }
-
     mediaQuery.addEventListener('change', handleViewportChange)
     return () => mediaQuery.removeEventListener('change', handleViewportChange)
   }, [])
@@ -41,11 +39,8 @@ export const MainLayout = () => {
             setIsLeftNavOpen(!isLeftNavPinned)
           }}
         />
-        <main id="main-content" className="main-content">
-          <Outlet />
-        </main>
+        <main id="main-content" className="main-content"><Outlet /></main>
       </div>
-      <SearchResultsPanel />
       <FindOccurrence />
     </SearchProvider>
   )

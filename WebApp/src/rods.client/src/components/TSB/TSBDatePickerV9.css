@@ -1,0 +1,12 @@
+.tsb-datepicker-v9 {
+  width: 100%;
+}
+
+.tsb-datepicker-v9 .ms-TextField-fieldGroup {
+  width: 100%;
+}
+
+/* Calendar stays above nearby content when doNotLayer is enabled. */
+.tsb-datepicker-v9 .ms-Callout {
+  z-index: 1000;
+}

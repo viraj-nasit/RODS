@@ -1,0 +1,188 @@
+.occurrence-search-panel {
+  --app-primary-color: #2a5069;
+  --app-error-color: #b10e1c;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  padding-bottom: 1rem;
+}
+
+.occurrence-search-content {
+  min-width: 0;
+}
+
+.occurrence-search-content > .fui-MessageBar,
+.occurrence-search-content > .fui-Spinner {
+  margin-bottom: 0.75rem;
+}
+
+.occurrence-search-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.find-occurrence-search-fields {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  background-color: #a9c6e6;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+}
+
+.find-occurrence-search-fields .find-occurrence-inline-field {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.find-occurrence-search-fields .find-occurrence-inline-field .fui-Field {
+  width: 100%;
+  align-items: center;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 0.5rem;
+}
+
+.find-occurrence-search-fields .fui-Field__label {
+  white-space: nowrap;
+  margin-right: 0;
+  padding-inline-end: 0;
+}
+
+.occurrence-search-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  margin-top: 0.75rem;
+}
+
+.occurrence-search-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.occurrence-search-field {
+  min-width: 0;
+  padding: 0;
+}
+
+.occurrence-search-field .fui-Field {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0.375rem;
+}
+
+.occurrence-search-date-type .fui-Field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.occurrence-search-date-type .fui-Field__label {
+  margin: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.occurrence-search-date-mode {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.occurrence-search-date-mode .fui-Radio__label {
+  white-space: nowrap;
+}
+
+.occurrence-search-panel .fui-Input,
+.occurrence-search-panel .fui-Combobox,
+.occurrence-search-panel .tsb-dropdown-wrapper {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.find-occurrence-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+  background: var(--rods-surface-color);
+}
+
+.find-occurrence-find-btn.fui-Button,
+.find-occurrence-find-btn {
+  background-color: var(--app-primary-color) !important;
+  border-color: var(--app-primary-color) !important;
+  color: #fff !important;
+}
+
+.find-occurrence-find-btn.fui-Button:hover:not(:disabled),
+.find-occurrence-find-btn:hover:not(:disabled) {
+  background-color: #234457 !important;
+  border-color: #234457 !important;
+  color: #fff !important;
+}
+
+.find-occurrence-find-btn:disabled {
+  opacity: 0.6;
+}
+
+.occurrence-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #d1d1d1;
+  min-width: 0;
+  width: 100%;
+}
+
+.occurrence-search-results h2 {
+  margin: 0;
+  color: var(--rods-primary-color);
+  font-size: 1rem;
+}
+
+.occurrence-search-results .occurrences-grid-scroll {
+  max-height: 35dvh;
+}
+
+.fui-OverlayDrawer:has(.occurrence-search-panel) {
+  --fui-Drawer--size: min(96vw, 1200px);
+  width: min(96vw, 1200px) !important;
+  max-width: min(96vw, 1200px) !important;
+}
+
+/* Match MARSIS Find Occurrence: the shared drawer's Save action is not used by search. */
+.fui-OverlayDrawer:has(.occurrence-search-panel) button[aria-label="Save"] {
+  display: none;
+}
+
+@media (max-width: 60rem) {
+  .occurrence-search-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 35rem) {
+  .find-occurrence-search-fields {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .occurrence-search-field .fui-Field,
+  .find-occurrence-search-fields .find-occurrence-inline-field .fui-Field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

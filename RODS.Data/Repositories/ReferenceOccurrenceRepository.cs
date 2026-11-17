@@ -32,6 +32,101 @@ namespace TSB.RODS.Data.Repositories
             _timeReportingServiceClient = timeReportingServiceClient;
         }
 
+        // Keep the legacy visibility rule; filtering and paging stay in SQL.
+        public async Task<OccurrenceSearchPageVm> SearchOccurrencesAsync(
+            OccurrenceSearch criteria, RodsUserClass userClass, int page, int pageSize,
+            string sortBy, bool descending, string language, CancellationToken cancellationToken)
+        {
+            var query = VisibleOccurrences(userClass);
+            var number = criteria.OCC_NO?.Trim().ToUpperInvariant();
+            if (!string.IsNullOrEmpty(number))
+            {
+                if (number.Contains('*'))
+                {
+                    var pattern = number.Replace("\\", "\\\\").Replace("%", "\\%")
+                        .Replace("_", "\\_").Replace("[", "\\[").Replace("*", "%");
+                    query = query.Where(o => EF.Functions.Like(o.OCC_NO.ToUpper(), pattern, "\\"));
+                }
+                else query = query.Where(o => o.OCC_NO.ToUpper() == number);
+            }
+            if (criteria.OCC_DT.HasValue)
+            {
+                var date = criteria.OCC_DT.Value.Date;
+                query = query.Where(o => o.OCC_DT.Date == date);
+            }
+            else
+            {
+                if (criteria.DT_FROM.HasValue)
+                {
+                    var from = criteria.DT_FROM.Value.Date;
+                    query = query.Where(o => o.OCC_DT >= from);
+                }
+                if (criteria.DT_TO.HasValue)
+                {
+                    var to = criteria.DT_TO.Value.Date;
+                    query = query.Where(o => o.OCC_DT.Date <= to);
+                }
+            }
+            if (criteria.CLASS_ID.HasValue) query = query.Where(o => o.CLASS_ID == criteria.CLASS_ID);
+            if (criteria.OCC_TYPE_ID.HasValue) query = query.Where(o => o.OCC_TYPE_ID == criteria.OCC_TYPE_ID);
+            if (criteria.ACC_INC_TYPE_ID.HasValue) query = query.Where(o => o.ACC_INC_TYPE_ID == criteria.ACC_INC_TYPE_ID);
+            if (criteria.SUBD_OWNER_ID.HasValue) query = query.Where(o => o.SUBD_OWNER_ID == criteria.SUBD_OWNER_ID);
+            if (criteria.SUBD_NAME_ID.HasValue) query = query.Where(o => o.SUBD_NAME_ID == criteria.SUBD_NAME_ID);
+            if (criteria.SUBD_MILEAGE.HasValue) query = query.Where(o => o.SUBD_MILEAGE == criteria.SUBD_MILEAGE);
+            if (criteria.PROVINCE_ID.HasValue) query = query.Where(o => o.PROVINCE_ID == criteria.PROVINCE_ID);
+            if (criteria.CITY_TOWN_ID.HasValue) query = query.Where(o => o.CITY_TOWN_ID == criteria.CITY_TOWN_ID);
+
+            var count = await query.CountAsync(cancellationToken);
+            var rows = query.Select(o => new OccurrenceSearchRowVm
+            {
+                OccNo = o.OCC_NO,
+                OccDate = o.OCC_DT,
+                ReleasedDate = o.RELEASE_DT,
+                AccIncTypeEng = o.ACC_INC_TYPE == null ? "" : o.ACC_INC_TYPE.DESC_ENG,
+                AccIncTypeFre = o.ACC_INC_TYPE == null ? "" : o.ACC_INC_TYPE.DESC_FRE ?? o.ACC_INC_TYPE.DESC_ENG,
+                OccClassEng = o.CLASS == null ? "" : o.CLASS.DESC_ENG,
+                OccClassFre = o.CLASS == null ? "" : o.CLASS.DESC_FRE ?? o.CLASS.DESC_ENG,
+                ProvinceEng = o.PROVINCE == null ? "" : o.PROVINCE.DESC_ENG,
+                ProvinceFre = o.PROVINCE == null ? "" : o.PROVINCE.DESC_FRE ?? o.PROVINCE.DESC_ENG
+            });
+            var offset = (page - 1) * pageSize;
+            return new OccurrenceSearchPageVm
+            {
+                Items = await OrderOccurrences(rows, sortBy, descending, language)
+                    .Skip(offset).Take(pageSize).ToListAsync(cancellationToken),
+                TotalCount = count
+            };
+        }
+
+        private IQueryable<OCCURRENCE> VisibleOccurrences(RodsUserClass userClass)
+        {
+            var query = _db.OCCURRENCE.AsNoTracking();
+            return userClass switch
+            {
+                RodsUserClass.RODS_ADMIN => query,
+                RodsUserClass.RODS_USERS => query.Where(o => o.RELEASE_DT != null),
+                _ => query.Where(o => false)
+            };
+        }
+
+        private static IOrderedQueryable<OccurrenceSearchRowVm> OrderOccurrences(
+            IQueryable<OccurrenceSearchRowVm> rows, string sortBy, bool descending, string language)
+        {
+            IOrderedQueryable<OccurrenceSearchRowVm> ordered = sortBy switch
+            {
+                "occNo" => descending ? rows.OrderByDescending(o => o.OccNo) : rows.OrderBy(o => o.OccNo),
+                "releasedDate" => descending ? rows.OrderByDescending(o => o.ReleasedDate) : rows.OrderBy(o => o.ReleasedDate),
+                "accIncType" when language == "fr" => descending ? rows.OrderByDescending(o => o.AccIncTypeFre) : rows.OrderBy(o => o.AccIncTypeFre),
+                "accIncType" => descending ? rows.OrderByDescending(o => o.AccIncTypeEng) : rows.OrderBy(o => o.AccIncTypeEng),
+                "occClass" when language == "fr" => descending ? rows.OrderByDescending(o => o.OccClassFre) : rows.OrderBy(o => o.OccClassFre),
+                "occClass" => descending ? rows.OrderByDescending(o => o.OccClassEng) : rows.OrderBy(o => o.OccClassEng),
+                "province" when language == "fr" => descending ? rows.OrderByDescending(o => o.ProvinceFre) : rows.OrderBy(o => o.ProvinceFre),
+                "province" => descending ? rows.OrderByDescending(o => o.ProvinceEng) : rows.OrderBy(o => o.ProvinceEng),
+                _ => descending ? rows.OrderByDescending(o => o.OccDate) : rows.OrderBy(o => o.OccDate)
+            };
+            return ordered.ThenBy(o => o.OccNo);
+        }
+
         public async Task<CreateOccurrenceResponseVm?> CreateOccurrenceOccServiceAsync(CreateOccurrenceRequestVm occVM)
         {
 
@@ -284,7 +379,14 @@ namespace TSB.RODS.Data.Repositories
             return await _db.CITY_TOWN_L.Where(c => c.CITY_TOWN_ID == cityId).FirstOrDefaultAsync();
         }
 
-        public async Task<OccurrenceVm?> GetOccurrenceAsync(string OCC_NO) => _mapper.Map<OccurrenceVm>(await _db.OCCURRENCE.Where(o => o.OCC_NO == OCC_NO).FirstOrDefaultAsync());
+        public async Task<OccurrenceVm?> GetOccurrenceAsync(
+            string OCC_NO, RodsUserClass? userClass = null, CancellationToken cancellationToken = default)
+        {
+            var query = userClass.HasValue ? VisibleOccurrences(userClass.Value) : _db.OCCURRENCE;
+            var normalized = OCC_NO.ToUpperInvariant();
+            return _mapper.Map<OccurrenceVm>(await query
+                .FirstOrDefaultAsync(o => o.OCC_NO.ToUpper() == normalized, cancellationToken));
+        }
 
         public async Task<OccurrenceVm?> GetOccurrenceAsync(int occId) => _mapper.Map<OccurrenceVm>(await _db.OCCURRENCE.FindAsync(occId));
 

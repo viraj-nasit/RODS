@@ -1,9 +1,9 @@
 import { Image, SearchBox, Switch } from '@fluentui/react-components'
+import { SearchRegular } from '@fluentui/react-icons'
 import { useState } from 'react'
 import { Link, useMatch } from 'react-router-dom'
 import rodsLogo from '../../assets/rods-logo.png'
 import { useLanguage } from '../../contexts/LanguageContext'
-import { useSearch } from '../../contexts/SearchContext'
 import { ToolBar } from '../ToolBar'
 import { UserInfo } from '../UserInfo'
 import './Header.css'
@@ -31,7 +31,6 @@ const occurrenceEnvironmentSuffix = (() => {
 export const Header = () => {
   const { language, setLanguage, translate } = useLanguage()
   const [searchValue, setSearchValue] = useState('')
-  const { isSearching, search } = useSearch()
   const occurrenceMatch = useMatch('/Occurrence/:occNo')
   const occurrenceNumber = occurrenceMatch?.params.occNo
     ? decodeURIComponent(occurrenceMatch.params.occNo)
@@ -68,13 +67,13 @@ export const Header = () => {
           aria-label={translate('text-search-placeholder')}
           placeholder={translate('text-search-placeholder')}
           value={searchValue}
-          disabled={isSearching}
+          maxLength={20}
+          contentBefore={<SearchRegular aria-hidden="true" />}
           dismiss={searchValue ? { 'aria-label': translate('btn_clear') } : undefined}
           onChange={(_event, data) => setSearchValue(data.value)}
           onKeyDown={(event) => {
             if (event.key !== 'Enter') return
             event.preventDefault()
-            void search(searchValue)
           }}
         />
         <ToolBar />

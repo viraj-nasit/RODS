@@ -67,9 +67,9 @@
 
 .header-occurrence-slot {
   display: flex;
-  width: 14rem;
-  min-width: 14rem;
-  flex: 0 0 14rem;
+  max-width: 14rem;
+  min-width: 0;
+  flex: 0 1 14rem;
   align-items: center;
   box-sizing: border-box;
 }
@@ -168,7 +168,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 60rem) {
+@media (max-width: 75rem) {
   .logo-section {
     width: 190px;
     flex-basis: 190px;
@@ -204,6 +204,19 @@
   .tools-section,
   .search-box {
     width: 100%;
+  }
+
+  .search-box {
+    min-width: 0;
+  }
+
+  .header-occurrence-slot {
+    flex: 0 0 auto;
+  }
+
+  .header .app-toolbar {
+    flex-shrink: 0;
+    gap: 0.25rem;
   }
 
   .profile-section {

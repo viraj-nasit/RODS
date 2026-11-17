@@ -6,7 +6,7 @@ import './ToolBar.css'
 
 export const ToolBar = () => {
   const { language, translate } = useLanguage()
-  const { openFind, openResults } = useSearch()
+  const { openFind, isFindOpen } = useSearch()
   const advancedSearchUrl =
     (language === 'fr'
       ? import.meta.env.VITE_POWER_BI_ADVANCED_SEARCH_URL_FR
@@ -24,7 +24,6 @@ export const ToolBar = () => {
           appearance="subtle"
           icon={<DocumentRegular />}
           aria-label={translate('btn_viewresults_tooltip')}
-          onClick={openResults}
         />
       </Tooltip>
       <ToolbarDivider />
@@ -34,6 +33,8 @@ export const ToolBar = () => {
           appearance="subtle"
           icon={<SearchRegular />}
           aria-label={translate('btn_search_tooltip')}
+          aria-haspopup="dialog"
+          aria-expanded={isFindOpen}
           onClick={openFind}
         />
       </Tooltip>

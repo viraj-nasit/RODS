@@ -1,0 +1,98 @@
+.occurrences-grid-scroll {
+  max-height: 50dvh;
+  overflow: auto;
+}
+
+.occurrences-grid-controls {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* The shared grid has no showRefresh option; Search Occurrences uses Find instead. */
+.occurrences-grid .tsb-page-stats > button {
+  display: none;
+}
+
+.occurrences-grid .tsb-grid,
+.occurrences-grid .fui-DataGrid {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+}
+
+.occurrences-grid .fui-DataGridHeaderCell,
+.occurrences-grid .fui-DataGridCell {
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.find-occurrence-results-cell {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.occurrences-grid .fui-DataGridHeaderCell:last-child,
+.occurrences-grid .fui-DataGridCell:last-child {
+  overflow: visible;
+  flex: 0 0 auto;
+  justify-content: center;
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+}
+
+.find-occurrence-results-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.find-occurrence-results-actions .fui-Button {
+  min-width: 28px;
+  width: 28px;
+  padding: 0;
+}
+
+.occurrences-grid-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.occurrences-grid[aria-busy="true"] .occurrences-grid-controls {
+  opacity: 0.6;
+}
+
+.occurrence-page h1 {
+  color: var(--rods-primary-color);
+  font-size: 1.5rem;
+}
+
+.occurrence-page dl {
+  display: grid;
+  grid-template-columns: minmax(7rem, 12rem) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.occurrence-page dt {
+  font-weight: 600;
+}
+
+.occurrence-page dd {
+  margin: 0;
+}
+
+.occurrence-page p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
