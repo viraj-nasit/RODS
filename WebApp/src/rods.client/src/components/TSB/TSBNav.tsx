@@ -69,7 +69,8 @@ export const TSBNav: React.FC<TSBNavProps> = ({
       {items.map((nav) => {
         const isExpandable = nav.expandable && nav.children && nav.children.length > 0
         const isExpanded = isExpandable && expandedKeys.has(nav.key)
-        const showExpandIndicator = nav.showExpandIndicator || isExpandable
+        const showExpandIndicator =
+          !nav.navigateOnClick && (nav.showExpandIndicator || isExpandable)
 
         const linkContent = (
           <div className="nav-items">
