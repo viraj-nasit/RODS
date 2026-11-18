@@ -122,6 +122,33 @@ export interface OccurrenceRecord {
   currentSummary: string | null
 }
 
+export interface OccurrenceStatusDates {
+  releaseDt: string | null
+  closeoutIicDt: string | null
+}
+
+const dateValue = (record: Record<string, unknown>, name: string) => {
+  const value = read(record, name)
+  return typeof value === 'string' && value ? value : null
+}
+
+// Closeout IIC is the date RODS treats as closed.
+export const getOccurrenceStatusDates = async (
+  occurrenceNumber: string,
+  signal: AbortSignal,
+): Promise<OccurrenceStatusDates | null> => {
+  const response = await fetch(
+    `${apiBaseUrl}/Occurrence/${encodeURIComponent(occurrenceNumber)}`,
+    { headers: { Accept: 'application/json' }, signal },
+  )
+  if (!response.ok) return null
+  const record = await response.json() as Record<string, unknown>
+  return {
+    releaseDt: dateValue(record, 'releaseDt'),
+    closeoutIicDt: dateValue(record, 'closeoutIicDt'),
+  }
+}
+
 export const openOccurrence = async (
   userId: string, occurrenceNumber: string, signal: AbortSignal,
 ): Promise<OccurrenceRecord> => {

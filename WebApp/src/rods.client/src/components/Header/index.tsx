@@ -1,7 +1,8 @@
-import { Image, SearchBox, Switch } from '@fluentui/react-components'
+import { Image, SearchBox, Switch, Tooltip } from '@fluentui/react-components'
 import { SearchRegular } from '@fluentui/react-icons'
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useMatch } from 'react-router-dom'
+import { getOccurrenceStatusDates } from '../../api/occurrenceSearch'
 import rodsLogo from '../../assets/rods-logo.png'
 import { useLanguage } from '../../contexts/LanguageContext'
 import { ToolBar } from '../ToolBar'
@@ -11,30 +12,73 @@ import './Header.css'
 // Match configured hosts exactly; an unknown configuration must not look like production.
 const occurrenceEnvironmentSuffix = (() => {
   try {
-    const hostname = new URL(import.meta.env.VITE_REDIRECT_URI).hostname
-    switch (hostname) {
-      case 'localhost':
-      case '127.0.0.1':
-      case '[::1]':
-        return '-DEV'
-      default:
-        if (hostname.includes('-dev.')) return '-DEV'
-        if (hostname.includes('-stg.')) return '-STG'
-        if (hostname.includes('-prd.')) return ''
-        return '-UNKNOWN'
-    }
+    const hostname = new URL(import.meta.env.VITE_REDIRECT_URI).hostname.toLowerCase()
+    if (
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '[::1]' ||
+      hostname.includes('-dev.') ||
+      hostname.includes('-dev-')
+    ) return '-DEV'
+    if (hostname.includes('-stg.') || hostname.includes('-stg-')) return '-STG'
+    if (hostname.includes('-prd.') || hostname.includes('-prd-')) return ''
+    return '-UNKNOWN'
   } catch {
     return '-UNKNOWN'
   }
 })()
 
+type OccurrenceStatus = 'open' | 'closed' | 'released'
+
 export const Header = () => {
   const { language, setLanguage, translate } = useLanguage()
   const [searchValue, setSearchValue] = useState('')
+  const [occurrenceStatus, setOccurrenceStatus] = useState<OccurrenceStatus>('open')
   const occurrenceMatch = useMatch('/Occurrence/:occNo')
   const occurrenceNumber = occurrenceMatch?.params.occNo
     ? decodeURIComponent(occurrenceMatch.params.occNo)
     : ''
+
+  useEffect(() => {
+    const controller = new AbortController()
+    queueMicrotask(() => setOccurrenceStatus('open'))
+    if (!occurrenceNumber) return () => controller.abort()
+
+    getOccurrenceStatusDates(occurrenceNumber, controller.signal)
+      .then((dates) => {
+        if (!dates?.closeoutIicDt && !dates?.releaseDt) {
+          setOccurrenceStatus('open')
+        } else if (dates.closeoutIicDt) {
+          setOccurrenceStatus('closed')
+        } else {
+          setOccurrenceStatus('released')
+        }
+      })
+      .catch((error: unknown) => {
+        if ((error as Error).name !== 'AbortError') setOccurrenceStatus('open')
+      })
+
+    return () => controller.abort()
+  }, [occurrenceNumber])
+
+  const statusTooltip = useMemo(() => {
+    if (occurrenceStatus === 'closed') {
+      return {
+        title: translate('tt_occurrence_status_closed'),
+        detail: translate('tt_occurrence_closed'),
+      }
+    }
+    if (occurrenceStatus === 'released') {
+      return {
+        title: translate('tt_occurrence_status_released'),
+        detail: translate('tt_occurrence_released'),
+      }
+    }
+    return {
+      title: translate('tt_occurrence_status_open'),
+      detail: translate('tt_occurrence_not_released'),
+    }
+  }, [occurrenceStatus, translate])
 
   return (
     <header className="header">
@@ -54,10 +98,28 @@ export const Header = () => {
         className={`header-occurrence-slot${occurrenceNumber ? '' : ' header-occurrence-slot--hidden'}`}
       >
         {occurrenceNumber ? (
-          <span className="occurrence-number">
-            {occurrenceNumber}
-            {occurrenceEnvironmentSuffix}
-          </span>
+          <div className="occurrence-number-row">
+            <Tooltip
+              content={(
+                <div>
+                  <div className="tool-tip-title">{statusTooltip.title}</div>
+                  <div className="tool-tip-content">{statusTooltip.detail}</div>
+                </div>
+              )}
+              relationship="description"
+              withArrow
+            >
+              <span
+                className={`occurrence-status occurrence-status--${occurrenceStatus}`}
+                tabIndex={0}
+                aria-label={`${statusTooltip.title} ${statusTooltip.detail}`}
+              />
+            </Tooltip>
+            <span className="occurrence-number">
+              {occurrenceNumber}
+              {occurrenceEnvironmentSuffix}
+            </span>
+          </div>
         ) : null}
       </div>
 
