@@ -268,5 +268,11 @@
   "occurrences_opening": "Ouverture de l’événement",
   "occurrences_initial_summary": "Résumé initial",
   "occurrences_current_summary": "Résumé actuel",
-  "occurrences_no_summary": "Aucun résumé disponible."
+  "occurrences_no_summary": "Aucun résumé disponible.",
+  "tt_occurrence_status_open": "STATUT OUVERT :",
+  "tt_occurrence_not_released": "Non diffusée",
+  "tt_occurrence_status_closed": "STATUT FERMÉ :",
+  "tt_occurrence_closed": "Fermée",
+  "tt_occurrence_status_released": "STATUT DIFFUSÉ :",
+  "tt_occurrence_released": "Diffusée"
 }

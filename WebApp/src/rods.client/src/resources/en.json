@@ -268,5 +268,11 @@
   "occurrences_opening": "Opening occurrence",
   "occurrences_initial_summary": "Initial summary",
   "occurrences_current_summary": "Current summary",
-  "occurrences_no_summary": "No summary available."
+  "occurrences_no_summary": "No summary available.",
+  "tt_occurrence_status_open": "STATUS OPEN:",
+  "tt_occurrence_not_released": "Not Released",
+  "tt_occurrence_status_closed": "STATUS CLOSED:",
+  "tt_occurrence_closed": "Closed",
+  "tt_occurrence_status_released": "STATUS RELEASED:",
+  "tt_occurrence_released": "Released"
 }
