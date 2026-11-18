@@ -1,9 +1,13 @@
 import { Button, Tooltip } from '@fluentui/react-components'
 import {
+  DocumentFilled,
   PanelLeftContractRegular,
   PanelLeftExpandRegular,
   PinOffRegular,
   PinRegular,
+  RoadFilled,
+  VehicleSubwayFilled,
+  VehicleTruckCubeFilled,
 } from '@fluentui/react-icons'
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -38,16 +42,103 @@ const findNavItemByPath = (
   return null
 }
 
-const occurrenceItems: Array<{ nameKey: MessageKey; path: string }> = [
-  { nameKey: 'nav_occurrence', path: '' },
-  { nameKey: 'nav_track', path: '/track' },
-  { nameKey: 'nav_train', path: '/train' },
-  { nameKey: 'nav_rolling_stock', path: '/rolling-stock' },
-  { nameKey: 'nav_injuries', path: '/injuries' },
-  { nameKey: 'nav_components', path: '/components' },
-  { nameKey: 'nav_environmental_conditions', path: '/environmental-conditions' },
-  { nameKey: 'nav_area_evacuation', path: '/area-evacuation' },
-  { nameKey: 'nav_individual_medical', path: '/individual-medical' },
+const occurrenceItems: Array<{
+  nameKey: MessageKey
+  path: string
+  key: string
+  icon?: React.JSX.Element
+  children?: Array<{ nameKey: MessageKey; path: string; key: string }>
+}> = [
+  {
+    nameKey: 'nav_occurrence',
+    path: '',
+    key: 'occurrence',
+    icon: <DocumentFilled />,
+    children: [
+      { nameKey: 'nav_summary', path: '/summary', key: 'occurrence-summary' },
+      {
+        nameKey: 'nav_notification_details',
+        path: '/notification-details',
+        key: 'occurrence-notification-details',
+      },
+      { nameKey: 'nav_team_roles', path: '/team-roles', key: 'occurrence-team-roles' },
+    ],
+  },
+  {
+    nameKey: 'nav_track',
+    path: '/track',
+    key: 'occurrence-track',
+    icon: <RoadFilled />,
+    children: [
+      { nameKey: 'nav_rail', path: '/track/rail', key: 'occurrence-track-rail' },
+      {
+        nameKey: 'nav_tieplates_turnout',
+        path: '/track/tieplates',
+        key: 'occurrence-track-tieplates',
+      },
+      { nameKey: 'nav_geometry', path: '/track/geometry', key: 'occurrence-track-geometry' },
+    ],
+  },
+  {
+    nameKey: 'nav_train',
+    path: '/train',
+    key: 'occurrence-train',
+    icon: <VehicleSubwayFilled />,
+    children: [
+      { nameKey: 'nav_operation', path: '/train/operation', key: 'occurrence-train-operation' },
+      {
+        nameKey: 'nav_crew_workload',
+        path: '/train/crew-workload',
+        key: 'occurrence-train-crew',
+      },
+      { nameKey: 'nav_signals', path: '/train/signals', key: 'occurrence-train-signals' },
+    ],
+  },
+  {
+    nameKey: 'nav_rolling_stock',
+    path: '/rolling-stock',
+    key: 'occurrence-rolling-stock',
+    icon: <VehicleTruckCubeFilled />,
+    children: [
+      {
+        nameKey: 'nav_equipment',
+        path: '/rolling-stock/equipment',
+        key: 'occurrence-rolling-stock-equipment',
+      },
+      {
+        nameKey: 'nav_dg_cargo',
+        path: '/rolling-stock/dg-cargo',
+        key: 'occurrence-rolling-stock-dg-cargo',
+      },
+      {
+        nameKey: 'nav_crashworthiness',
+        path: '/rolling-stock/crashworthiness',
+        key: 'occurrence-rolling-stock-crashworthiness',
+      },
+      {
+        nameKey: 'nav_rolling_stock_summary',
+        path: '/rolling-stock/summary',
+        key: 'occurrence-rolling-stock-summary',
+      },
+    ],
+  },
+  { nameKey: 'nav_injuries', path: '/injuries', key: 'occurrence-injuries' },
+  { nameKey: 'nav_components', path: '/components', key: 'occurrence-components' },
+  {
+    nameKey: 'nav_environmental_conditions',
+    path: '/environmental-conditions',
+    key: 'occurrence-environmental-conditions',
+  },
+  {
+    nameKey: 'nav_area_evacuation',
+    path: '/area-evacuation',
+    key: 'occurrence-area-evacuation',
+  },
+  {
+    nameKey: 'nav_individual_medical',
+    path: '/individual-medical',
+    key: 'occurrence-individual-medical',
+  },
 ]
 
 export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProps) => {
@@ -62,7 +153,15 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
   const occurrenceBasePath = occurrenceId ? `/occurrence/${occurrenceId}` : null
   const hasReportAccess =
     user?.rodsUserClassString === 'RODS_USERS' || user?.rodsUserClassString === 'RODS_ADMIN'
-  const [expandedKeys, setExpandedKeys] = useState<Set<string>>(() => new Set())
+  const [expandedKeys, setExpandedKeys] = useState<Set<string>>(
+    () =>
+      new Set([
+        'occurrence',
+        'occurrence-track',
+        'occurrence-train',
+        'occurrence-rolling-stock',
+      ]),
+  )
 
   const items: NavItem[] = useMemo(
     () => [
@@ -71,14 +170,21 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
         url: '/',
         key: 'occurrences',
       },
-      ...occurrenceItems.map(({ nameKey, path }, index) => ({
-        name: translate(nameKey),
-        url: occurrenceBasePath ? `${occurrenceBasePath}${path}` : '',
-        key: index === 0 ? 'occurrence' : `occurrence-${path.slice(1)}`,
-        disabled: !occurrenceBasePath,
-        expandable: index === 0,
-        showExpandIndicator: index === 0,
-      })),
+      ...(occurrenceBasePath
+        ? occurrenceItems.map(({ nameKey, path, key, icon, children }) => ({
+            name: translate(nameKey),
+            url: `${occurrenceBasePath}${path}`,
+            key,
+            iconBeforeText: icon,
+            expandable: Boolean(children),
+            navigateOnClick: Boolean(children),
+            children: children?.map((child) => ({
+              name: translate(child.nameKey),
+              url: `${occurrenceBasePath}${child.path}`,
+              key: child.key,
+            })),
+          }))
+        : []),
       ...(hasReportAccess
         ? [{ name: translate('nav_reports'), url: '/reports', key: 'reports' }]
         : []),
