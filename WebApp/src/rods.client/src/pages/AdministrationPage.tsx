@@ -77,6 +77,12 @@ export const AdministrationPage = () => {
   const [refreshCount, setRefreshCount] = useState(0)
   const [filterText, setFilterText] = useState('')
 
+  useEffect(() => {
+    if (!notice) return
+    const timer = window.setTimeout(() => setNotice(''), 5000)
+    return () => window.clearTimeout(timer)
+  }, [notice])
+
   const table = adminTables.find((item) => item.key === tableKey) ?? null
 
   useEffect(() => {
@@ -259,6 +265,7 @@ export const AdministrationPage = () => {
 
     setIsSaving(true)
     setError('')
+    setNotice('')
     try {
       const saved = await saveAdminRecord(table, {
         ...draft,

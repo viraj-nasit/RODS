@@ -13,6 +13,12 @@ import {
 type PageAction = () => void
 
 interface OccurrencePageActionsValue {
+  saveEnabled: boolean
+  mandatoryEnabled: boolean
+  registerSave: (handler: PageAction | null, enabled: boolean) => void
+  registerMandatory: (handler: PageAction | null, enabled: boolean) => void
+  save: () => void
+  checkMandatory: () => void
   showCancel: boolean
   cancelEnabled: boolean
   showRefresh: boolean
@@ -32,6 +38,10 @@ export const OccurrencePageActionsProvider = ({
   children: ReactNode
 }) => {
   const cancelRef = useRef<PageAction | null>(null)
+  const saveRef = useRef<PageAction | null>(null)
+  const mandatoryRef = useRef<PageAction | null>(null)
+  const [saveEnabled, setSaveEnabled] = useState(false)
+  const [mandatoryEnabled, setMandatoryEnabled] = useState(false)
   const refreshRef = useRef<PageAction | null>(null)
   const [showCancel, setShowCancel] = useState(false)
   const [cancelEnabled, setCancelEnabled] = useState(false)
@@ -50,8 +60,20 @@ export const OccurrencePageActionsProvider = ({
     setRefreshEnabled(handler !== null && enabled)
   }, [])
 
+  const registerSave = useCallback((handler: PageAction | null, enabled: boolean) => {
+    saveRef.current = handler
+    setSaveEnabled(handler !== null && enabled)
+  }, [])
+  const registerMandatory = useCallback((handler: PageAction | null, enabled: boolean) => {
+    mandatoryRef.current = handler
+    setMandatoryEnabled(handler !== null && enabled)
+  }, [])
+
   const value = useMemo<OccurrencePageActionsValue>(
     () => ({
+      saveEnabled, mandatoryEnabled, registerSave, registerMandatory,
+      save: () => saveRef.current?.(),
+      checkMandatory: () => mandatoryRef.current?.(),
       showCancel,
       cancelEnabled,
       showRefresh,
@@ -62,6 +84,7 @@ export const OccurrencePageActionsProvider = ({
       refresh: () => refreshRef.current?.(),
     }),
     [
+      saveEnabled, mandatoryEnabled, registerSave, registerMandatory,
       cancelEnabled,
       refreshEnabled,
       registerCancel,
@@ -89,9 +112,11 @@ const useOccurrencePageActions = () => {
 }
 
 export const useOccurrenceToolbarActions = () => {
-  const { showCancel, cancelEnabled, showRefresh, refreshEnabled, cancel, refresh } =
+  const { showCancel, cancelEnabled, showRefresh, refreshEnabled, cancel, refresh,
+    saveEnabled, mandatoryEnabled, save, checkMandatory } =
     useOccurrencePageActions()
-  return { showCancel, cancelEnabled, showRefresh, refreshEnabled, cancel, refresh }
+  return { showCancel, cancelEnabled, showRefresh, refreshEnabled, cancel, refresh,
+    saveEnabled, mandatoryEnabled, save, checkMandatory }
 }
 
 const useRegisterPageAction = (
@@ -129,4 +154,14 @@ export const useRegisterOccurrenceRefresh = (
 ) => {
   const { registerRefresh } = useOccurrencePageActions()
   useRegisterPageAction(handler, enabled, registerRefresh)
+}
+
+export const useRegisterOccurrenceSave = (handler: PageAction | null, enabled = true) => {
+  const { registerSave } = useOccurrencePageActions()
+  useRegisterPageAction(handler, enabled, registerSave)
+}
+
+export const useRegisterOccurrenceMandatory = (handler: PageAction | null, enabled = true) => {
+  const { registerMandatory } = useOccurrencePageActions()
+  useRegisterPageAction(handler, enabled, registerMandatory)
 }
