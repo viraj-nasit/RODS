@@ -25,7 +25,7 @@ export const NavigationGuardProvider = ({
     const values = Array.from(registrations.current.values());
     // Nested forms register after their parent page. A clean nested form must not
     // mask unsaved work in an earlier registration.
-    return values.reverse().find((registration) => registration.isDirty());
+    return values.findLast((registration) => registration.isDirty());
   }, []);
   // Same-location state clears (e.g. mandatory-field highlight cleanup) must not trigger the guard.
   const blocker = useBlocker(

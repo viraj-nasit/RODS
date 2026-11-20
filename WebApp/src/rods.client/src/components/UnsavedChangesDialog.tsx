@@ -48,9 +48,6 @@ export const UnsavedChangesDialog = ({
             <Button appearance="secondary" disabled={busy} onClick={onNo}>
               {translate("btn_no")}
             </Button>
-            {mode === "save" && <Button disabled={busy} onClick={onCancel}>
-              {translate("lbl_cancel")}
-            </Button>}
           </DialogActions>
         </DialogBody>
       </DialogSurface>

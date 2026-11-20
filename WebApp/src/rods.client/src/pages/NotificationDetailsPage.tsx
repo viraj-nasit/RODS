@@ -177,9 +177,23 @@ const NotificationForm = ({ userId, occNo }: { userId: string; occNo: string }) 
     finally { if (mounted.current) setLoading(false) }
   }
   const requestAction = (action: 'refresh' | 'cancel') => {
+    if (loading || savingRef.current) return
     if (dirty) setPending(action)
     else if (action === 'refresh') void refresh()
     else discard()
+  }
+  const saveAndContinue = async () => {
+    const action = pending
+    if (await save()) {
+      setPending(null)
+      if (action === 'refresh') void refresh()
+    }
+  }
+  const discardAndContinue = () => {
+    const action = pending
+    setPending(null)
+    discard()
+    if (action === 'refresh') void refresh()
   }
   useNavigationGuard({ dirty: dirty || saving, save, discard })
   useRegisterOccurrenceSave(model ? () => { void save() } : null, Boolean(model?.canWrite && !loading && !saving))
@@ -278,7 +292,7 @@ const NotificationForm = ({ userId, occNo }: { userId: string; occNo: string }) 
         </section>
       </div>
     </>}
-    <UnsavedChangesDialog open={pending !== null} mode="discard" onCancel={() => setPending(null)} onNo={() => setPending(null)}
-      onYes={() => { const action = pending; setPending(null); if (action === 'refresh') void refresh(); else discard() }} />
+    <UnsavedChangesDialog open={pending !== null} busy={saving}
+      onCancel={() => setPending(null)} onNo={discardAndContinue} onYes={() => void saveAndContinue()} />
   </section>
 }
