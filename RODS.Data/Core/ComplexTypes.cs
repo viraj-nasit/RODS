@@ -324,7 +324,7 @@ namespace TSB.RODS.Data
         //[Key]
         public required string ScreenName { get; set; }
         public DateTime? LastUpdateDate { get; set; }
-        public required string LastUpdateUser { get; set; }
+        public string? LastUpdateUser { get; set; }
         public required string TimeZone { get; set; }
     }
 

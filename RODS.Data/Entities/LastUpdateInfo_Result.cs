@@ -11,6 +11,6 @@ public partial class LastUpdateInfo_Result
 {
     public string Screen { get; set; }
     public DateTime? LAST_UPDATE_DT { get; set; }
-    public string LAST_UPDATE_USER { get; set; }
+    public string? LAST_UPDATE_USER { get; set; }
 }
 

@@ -1,7 +1,7 @@
 import { Image, SearchBox, Switch, Tooltip } from '@fluentui/react-components'
 import { SearchRegular } from '@fluentui/react-icons'
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useMatch } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { getOccurrenceStatusDates } from '../../api/occurrenceSearch'
 import rodsLogo from '../../assets/rods-logo.png'
 import { useLanguage } from '../../contexts/LanguageContext'
@@ -34,10 +34,9 @@ export const Header = () => {
   const { language, setLanguage, translate } = useLanguage()
   const [searchValue, setSearchValue] = useState('')
   const [occurrenceStatus, setOccurrenceStatus] = useState<OccurrenceStatus>('open')
-  const occurrenceMatch = useMatch('/Occurrence/:occNo')
-  const occurrenceNumber = occurrenceMatch?.params.occNo
-    ? decodeURIComponent(occurrenceMatch.params.occNo)
-    : ''
+  const { pathname } = useLocation()
+  const occurrenceId = pathname.match(/^\/occurrence\/([^/]+)(?:\/|$)/i)?.[1]
+  const occurrenceNumber = occurrenceId ? decodeURIComponent(occurrenceId) : ''
 
   useEffect(() => {
     const controller = new AbortController()

@@ -100,6 +100,38 @@
   min-width: 0;
 }
 
+.occurrence-last-update {
+  width: 100%;
+  border: 0;
+  background: #ffef8a;
+  color: #38557a;
+  cursor: pointer;
+  font-size: 0.88em;
+  font-weight: 700;
+  padding: 4px 10px;
+  text-align: right;
+}
+
+.occurrence-last-update:disabled {
+  cursor: default;
+}
+
+.occurrence-update-history {
+  min-width: min(900px, calc(100vw - 2rem));
+}
+
+.occurrence-update-history-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.occurrence-update-history-table th,
+.occurrence-update-history-table td {
+  border-bottom: 1px solid var(--colorNeutralStroke2);
+  padding: 0.5rem;
+  text-align: left;
+}
+
 .occurrence-page-tools {
   display: flex;
   flex-wrap: wrap;

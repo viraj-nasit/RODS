@@ -300,23 +300,17 @@ namespace TSB.RODS.Data.Repositories
             return new MyOccurrencesPage { Items = items, TotalItems = totalItems };
         }
 
-        public List<LastUpdateInfo> GetLastUpdateInfo(string oCC_NO, string lang)
+        public async Task<List<LastUpdateInfo>> GetLastUpdateInfoAsync(
+            string oCC_NO, string lang, CancellationToken cancellationToken = default)
         {
-            List<LastUpdateInfo> list = null;
-
+            var updates = await _db.Get_LastUpdateInfo(oCC_NO, lang, cancellationToken);
+            return updates.Select(l => new LastUpdateInfo
             {
-                var lui = from l in _db.Get_LastUpdateInfo(oCC_NO, lang).Result
-                          select new LastUpdateInfo
-                          {
-                              LastUpdateDate = l.LAST_UPDATE_DT,
-                              LastUpdateUser = l.LAST_UPDATE_USER,
-                              ScreenName = l.Screen,
-                              TimeZone = "(EST)"
-                          };
-                list = lui.ToList();
-            }
-
-            return list;
+                LastUpdateDate = l.LAST_UPDATE_DT,
+                LastUpdateUser = l.LAST_UPDATE_USER,
+                ScreenName = l.Screen,
+                TimeZone = "(EST)"
+            }).ToList();
         }
 
         public IQueryable<MyOccurrence> GetAllUnreleasedOccurrences()
