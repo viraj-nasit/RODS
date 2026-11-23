@@ -5,6 +5,7 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Azure.WebJobs.Extensions.OpenApi.Core.Attributes;
 using Microsoft.Extensions.Logging;
+using Microsoft.OpenApi.Models;
 using TSB.RODS.Data;
 using TSB.RODS.Data.Models;
 using OccurrenceRepository = TSB.RODS.Data.Repositories.OccurrenceRepository;
@@ -18,6 +19,7 @@ public sealed class OccurrenceSearchFunction(
     [OpenApiOperation(operationId: nameof(SearchOccurrences), tags: ["Occurrences"])]
     [OpenApiRequestBody("application/json", typeof(OccurrenceSearch), Required = true)]
     [OpenApiResponseWithBody(HttpStatusCode.OK, "application/json", typeof(OccurrenceSearchPageVm))]
+    [OpenApiResponseWithoutBody(HttpStatusCode.ServiceUnavailable)]
     public Task<HttpResponseData> SearchOccurrences(
         [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "Occurrence/Search/{userId}")] HttpRequestData req,
         string userId, CancellationToken cancellationToken) =>
@@ -34,6 +36,7 @@ public sealed class OccurrenceSearchFunction(
     [Function(nameof(OpenOccurrence))]
     [OpenApiOperation(operationId: nameof(OpenOccurrence), tags: ["Occurrences"])]
     [OpenApiResponseWithBody(HttpStatusCode.OK, "application/json", typeof(OccurrenceVm))]
+    [OpenApiResponseWithoutBody(HttpStatusCode.ServiceUnavailable)]
     public Task<HttpResponseData> OpenOccurrence(
         [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "Occurrence/Open/{userId}/{occNo}")] HttpRequestData req,
         string userId, string occNo, CancellationToken cancellationToken) =>
@@ -44,7 +47,39 @@ public sealed class OccurrenceSearchFunction(
             return await occurrences.GetOccurrenceAsync(occNo.Trim(), (RodsUserClass)user.RODSUserClass, cancellationToken);
         }, cancellationToken);
 
+    [Function(nameof(GetOccurrenceLastUpdates))]
+    [OpenApiOperation(operationId: nameof(GetOccurrenceLastUpdates), tags: ["Occurrences"])]
+    [OpenApiParameter(name: "language", In = ParameterLocation.Query, Required = false, Type = typeof(string))]
+    [OpenApiResponseWithBody(HttpStatusCode.OK, "application/json", typeof(List<LastUpdateInfo>))]
+    [OpenApiResponseWithoutBody(HttpStatusCode.ServiceUnavailable)]
+    public Task<HttpResponseData> GetOccurrenceLastUpdates(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "Occurrence/LastUpdate/{userId}/{occNo}")] HttpRequestData req,
+        string userId, string occNo, CancellationToken cancellationToken) =>
+        WithUser(req, userId, async user =>
+        {
+            if (string.IsNullOrWhiteSpace(occNo) || occNo.Length > 20 || occNo.Contains('*'))
+                throw new ArgumentException("A single occurrence number is required.");
+            var language = req.Query["language"] ?? "en";
+            if (language is not ("en" or "fr"))
+                throw new ArgumentException("Unsupported language.");
+            return await occurrences.GetLastUpdateInfoAsync(occNo.Trim(), language, cancellationToken);
+        }, cancellationToken);
+
     private async Task<HttpResponseData> WithUser(HttpRequestData req, string userId,
+        Func<RodsCurrentUser, Task<object?>> action, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await WithUserCore(req, userId, action, cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            logger.LogInformation("Occurrence request was canceled.");
+            return req.CreateResponse(HttpStatusCode.ServiceUnavailable);
+        }
+    }
+
+    private async Task<HttpResponseData> WithUserCore(HttpRequestData req, string userId,
         Func<RodsCurrentUser, Task<object?>> action, CancellationToken cancellationToken)
     {
         try

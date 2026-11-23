@@ -127,6 +127,13 @@ export interface OccurrenceStatusDates {
   closeoutIicDt: string | null
 }
 
+export interface OccurrenceLastUpdate {
+  screenName: string
+  lastUpdateDate: string | null
+  lastUpdateUser: string | null
+  timeZone: string
+}
+
 const dateValue = (record: Record<string, unknown>, name: string) => {
   const value = read(record, name)
   return typeof value === 'string' && value ? value : null
@@ -163,6 +170,35 @@ export const openOccurrence = async (
     initialSummary: read(result, 'initialSummary') as string | null,
     currentSummary: read(result, 'currentSummary') as string | null,
   }
+}
+
+export const getOccurrenceLastUpdates = async (
+  userId: string, occurrenceNumber: string, language: Language, signal: AbortSignal,
+): Promise<OccurrenceLastUpdate[]> => {
+  const response = await fetch(
+    `${apiBaseUrl}/Occurrence/LastUpdate/${encodeURIComponent(userId)}/${encodeURIComponent(occurrenceNumber)}?language=${language}`,
+    { headers: { Accept: 'application/json' }, signal },
+  )
+  if (response.status === 403) throw new Error('occurrences_no_access')
+  if (response.status === 404) throw new Error('occurrences_not_found')
+  if (!response.ok) throw new Error('occurrences_load_failed')
+  const records: unknown = await response.json()
+  if (!Array.isArray(records)) throw new Error('last_update_load_failed')
+  return records.map((item: unknown) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('last_update_load_failed')
+    const record = item as Record<string, unknown>
+    const screenName = read(record, 'screenName')
+    const lastUpdateDate = read(record, 'lastUpdateDate') ?? null
+    const lastUpdateUser = read(record, 'lastUpdateUser') ?? null
+    const timeZone = read(record, 'timeZone')
+    if (typeof screenName !== 'string' || typeof timeZone !== 'string' ||
+        (lastUpdateUser !== null && typeof lastUpdateUser !== 'string') ||
+        (lastUpdateDate !== null && (typeof lastUpdateDate !== 'string' ||
+          !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(lastUpdateDate)))) {
+      throw new Error('last_update_load_failed')
+    }
+    return { screenName, lastUpdateDate, lastUpdateUser, timeZone }
+  })
 }
 
 export const getOccurrenceSearchLookup = async (
