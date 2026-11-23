@@ -90,14 +90,17 @@ public class TrackScreenFunction(ILogger<TrackScreenFunction> logger, TracksRepo
             }
             var result = await tracks.GetTrackScreenAsync(occurrence.OccId, occurrence.OccNo, ct);
             result.CanWrite = canWrite;
-            result.InspectionRequired = occurrence.OccTypeId != 2 && occurrence.ClassId is 2 or 3 or 4;
-            result.TrackRequired = occurrence.OccTypeId != 2;
-            result.RequiredTrackTypes = occurrence.AccIncTypeId switch
+            // Legacy Track rules 80–87 and 93 apply at close-out, not before release to IIC.
+            var closeoutRulesApply = await occurrences.GetOccurrenceStatusAsync(null, occurrence.ToEntity())
+                == nameof(TSB.RODS.Data.Enumerations.Enums.OccurrenceState.Close);
+            result.TrackRequired = closeoutRulesApply && occurrence.OccTypeId != 2;
+            result.InspectionRequired = result.TrackRequired && occurrence.ClassId is 2 or 3 or 4;
+            result.RequiredTrackTypes = result.TrackRequired ? occurrence.AccIncTypeId switch
             {
                 29 or 30 or 52 => [1],
                 31 or 32 or 49 or 54 => [2, 3],
                 _ => []
-            };
+            } : [];
             return await Json(req, HttpStatusCode.OK, result, ct);
         }
         catch (UnauthorizedAccessException) { return await Json(req, HttpStatusCode.Forbidden, new { error = "Occurrence access is not permitted." }, ct); }

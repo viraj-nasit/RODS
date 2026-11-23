@@ -13,6 +13,7 @@
 .track-history-toolbar > .item { min-width: 12rem; }
 .track-row-actions { display: flex; gap: .25rem; }
 .track-empty { padding: 1rem; border: 1px solid #d8e0e8; }
-.track-field-error { color: #a4262c; }
+.track-page :is(.tsb-field-required, .fui-Label__required), .track-inspection-form :is(.tsb-field-required, .fui-Label__required) { display: none; }
+.track-inspection-incomplete { background: #fff4f4; }
 .track-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @media (max-width: 48rem) { .track-details-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .track-history-toolbar { align-items: stretch; flex-direction: column; } }

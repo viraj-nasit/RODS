@@ -12,12 +12,13 @@ import { useRegisterOccurrenceCancel, useRegisterOccurrenceMandatory, useRegiste
 import { useNavigationGuard } from '../hooks/useNavigationGuard'
 import { UnsavedChangesDialog } from '../components/UnsavedChangesDialog'
 import { TSBDatePickerV9 } from '../components/TSB/TSBDatePickerV9'
-import ValidationSummaryBanner from '../components/ValidationSummaryBanner'
+import ValidationSummaryBanner, { type ValidationSummaryItem } from '../components/ValidationSummaryBanner'
 import { parseTsbDate } from '../utils/dateTime'
 import './TrackPage.css'
 
 type InspectionRow = TrackInspection & Record<string, unknown>
 type LookupField = 'TRACK_TYPE_ID' | 'TRACK_OWNER_ID' | 'YARD_TYPE_ID' | 'YARD_OWNER_ID' | 'YARD_NAME_ID'
+type TrackField = 'TRACK_NO_NAME' | 'NO_TRACKS_INVOLVED' | LookupField
 const lookupFields: [LookupField, TrackLookupName, MessageKey][] = [
   ['TRACK_TYPE_ID', 'trackType', 'track_type'], ['YARD_TYPE_ID', 'yardType', 'track_yard_type'],
   ['YARD_OWNER_ID', 'yardOwner', 'track_yard_owner'], ['YARD_NAME_ID', 'yardName', 'track_yard_name'],
@@ -26,6 +27,12 @@ const lookupFields: [LookupField, TrackLookupName, MessageKey][] = [
 const errorKey = (reason: unknown, fallback: MessageKey): MessageKey =>
   reason instanceof Error && isMessageKey(reason.message) ? reason.message : fallback
 const dateOnly = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+const focusControl = (id: string) => {
+  const target = document.getElementById(id)
+  target?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  const control = target?.matches('input,button,[tabindex]') ? target : target?.querySelector<HTMLElement>('input,button,[tabindex]')
+  ;(control as HTMLElement | null)?.focus({ preventScroll: true })
+}
 
 export const TrackPage = () => {
   const { occNo = '' } = useParams()
@@ -96,8 +103,38 @@ const TrackForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
   const dirty = trackDirty || inspectionDirty
   const disabled = loading || busy || !model?.canWrite
   const maintenanceDisabled = disabled || track?.TRACK_INSPECT_IND !== 1
-  const missingHistory = Boolean(model?.inspectionRequired && track?.TRACK_INSPECT_IND === 1 &&
-    (!model.inspections.length || model.inspections.some(row => !row.TRACK_INSPECT_TYPE_ID || !row.TRACK_INSPECT_DT)))
+  // Legacy close-out rules 80–87 and 93. Incomplete values are allowed on ordinary Save.
+  const inspectionMandatory = Boolean(model?.inspectionRequired && track?.TRACK_INSPECT_IND === 1)
+  const requiredFields = new Set<TrackField>()
+  const mandatoryErrors: Partial<Record<TrackField, MessageKey>> = {}
+  if (model?.trackRequired && track) {
+    requiredFields.add('TRACK_NO_NAME'); requiredFields.add('NO_TRACKS_INVOLVED')
+    if (!track.TRACK_NO_NAME?.trim()) mandatoryErrors.TRACK_NO_NAME = 'notification_required'
+    if (!count || Number(count) <= 0) mandatoryErrors.NO_TRACKS_INVOLVED = 'track_count_required'
+    if (track.TRACK_TYPE_ID === 3) {
+      for (const field of ['YARD_TYPE_ID', 'YARD_OWNER_ID', 'YARD_NAME_ID'] as const) {
+        requiredFields.add(field)
+        if (track[field] === null) mandatoryErrors[field] = 'notification_required'
+      }
+    }
+    if (track.TRACK_TYPE_ID === 2) {
+      requiredFields.add('TRACK_OWNER_ID')
+      if (track.TRACK_OWNER_ID === null) mandatoryErrors.TRACK_OWNER_ID = 'notification_required'
+    }
+    if (model.requiredTrackTypes.length) {
+      requiredFields.add('TRACK_TYPE_ID')
+      if (!model.requiredTrackTypes.includes(track.TRACK_TYPE_ID ?? 0)) mandatoryErrors.TRACK_TYPE_ID = 'track_type_required'
+    }
+  }
+  const fieldError = (field: TrackField) => field === 'NO_TRACKS_INVOLVED' && countInvalid
+    ? 'track_count_invalid' : showMandatory ? mandatoryErrors[field] : undefined
+  const fieldValidation = (field: TrackField) => {
+    const message = fieldError(field)
+    return { required: requiredFields.has(field), validationState: message ? 'error' as const : 'none' as const,
+      className: message ? 'tsb-field-invalid' : undefined }
+  }
+  const draftTypeError = inspectionMandatory && (showMandatory || validateDraft) && !draft?.TRACK_INSPECT_TYPE_ID
+  const draftDateError = (showMandatory || validateDraft) && (dateInvalid || (inspectionMandatory && !inspectionDate))
   const localized = useCallback((row: TrackLookup) => language === 'fr' ? row.descFre || row.descEng : row.descEng, [language])
   const options = (name: TrackLookupName, selected: number | null): DropdownOption[] => (lookups[name] ?? [])
     .filter(row => row.status === 0 || row.id === selected)
@@ -109,6 +146,7 @@ const TrackForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
   const discard = () => { if (original) apply(original); setError(null); setSaved(false) }
   const save = async (): Promise<boolean> => {
     if (!model?.canWrite || !currentTrack || loading || inFlight.current) return false
+    setShowMandatory(true)
     setValidateDraft(true)
     if (countInvalid || (draft && dateInvalid)) return false
     inFlight.current = true; setBusy(true); setError(null); setSaved(false)
@@ -152,11 +190,17 @@ const TrackForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
     } catch (reason) { if (mounted.current) setError(errorKey(reason, 'track_save_failed')) }
     finally { inFlight.current = false; if (mounted.current) setBusy(false) }
   }
+  const checkMandatory = async () => {
+    if (loading || inFlight.current) return
+    // Legacy's MissingMandatoryCalled handler saves Track before evaluating its requirements.
+    if (model?.canWrite) await save()
+    else setShowMandatory(true)
+  }
   useNavigationGuard({ dirty: dirty || busy, save, discard })
   useRegisterOccurrenceSave(model ? () => { void save() } : null, !disabled)
   useRegisterOccurrenceCancel(model ? () => requestAction('cancel') : null, dirty && !busy && !loading)
   useRegisterOccurrenceRefresh(() => requestAction('refresh'), !busy && !loading)
-  useRegisterOccurrenceMandatory(model ? () => setShowMandatory(true) : null, !busy && !loading)
+  useRegisterOccurrenceMandatory(model ? () => { void checkMandatory() } : null, !busy && !loading)
 
   const columns = [
     createTableColumn<InspectionRow>({ columnId: 'type', renderHeaderCell: () => translate('track_inspection_type'),
@@ -178,49 +222,68 @@ const TrackForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
   ]
   const inspectionRows: InspectionRow[] = (model?.inspections ?? []).map(row => ({ ...row })).sort((a, b) =>
     (b.TRACK_INSPECT_DT ?? '').localeCompare(a.TRACK_INSPECT_DT ?? '') || b.TRACK_INSPECT_SEQ - a.TRACK_INSPECT_SEQ)
+  const detailFields: [TrackField, string, MessageKey][] = [
+    ['TRACK_NO_NAME', 'track-name', 'track_name'], ['NO_TRACKS_INVOLVED', 'track-count', 'track_count'],
+    ...lookupFields.map(([field, name, label]): [TrackField, string, MessageKey] => [field, `track-${name}`, label]),
+  ]
+  const mandatoryItems: ValidationSummaryItem[] = detailFields.flatMap(([field, id, label]) => {
+    const message = fieldError(field)
+    return message ? [{ key: field, label: translate(label), message: translate(message), href: `#${id}`,
+      onSelect: () => focusControl(id) }] : []
+  })
+  if (showMandatory && inspectionMandatory) {
+    if (!inspectionRows.length) mandatoryItems.push({ key: 'history', label: translate('track_history'),
+      message: translate('track_history_required'), href: '#track-history', onSelect: () => focusControl('track-history') })
+    for (const row of inspectionRows) {
+      for (const [field, id, label] of [
+        ['TRACK_INSPECT_TYPE_ID', 'inspection-type', 'track_inspection_type'],
+        ['TRACK_INSPECT_DT', 'inspection-date', 'track_inspection_date'],
+      ] as const) {
+        if (row[field] !== null) continue
+        mandatoryItems.push({ key: `${row.TRACK_INSPECT_SEQ}-${field}`,
+          label: `${translate('track_history')} (#${row.TRACK_INSPECT_SEQ}) — ${translate(label)}`,
+          message: translate('notification_required'), href: '#track-history', onSelect: () => {
+            if (maintenanceDisabled) focusControl('track-history')
+            else { openInspection(row); window.requestAnimationFrame(() => focusControl(id)) }
+          } })
+      }
+    }
+  }
 
   return <section className="track-page" aria-label={translate('nav_track')} aria-busy={loading || busy}>
     {error && <MessageBar intent="error"><MessageBarBody role="alert">{translate(error)}{' '}
       {!model && <Button onClick={() => void refresh()} disabled={loading}>{translate('search_retry')}</Button>}
     </MessageBarBody></MessageBar>}
-    {saved && <MessageBar intent="success"><MessageBarBody role="status">{translate('track_saved')}</MessageBarBody></MessageBar>}
+    {saved && <MessageBar intent="success"><MessageBarBody role="status">
+      {translate('track_saved')}
+    </MessageBarBody></MessageBar>}
     {(loading || busy) && <Spinner label={translate(busy ? 'track_saving' : 'track_loading')} />}
     {model && track && <>
       {!model.canWrite && <MessageBar intent="info"><MessageBarBody>{translate('track_read_only')}</MessageBarBody></MessageBar>}
-      <ValidationSummaryBanner items={[
-        ...(countInvalid ? [{ key: 'count', message: translate('track_count_invalid'), label: translate('track_count'), href: '#track-count' }] : []),
-        ...(showMandatory && model.trackRequired && !track.TRACK_NO_NAME?.trim()
-          ? [{ key: 'name', message: translate('notification_required'), label: translate('track_name'), href: '#track-name' }] : []),
-        ...(showMandatory && model.trackRequired && !Number(count)
-          ? [{ key: 'tracks', message: translate('notification_required'), label: translate('track_count'), href: '#track-count' }] : []),
-        ...(showMandatory && model.trackRequired ? lookupFields.filter(([field]) =>
-          (field.startsWith('YARD_') && track.TRACK_TYPE_ID === 3 && !track[field]) ||
-          (field === 'TRACK_OWNER_ID' && track.TRACK_TYPE_ID === 2 && !track[field]) ||
-          (field === 'TRACK_TYPE_ID' && model.requiredTrackTypes.length > 0 && !model.requiredTrackTypes.includes(track.TRACK_TYPE_ID ?? 0)))
-          .map(([field, name, label]) => ({ key: field, message: translate(field === 'TRACK_TYPE_ID' ? 'track_type_required' : 'notification_required'),
-            label: translate(label), href: `#track-${name}` })) : []),
-        ...(showMandatory && missingHistory ? [{ key: 'history', message: translate('track_history_required'), href: '#track-history-title' }] : []),
-      ]} />
+      <ValidationSummaryBanner items={mandatoryItems} intent={countInvalid ? 'error' : 'warning'} />
       <section className="track-panel" aria-labelledby="track-details-title">
         <h2 id="track-details-title" className="section-head">{translate('track_details')}</h2>
         <div className="track-details-grid">
           <div className="track-fields">
-            <TSBField label={translate('track_name')} fieldId="track-name"><Input id="track-name" maxLength={20}
+            <TSBField label={translate('track_name')} fieldId="track-name-field" {...fieldValidation('TRACK_NO_NAME')}><Input id="track-name" maxLength={20}
+              aria-required={requiredFields.has('TRACK_NO_NAME')} aria-invalid={Boolean(fieldError('TRACK_NO_NAME'))}
               value={track.TRACK_NO_NAME ?? ''} disabled={disabled} onChange={(_, data) => update('TRACK_NO_NAME', data.value)} /></TSBField>
-            {lookupFields.map(([field, name, label]) => <TSBField key={field} label={translate(label)} fieldId={`track-${name}`}>
-              <TSBDropdown value={track[field]} options={options(name, track[field])} searchable
+            {lookupFields.map(([field, name, label]) => <TSBField key={field} label={translate(label)} fieldId={`track-${name}-field`} {...fieldValidation(field)}>
+              <TSBDropdown id={`track-${name}`} value={track[field]} options={options(name, track[field])} searchable
+                ariaRequired={requiredFields.has(field)}
                 disabled={disabled || (field.startsWith('YARD_') && track.TRACK_TYPE_ID === null)}
                 placeholder={translate('search_select')} noResultsLabel={translate('notification_no_matches')}
                 onChange={value => update(field, value === null ? null : Number(value))} />
             </TSBField>)}
           </div>
-          <div className="track-count"><TSBField label={translate('track_count')} fieldId="track-count"
-            validationState={countInvalid ? 'error' : 'none'}><Input id="track-count" value={count} inputMode="numeric"
-              maxLength={2} disabled={disabled} aria-invalid={countInvalid}
+          <div className="track-count"><TSBField label={translate('track_count')} fieldId="track-count-field"
+            {...fieldValidation('NO_TRACKS_INVOLVED')}><Input id="track-count" value={count} inputMode="numeric"
+              maxLength={2} disabled={disabled} aria-required={requiredFields.has('NO_TRACKS_INVOLVED')}
+              aria-invalid={Boolean(fieldError('NO_TRACKS_INVOLVED'))}
               onChange={(_, data) => { setCount(data.value); setSaved(false) }} /></TSBField></div>
         </div>
       </section>
-      <section className="track-panel" aria-labelledby="track-history-title">
+      <section id="track-history" tabIndex={-1} className="track-panel" aria-labelledby="track-history-title">
         <h2 id="track-history-title" className="section-head">{translate('track_history')} ({model.inspections.length})</h2>
         <div className="track-history-body">
           <div className="track-history-toolbar">
@@ -232,6 +295,8 @@ const TrackForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
               {translate('track_add_inspection')}</Button>
           </div>
           {inspectionRows.length ? <TSBDataGrid<InspectionRow> columns={columns} items={inspectionRows} rowId="TRACK_INSPECT_SEQ"
+            getRowClassName={row => showMandatory && inspectionMandatory &&
+              (row.TRACK_INSPECT_TYPE_ID === null || row.TRACK_INSPECT_DT === null) ? 'track-inspection-incomplete' : ''}
             onRefresh={() => requestAction('refresh')} refreshLabel={translate('btn_refresh')}
             perPageLabel={translate('track_inspections_per_page')} itemLabel={translate('track_inspections')} /> :
             <div className="track-empty" role="status">{translate('track_empty')}</div>}
@@ -243,20 +308,28 @@ const TrackForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
       saveDisabled={busy || maintenanceDisabled || countInvalid}>
       {draft && <div className="track-inspection-form">
         {error && <MessageBar intent="error"><MessageBarBody role="alert">{translate(error)}</MessageBarBody></MessageBar>}
-        <TSBField label={translate('track_inspection_type')} fieldId="inspection-type"><TSBDropdown
+        <ValidationSummaryBanner intent={dateInvalid ? 'error' : 'warning'} items={[
+          ...(draftTypeError ? [{ key: 'type', label: translate('track_inspection_type'), message: translate('notification_required'),
+            href: '#inspection-type', onSelect: () => focusControl('inspection-type') }] : []),
+          ...(draftDateError ? [{ key: 'date', label: translate('track_inspection_date'),
+            message: translate(dateInvalid ? 'track_date_invalid' : 'notification_required'),
+            href: '#inspection-date', onSelect: () => focusControl('inspection-date') }] : []),
+        ]} />
+        <TSBField label={translate('track_inspection_type')} fieldId="inspection-type-field" required={inspectionMandatory}
+          className={draftTypeError ? 'tsb-field-invalid' : undefined} validationState={draftTypeError ? 'error' : 'none'}><TSBDropdown id="inspection-type" ariaRequired={inspectionMandatory}
           value={draft.TRACK_INSPECT_TYPE_ID} options={options('trackInspectType', draft.TRACK_INSPECT_TYPE_ID)}
           disabled={busy} placeholder={translate('search_select')}
           onChange={value => setDraft(row => row ? { ...row, TRACK_INSPECT_TYPE_ID: value === null ? null : Number(value) } : row)} /></TSBField>
-        <TSBField label={translate('track_inspection_date')} fieldId="inspection-date" validationState={validateDraft && dateInvalid ? 'error' : 'none'}>
-          <TSBDatePickerV9 value={draft.TRACK_INSPECT_DT} disabled={busy} minDate={new Date(1800, 0, 1)} maxDate={new Date()}
+        <TSBField label={translate('track_inspection_date')} fieldId="inspection-date-field" required={inspectionMandatory}
+          className={draftDateError ? 'tsb-field-invalid' : undefined} validationState={draftDateError ? 'error' : 'none'}>
+          <TSBDatePickerV9 id="inspection-date" value={draft.TRACK_INSPECT_DT} disabled={busy} minDate={new Date(1800, 0, 1)} maxDate={new Date()}
             ariaLabel={translate('track_inspection_date')} pickerAriaLabel={translate('track_calendar')}
             onChange={value => {
               if (dateInvalid && value?.slice(0, 10) === draft.TRACK_INSPECT_DT?.slice(0, 10)) return
               if (value === null && dateText?.trim()) return
               setDraft(row => row ? { ...row, TRACK_INSPECT_DT: value } : row); setDateText(null)
             }}
-            textField={{ onChange: (_, value) => setDateText(value ?? ''), 'aria-invalid': validateDraft && dateInvalid }} />
-          {validateDraft && dateInvalid && <p role="alert" className="track-field-error">{translate('track_date_invalid')}</p>}
+            textField={{ onChange: (_, value) => setDateText(value ?? ''), 'aria-required': inspectionMandatory, invalid: draftDateError, errorMessage: '' }} />
         </TSBField>
         {busy && <Spinner label={translate('track_saving')} />}
       </div>}
