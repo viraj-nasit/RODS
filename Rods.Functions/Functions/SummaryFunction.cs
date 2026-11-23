@@ -32,6 +32,27 @@ namespace RODS.Functions.Functions
             return await _summaryRepository.GetPropertyDamageAsync(occId, propDmgSeq);
         }
 
+        [Function(nameof(GetPropertyDamages))]
+        [OpenApiOperation(operationId: nameof(GetPropertyDamages), tags: ["Summary"])]
+        [OpenApiParameter(name: "occId", In = ParameterLocation.Path, Required = true, Type = typeof(int))]
+        [OpenApiResponseWithBody(statusCode: HttpStatusCode.OK, contentType: "application/json", bodyType: typeof(List<PropertyDamageListVm>))]
+        public async Task<List<PropertyDamageListVm>> GetPropertyDamages([HttpTrigger(AuthorizationLevel.Anonymous, "get",
+            Route = "Summary/propertyDamages/{occId:int}")] HttpRequestData req, int occId)
+        {
+            return await _summaryRepository.GetPropertyDamagesAsync(occId);
+        }
+
+        [Function(nameof(SaveSummary))]
+        [OpenApiOperation(operationId: nameof(SaveSummary), tags: ["Summary"])]
+        [OpenApiParameter(name: "occId", In = ParameterLocation.Path, Required = true, Type = typeof(int))]
+        [OpenApiRequestBody(contentType: "application/json", bodyType: typeof(SummaryUpdateVm), Required = true)]
+        [OpenApiResponseWithBody(statusCode: HttpStatusCode.OK, contentType: "application/json", bodyType: typeof(bool))]
+        public async Task<bool> SaveSummary([HttpTrigger(AuthorizationLevel.Anonymous, "put",
+            Route = "Summary/{occId:int}")] HttpRequestData req, int occId, [FromBody] SummaryUpdateVm update)
+        {
+            return await _summaryRepository.SaveSummaryAsync(occId, update);
+        }
+
         [Function(nameof(GetPropertyTypeById))]
         [OpenApiOperation(operationId: nameof(GetPropertyTypeById), tags: ["Summary"])]
         [OpenApiParameter(name: "propId", In = ParameterLocation.Path, Required = true, Type = typeof(int))]
@@ -83,7 +104,7 @@ namespace RODS.Functions.Functions
         [OpenApiResponseWithBody(statusCode: HttpStatusCode.OK, contentType: "application/json", bodyType: typeof(bool))]
         [OpenApiResponseWithBody(statusCode: HttpStatusCode.InternalServerError, contentType: "application/json", bodyType: typeof(string))]
         public async Task<bool> DeletePropertyDamage([HttpTrigger(AuthorizationLevel.Anonymous, "delete",
-            Route = "Summary/damageLevel/{occId:int}/{propDmgSeq:int}")] HttpRequestData req, int occId, int propDmgSeq)
+            Route = "Summary/propertyDamage/{occId:int}/{propDmgSeq:int}")] HttpRequestData req, int occId, int propDmgSeq)
         {
             return await _summaryRepository.DeletePropertyDamageAsync(occId, propDmgSeq);
         }

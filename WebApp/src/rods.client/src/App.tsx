@@ -5,8 +5,9 @@ import { useLanguage } from './contexts/LanguageContext'
 import { AdministrationPage } from './pages/AdministrationPage'
 import { MyOccurrencesPage } from './pages/MyOccurrencesPage'
 import { OccurrenceLayout } from './pages/OccurrenceLayout'
-import { OccurrencePage } from './pages/OccurrencePage'
 import { NotificationDetailsPage } from './pages/NotificationDetailsPage'
+import { OccurrencePage } from './pages/OccurrencePage'
+import { OccurrenceSummaryPage } from './pages/OccurrenceSummaryPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { TeamRolesPage } from './pages/TeamRolesPage'
 import './App.css'
@@ -28,15 +29,16 @@ const router = createBrowserRouter([
       { path: '/', element: <MyOccurrencesPage /> },
       { path: '/reports', element: <ReportsPage /> },
       { path: '/administration', element: <AdministrationPage /> },
-      {
-        path: '/Occurrence/:occNo',
+      ...['/occurrence/:occNo', '/Occurrence/:occNo'].map((path) => ({
+        path,
         element: <OccurrenceLayout />,
         children: [
           { index: true, element: <OccurrencePage /> },
+          { path: 'summary', element: <OccurrenceSummaryPage /> },
           { path: 'notification-details', element: <NotificationDetailsPage /> },
           { path: 'team-roles', element: <TeamRolesPage /> },
         ],
-      },
+      })),
       { path: '*', element: <ContentPlaceholder /> },
     ],
   },
