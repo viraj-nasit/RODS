@@ -58,8 +58,10 @@ const PageAction = ({
 )
 
 export const OccurrenceTools = () => {
-  const { showCancel, cancelEnabled, showRefresh, refreshEnabled, cancel, refresh } =
-    useOccurrenceToolbarActions()
+  const {
+    showCancel, cancelEnabled, showRefresh, refreshEnabled, showSave, saveEnabled,
+    cancel, refresh, save,
+  } = useOccurrenceToolbarActions()
   const { translate } = useLanguage()
 
   return (
@@ -71,7 +73,20 @@ export const OccurrenceTools = () => {
         {showRefresh ? (
           <PageAction label={translate('btn_refresh')} enabled={refreshEnabled} onClick={refresh} />
         ) : null}
-        <DisabledAction label={translate('btn_save_tooltip')} icon={<SaveRegular />} />
+        {showSave ? (
+          <Tooltip content={translate('btn_save_tooltip')} relationship="label">
+            <ToolbarButton
+              className="toolbar-action-btn"
+              appearance="subtle"
+              icon={<SaveRegular />}
+              aria-label={translate('btn_save_tooltip')}
+              disabled={!saveEnabled}
+              onClick={save}
+            />
+          </Tooltip>
+        ) : (
+          <DisabledAction label={translate('btn_save_tooltip')} icon={<SaveRegular />} />
+        )}
         <ToolbarDivider />
         <DisabledAction label={translate('btn_warning_tooltip')} icon={<WarningRegular />} />
         <ToolbarDivider />
