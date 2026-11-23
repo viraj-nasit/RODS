@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Button,
   Checkbox,
@@ -10,6 +10,7 @@ import {
   SearchBox,
   Tooltip,
   createTableColumn,
+  useRestoreFocusTarget,
   type TableColumnDefinition,
 } from '@fluentui/react-components'
 import { EditRegular } from '@fluentui/react-icons'
@@ -23,6 +24,8 @@ import {
 } from '../api/administration'
 import { useCurrentUser } from '../contexts/CurrentUserContext'
 import { useLanguage } from '../contexts/LanguageContext'
+import { useNavigationGuard } from '../hooks/useNavigationGuard'
+import { UnsavedChangesDialog } from '../components/UnsavedChangesDialog'
 import './AdministrationPage.css'
 
 const emptyRecord = (table: AdminTable): AdminRecord => ({
@@ -66,6 +69,7 @@ const formatUpdated = (value: string | null) => {
 export const AdministrationPage = () => {
   const { translate, formatMessage } = useLanguage()
   const { user } = useCurrentUser()
+  const restoreFocusTarget = useRestoreFocusTarget()
   const [tableKey, setTableKey] = useState('yardOwner')
   const [records, setRecords] = useState<AdminRecord[]>([])
   const [lookups, setLookups] = useState<Record<string, AdminRecord[]>>({})
@@ -74,23 +78,48 @@ export const AdministrationPage = () => {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [draft, setDraft] = useState<AdminRecord | null>(null)
+  const [originalDraft, setOriginalDraft] = useState<AdminRecord | null>(null)
+  const [pendingAction, setPendingAction] = useState<{ run: () => void } | null>(null)
+  const savingRef = useRef(false)
+  const translateRef = useRef(translate)
   const [refreshCount, setRefreshCount] = useState(0)
   const [filterText, setFilterText] = useState('')
+
+  useEffect(() => { translateRef.current = translate }, [translate])
+
+  const dirty = Boolean(draft && originalDraft && JSON.stringify(draft) !== JSON.stringify(originalDraft))
+  const discard = useCallback(() => {
+    setDraft(null)
+    setOriginalDraft(null)
+  }, [])
+  const beginEdit = useCallback((record: AdminRecord) => {
+    setDraft(structuredClone(record))
+    setOriginalDraft(structuredClone(record))
+  }, [])
+  const requestAction = useCallback((run: () => void) => {
+    if (savingRef.current) return
+    if (dirty) setPendingAction({ run })
+    else run()
+  }, [dirty])
+
+  useEffect(() => {
+    if (!notice) return
+    const timer = window.setTimeout(() => setNotice(''), 5000)
+    return () => window.clearTimeout(timer)
+  }, [notice])
 
   const table = adminTables.find((item) => item.key === tableKey) ?? null
 
   useEffect(() => {
-    if (!table) {
-      setRecords([])
-      setError('')
-      return
-    }
-
     const controller = new AbortController()
-    setIsLoading(true)
-    setError('')
-    setNotice('')
-    setDraft(null)
+    queueMicrotask(() => {
+      if (controller.signal.aborted) return
+      setIsLoading(Boolean(table))
+      setError('')
+      setNotice('')
+      if (!table) setRecords([])
+    })
+    if (!table) return () => controller.abort()
 
     getAdminRecords(table, controller.signal)
       .then((rows) => {
@@ -99,7 +128,7 @@ export const AdministrationPage = () => {
       .catch(() => {
         if (!controller.signal.aborted) {
           setRecords([])
-          setError(translate('admin_load_failed'))
+          setError(translateRef.current('admin_load_failed'))
         }
       })
       .finally(() => {
@@ -107,7 +136,7 @@ export const AdministrationPage = () => {
       })
 
     return () => controller.abort()
-  }, [refreshCount, table, translate])
+  }, [refreshCount, table])
 
   useEffect(() => {
     const needed = new Set(table?.fields.map((field) => field.kind) ?? [])
@@ -219,7 +248,7 @@ export const AdministrationPage = () => {
               icon={<EditRegular />}
               onClick={(event) => {
                 event.stopPropagation()
-                setDraft(item)
+                requestAction(() => beginEdit(item))
               }}
             />
           </Tooltip>
@@ -228,7 +257,7 @@ export const AdministrationPage = () => {
     )
 
     return definitions
-  }, [lookupLabel, table, translate])
+  }, [beginEdit, lookupLabel, requestAction, table, translate])
 
   const visibleRecords = useMemo(() => {
     const query = filterText.trim().toLocaleLowerCase()
@@ -250,15 +279,17 @@ export const AdministrationPage = () => {
     )
   }
 
-  const save = async () => {
-    if (!table || !draft || isSaving) return
+  const save = async (): Promise<boolean> => {
+    if (!table || !draft || savingRef.current) return false
     if (!draft.descEng.trim()) {
       setError(translate('admin_required'))
-      return
+      return false
     }
 
+    savingRef.current = true
     setIsSaving(true)
     setError('')
+    setNotice('')
     try {
       const saved = await saveAdminRecord(table, {
         ...draft,
@@ -269,17 +300,35 @@ export const AdministrationPage = () => {
       })
       if (!saved) {
         setError(translate('admin_save_failed'))
-        return
+        return false
       }
-      setDraft(null)
-      setNotice(translate('admin_saved'))
       setRecords(await getAdminRecords(table))
+      discard()
+      setNotice(translate('admin_saved'))
+      return true
     } catch {
       setError(translate('admin_save_failed'))
+      return false
     } finally {
+      savingRef.current = false
       setIsSaving(false)
     }
   }
+
+  const saveAndContinue = async () => {
+    const action = pendingAction
+    if (await save()) {
+      setPendingAction(null)
+      action?.run()
+    }
+  }
+  const discardAndContinue = () => {
+    const action = pendingAction
+    setPendingAction(null)
+    discard()
+    action?.run()
+  }
+  useNavigationGuard({ dirty, save, discard })
 
   return (
     <section className="admin-page" aria-label={translate('admin_title')}>
@@ -295,8 +344,13 @@ export const AdministrationPage = () => {
           value={table ? translate(table.labelKey) : ''}
           selectedOptions={table ? [table.key] : []}
           onOptionSelect={(_event, data) => {
-            setTableKey(data.optionValue ?? '')
-            setFilterText('')
+            const nextTableKey = data.optionValue ?? ''
+            if (nextTableKey === tableKey) return
+            requestAction(() => {
+              discard()
+              setTableKey(nextTableKey)
+              setFilterText('')
+            })
           }}
         >
           {adminTables.map((item) => (
@@ -316,7 +370,7 @@ export const AdministrationPage = () => {
           />
         )}
         {table && (
-          <Button className="admin-primary" appearance="primary" onClick={() => setDraft(emptyRecord(table))}>
+          <Button className="admin-primary" appearance="primary" onClick={() => requestAction(() => beginEdit(emptyRecord(table)))}>
             {formatMessage('admin_add', translate(table.labelKey))}
           </Button>
         )}
@@ -351,7 +405,7 @@ export const AdministrationPage = () => {
                 getRowId={(item) => item.id}
                 defaultSortColumn="descEng"
                 defaultSortDirection="ascending"
-                onRefresh={() => setRefreshCount((count) => count + 1)}
+                onRefresh={() => requestAction(() => { discard(); setRefreshCount((count) => count + 1) })}
                 perPageLabel={translate('admin_per_page')}
                 itemLabel={translate('admin_items')}
                 refreshLabel={translate('admin_refresh')}
@@ -368,9 +422,7 @@ export const AdministrationPage = () => {
             : translate('admin_title')
         }
         isOpen={draft !== null}
-        onClose={() => {
-          if (!isSaving) setDraft(null)
-        }}
+        onClose={() => requestAction(discard)}
         onSave={() => void save()}
         saveDisabled={isSaving}
       >
@@ -379,6 +431,7 @@ export const AdministrationPage = () => {
             <div className="admin-form-row">
               <span className="admin-label">{translate('admin_active')}</span>
               <Checkbox
+                input={{ ...restoreFocusTarget, as: 'input' }}
                 checked={draft.status === 0}
                 label={translate('admin_active')}
                 onChange={(_event, data) => updateDraft({ status: data.checked ? 0 : 1 })}
@@ -390,6 +443,7 @@ export const AdministrationPage = () => {
               </label>
               <Input
                 id="admin-desc-eng"
+                input={{ ...restoreFocusTarget, as: 'input' }}
                 value={draft.descEng}
                 onChange={(_event, data) => updateDraft({ descEng: data.value })}
               />
@@ -401,6 +455,7 @@ export const AdministrationPage = () => {
                 </label>
                 <Input
                   id="admin-desc-fre"
+                  input={{ ...restoreFocusTarget, as: 'input' }}
                   value={draft.descFre}
                   onChange={(_event, data) => updateDraft({ descFre: data.value })}
                 />
@@ -414,6 +469,7 @@ export const AdministrationPage = () => {
                 {field.kind === 'province' || field.kind === 'subdOwner' ? (
                   <Dropdown
                     id={`admin-${field.name}`}
+                    button={{ ...restoreFocusTarget, as: 'button' }}
                     placeholder={translate('admin_select')}
                     value={lookupLabel(field.kind, draft.fields[field.name] ?? '')}
                     selectedOptions={draft.fields[field.name] ? [draft.fields[field.name]] : []}
@@ -428,6 +484,7 @@ export const AdministrationPage = () => {
                 ) : (
                   <Input
                     id={`admin-${field.name}`}
+                    input={{ ...restoreFocusTarget, as: 'input' }}
                     value={draft.fields[field.name] ?? ''}
                     onChange={(_event, data) => updateField(field.name, data.value)}
                   />
@@ -437,6 +494,8 @@ export const AdministrationPage = () => {
           </div>
         )}
       </TSBDrawer>
+      <UnsavedChangesDialog open={pendingAction !== null} busy={isSaving}
+        onYes={() => void saveAndContinue()} onNo={discardAndContinue} onCancel={() => setPendingAction(null)} />
     </section>
   )
 }

@@ -6,6 +6,7 @@ import { AdministrationPage } from './pages/AdministrationPage'
 import { MyOccurrencesPage } from './pages/MyOccurrencesPage'
 import { OccurrenceLayout } from './pages/OccurrenceLayout'
 import { OccurrencePage } from './pages/OccurrencePage'
+import { NotificationDetailsPage } from './pages/NotificationDetailsPage'
 import { ReportsPage } from './pages/ReportsPage'
 import './App.css'
 
@@ -29,7 +30,10 @@ const router = createBrowserRouter([
       {
         path: '/Occurrence/:occNo',
         element: <OccurrenceLayout />,
-        children: [{ index: true, element: <OccurrencePage /> }],
+        children: [
+          { index: true, element: <OccurrencePage /> },
+          { path: 'notification-details', element: <NotificationDetailsPage /> },
+        ],
       },
       { path: '*', element: <ContentPlaceholder /> },
     ],
