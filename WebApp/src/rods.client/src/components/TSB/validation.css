@@ -1,0 +1,13 @@
+/* Match the MARSIS Overview mandatory-field border and focus treatment. */
+.tsb-field-invalid :is(.fui-Input, .fui-Combobox, .fui-Textarea, .fui-Select, .ms-TextField-fieldGroup),
+.tsb-field-invalid :is(.fui-Input, .fui-Combobox, .fui-Textarea, .fui-Select, .ms-TextField-fieldGroup):hover,
+.tsb-field-invalid :is(.fui-Input, .fui-Combobox, .fui-Textarea, .fui-Select, .ms-TextField-fieldGroup):focus-within {
+  border: 1px solid var(--app-error-color) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.tsb-field-invalid :is(.fui-Input, .fui-Combobox, .fui-Textarea, .fui-Select, .ms-TextField-fieldGroup)::after {
+  border: none !important;
+  content: none !important;
+}

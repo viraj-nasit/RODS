@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { SearchProvider } from '../../contexts/SearchContext'
+import { NavigationGuardProvider } from '../../contexts/NavigationGuardContext'
 import { FindOccurrence } from '../Search/FindOccurrence'
 import { Header } from '../Header'
 import { LeftNav } from '../LeftNav'
@@ -27,7 +28,7 @@ export const MainLayout = () => {
   }, [])
 
   return (
-    <SearchProvider>
+    <NavigationGuardProvider><SearchProvider>
       <div className={`layout-shell ${isLeftNavPinned && isLeftNavOpen ? 'left-nav-open' : 'left-nav-collapsed'}`}>
         <Header />
         <LeftNav
@@ -42,6 +43,6 @@ export const MainLayout = () => {
         <main id="main-content" className="main-content"><Outlet /></main>
       </div>
       <FindOccurrence />
-    </SearchProvider>
+    </SearchProvider></NavigationGuardProvider>
   )
 }

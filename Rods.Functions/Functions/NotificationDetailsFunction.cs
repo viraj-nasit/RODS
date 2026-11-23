@@ -5,6 +5,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi.Models;
 using TSB.RODS.Data.OpenAPIs.CASS;
 using System.Net;
+using System.Security.Claims;
+using System.Text.Json;
+using TSB.RODS.Data;
 using TSB.RODS.Data.Models;
 using TSB.RODS.Data.Repositories;
 using static TSB.RODS.Data.Enumerations.Enums;
@@ -16,13 +19,30 @@ namespace RODS.Functions.Functions
         private readonly ILogger<NotificationDetailsFunction> _logger;
         private readonly NotificationDetailsRepository _notificationDetailsRepository;
         private readonly CassRepository _cassRepository;
+        private readonly SecurityRepository _security;
+        private readonly TSB.RODS.Data.Repositories.OccurrenceRepository _occurrences;
 
-        public NotificationDetailsFunction(ILogger<NotificationDetailsFunction> logger, NotificationDetailsRepository notificationDetailsRepository, CassRepository cassRepository)
+        public NotificationDetailsFunction(ILogger<NotificationDetailsFunction> logger, NotificationDetailsRepository notificationDetailsRepository, CassRepository cassRepository,
+            SecurityRepository security, TSB.RODS.Data.Repositories.OccurrenceRepository occurrences)
         {
             _logger = logger;
             _notificationDetailsRepository = notificationDetailsRepository;
             _cassRepository = cassRepository;
+            _security = security;
+            _occurrences = occurrences;
         }
+
+        [Function(nameof(GetNotificationDetails))]
+        [OpenApiOperation(operationId: nameof(GetNotificationDetails), tags: ["NotificationDetails"])]
+        [OpenApiResponseWithBody(HttpStatusCode.OK, "application/json", typeof(OccurrenceVm))]
+        public Task<HttpResponseData> GetNotificationDetails(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "notificationdetails/{userId}/{occNo}")] HttpRequestData req,
+            string userId, string occNo, CancellationToken cancellationToken) =>
+            WithOccurrence(req, userId, occNo, async (user, occurrence, canWrite) => new
+            {
+                occurrence.OccId, occurrence.OccNo, occurrence.OccDt, CanWrite = canWrite,
+                InvestigationTeam = await _notificationDetailsRepository.GetInvestgationTeamByOccIdAsync(occurrence.OccId)
+            }, false, cancellationToken);
 
         [Function(nameof(GetInvestgationTeamByOccId))]
         [OpenApiOperation(operationId: nameof(GetInvestgationTeamByOccId), tags: ["NotificationDetails"])]
@@ -50,7 +70,7 @@ namespace RODS.Functions.Functions
 
         [Function(nameof(GetReportTakenByUsers))]
         [OpenApiOperation(operationId: nameof(GetReportTakenByUsers), tags: ["NotificationDetails"])]
-        [OpenApiResponseWithBody(statusCode: HttpStatusCode.OK, contentType: "application/json", bodyType: typeof(IEnumerable<OtherReportsReceivedVm>))]
+        [OpenApiResponseWithBody(statusCode: HttpStatusCode.OK, contentType: "application/json", bodyType: typeof(IEnumerable<Individual>))]
         [OpenApiResponseWithBody(statusCode: HttpStatusCode.InternalServerError, contentType: "application/json", bodyType: typeof(string))]
         public async Task<IEnumerable<Individual>> GetReportTakenByUsers([HttpTrigger(AuthorizationLevel.Anonymous, "get",
             Route = "notificationdetails/GetReportTakenByUsers")] HttpRequestData req)
@@ -64,10 +84,91 @@ namespace RODS.Functions.Functions
         [OpenApiRequestBody(contentType: "application/json", bodyType: typeof(OccurrenceVm), Required = true)]
         [OpenApiResponseWithBody(statusCode: HttpStatusCode.OK, contentType: "application/json", bodyType: typeof(bool))]
         [OpenApiResponseWithBody(statusCode: HttpStatusCode.InternalServerError, contentType: "application/json", bodyType: typeof(string))]
-        public async Task<bool> UpdateNotificationDetailsAsync([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "notificationdetails")] HttpRequestData req,
-        [FromBody] OccurrenceVm occurrence)
+        public async Task<HttpResponseData> UpdateNotificationDetailsAsync([HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "notificationdetails")] HttpRequestData req,
+            CancellationToken cancellationToken)
         {
-            return await _notificationDetailsRepository.UpdateNotifDetailsAsync(occurrence);
+            try
+            {
+                var input = await req.ReadFromJsonAsync<OccurrenceVm>(cancellationToken)
+                    ?? throw new ArgumentException("Notification details are required.");
+                return await WithOccurrence(req, req.Query["userId"] ?? "", input.OccNo, async (user, occurrence, _) =>
+                {
+                    if (input.OccId != occurrence.OccId) throw new ArgumentException("Occurrence identifiers do not match.");
+                    var team = input.InvestigationTeam ?? throw new ArgumentException("Notification details are required.");
+                    var previous = await _notificationDetailsRepository.GetInvestgationTeamByOccIdAsync(occurrence.OccId);
+                    var eligible = await _cassRepository.GetReportTakenByUsersAsync();
+                    var reporter = eligible.FirstOrDefault(i => i.IndividualID == team.ReportTakenByCassIndId);
+                    if (reporter is null && team.ReportTakenByCassIndId.HasValue &&
+                        team.ReportTakenByCassIndId == previous?.ReportTakenByCassIndId)
+                        reporter = await _cassRepository.GetUserByIndividualIDAsync(team.ReportTakenByCassIndId.Value.ToString());
+                    if (reporter is not null && string.IsNullOrWhiteSpace(reporter.WindowsID))
+                        reporter = await _cassRepository.GetUserByIndividualIDAsync(reporter.IndividualID.ToString());
+                    if (reporter is null || string.IsNullOrWhiteSpace(reporter.WindowsID))
+                        throw new ArgumentException("Select an eligible Report Taken By user.");
+                    team.ReportTakenByCassWindowsId = reporter.WindowsID;
+                    team.LastUpdateUser = user.UserID.Replace("TSB\\", "", StringComparison.OrdinalIgnoreCase).ToUpperInvariant();
+                    team.LastUpdateUser = team.LastUpdateUser[..Math.Min(10, team.LastUpdateUser.Length)];
+                    return await _notificationDetailsRepository.UpdateNotifDetailsAsync(input);
+                }, true, cancellationToken);
+            }
+            catch (Exception ex) when (ex is ArgumentException or JsonException)
+            {
+                return await JsonResponse(req, HttpStatusCode.BadRequest, new { error = ex.Message }, cancellationToken);
+            }
+        }
+
+        private async Task<HttpResponseData> WithOccurrence(HttpRequestData req, string userId, string occNo,
+            Func<RodsCurrentUser, OccurrenceVm, bool, Task<object>> action, bool writing, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var identity = req.Identities.FirstOrDefault(i => i.IsAuthenticated);
+                var authenticatedUser = identity?.FindFirst("preferred_username")?.Value
+                    ?? identity?.FindFirst(ClaimTypes.Upn)?.Value ?? identity?.FindFirst(ClaimTypes.Email)?.Value ?? identity?.Name;
+                if ((identity is not null && string.IsNullOrWhiteSpace(authenticatedUser)) ||
+                    string.IsNullOrWhiteSpace(authenticatedUser ?? userId)) throw new UnauthorizedAccessException();
+                var user = await _security.GetCurrentUser(authenticatedUser ?? userId, cancellationToken);
+                var userClass = (RodsUserClass)user.RODSUserClass;
+                if (userClass is not (RodsUserClass.RODS_ADMIN or RodsUserClass.RODS_USERS)) throw new UnauthorizedAccessException();
+                if (string.IsNullOrWhiteSpace(occNo) || occNo.Length > 20) throw new ArgumentException("An occurrence number is required.");
+                var occurrence = await _occurrences.GetOccurrenceAsync(occNo, userClass, cancellationToken);
+                if (occurrence is null) return await JsonResponse(req, HttpStatusCode.NotFound, new { error = "Occurrence not found." }, cancellationToken);
+                var canWrite = userClass == RodsUserClass.RODS_ADMIN;
+                if (!canWrite && occurrence.CloseoutIicDt is null && user.CASSIndividualID.HasValue)
+                {
+                    var roles = (await _cassRepository.GetBusinessFunctionsAsync()).Where(f =>
+                        string.Equals(f.BusinessFunctionName, "Write", StringComparison.OrdinalIgnoreCase) &&
+                        string.Equals(f.InvestigationRoleScope, "OCC", StringComparison.OrdinalIgnoreCase)).ToList();
+                    var memberships = (await _cassRepository.GetIndividualInvestigationsAsync(user.CASSIndividualID.Value))
+                        .Where(i => string.Equals(i.OccNo, occNo, StringComparison.OrdinalIgnoreCase)).ToList();
+                    canWrite = roles.Any(r => memberships.Any(m =>
+                        r.InvestigationRoleName == TSB.RODS.Data.Enums.ROLE_TEAM_MEMBER ||
+                        string.Equals(r.InvestigationRoleName, m.TeamRoleName, StringComparison.OrdinalIgnoreCase)));
+                }
+                if (writing && !canWrite) throw new UnauthorizedAccessException();
+                return await JsonResponse(req, HttpStatusCode.OK, await action(user, occurrence, canWrite), cancellationToken);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return await JsonResponse(req, HttpStatusCode.Forbidden, new { error = "Occurrence access is not permitted." }, cancellationToken);
+            }
+            catch (Exception ex) when (ex is ArgumentException or JsonException)
+            {
+                return await JsonResponse(req, HttpStatusCode.BadRequest, new { error = ex.Message }, cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Unable to process notification details.");
+                return await JsonResponse(req, HttpStatusCode.InternalServerError, new { error = "Unable to process notification details." }, cancellationToken);
+            }
+        }
+
+        private static async Task<HttpResponseData> JsonResponse(HttpRequestData req, HttpStatusCode status, object body, CancellationToken cancellationToken)
+        {
+            var response = req.CreateResponse(status);
+            await response.WriteAsJsonAsync(body, cancellationToken);
+            response.StatusCode = status;
+            return response;
         }
     }
 }

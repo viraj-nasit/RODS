@@ -5,9 +5,11 @@ import { useLanguage } from './contexts/LanguageContext'
 import { AdministrationPage } from './pages/AdministrationPage'
 import { MyOccurrencesPage } from './pages/MyOccurrencesPage'
 import { OccurrenceLayout } from './pages/OccurrenceLayout'
+import { NotificationDetailsPage } from './pages/NotificationDetailsPage'
 import { OccurrencePage } from './pages/OccurrencePage'
 import { OccurrenceSummaryPage } from './pages/OccurrenceSummaryPage'
 import { ReportsPage } from './pages/ReportsPage'
+import { TeamRolesPage } from './pages/TeamRolesPage'
 import './App.css'
 
 const ContentPlaceholder = () => {
@@ -33,6 +35,8 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <OccurrencePage /> },
           { path: 'summary', element: <OccurrenceSummaryPage /> },
+          { path: 'notification-details', element: <NotificationDetailsPage /> },
+          { path: 'team-roles', element: <TeamRolesPage /> },
         ],
       })),
       { path: '*', element: <ContentPlaceholder /> },

@@ -1,0 +1,6 @@
+.team-roles-page { min-width: 0; padding: 1rem; }
+.team-roles-panel { min-width: 0; border: 1px solid #d8e0e8; background: var(--rods-surface-color); box-shadow: 0 2px 6px rgb(33 55 77 / 8%); }
+.team-roles-panel .section-head { margin: 0; padding: .65rem 1rem; color: #fff; background: var(--rods-primary-color); font-size: 1rem; font-weight: 600; }
+.team-roles-body { padding: 1rem; overflow-x: auto; }
+.team-roles-sort-header { width: 100%; min-width: 0; justify-content: space-between; padding: 0; color: inherit; font: inherit; }
+@media (max-width: 36rem) { .team-roles-page { padding: .5rem; } }

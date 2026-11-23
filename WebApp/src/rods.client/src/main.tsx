@@ -10,6 +10,7 @@ import {
 } from './contexts/AuthenticationContext'
 import { LanguageProvider, formatTranslatedMessage } from './contexts/LanguageContext'
 import './index.css'
+import './components/TSB/validation.css'
 import App from './App.tsx'
 
 const root = createRoot(document.getElementById('root')!)
