@@ -8,6 +8,7 @@ import { OccurrenceLayout } from './pages/OccurrenceLayout'
 import { OccurrencePage } from './pages/OccurrencePage'
 import { NotificationDetailsPage } from './pages/NotificationDetailsPage'
 import { ReportsPage } from './pages/ReportsPage'
+import { TeamRolesPage } from './pages/TeamRolesPage'
 import './App.css'
 
 const ContentPlaceholder = () => {
@@ -33,6 +34,7 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <OccurrencePage /> },
           { path: 'notification-details', element: <NotificationDetailsPage /> },
+          { path: 'team-roles', element: <TeamRolesPage /> },
         ],
       },
       { path: '*', element: <ContentPlaceholder /> },
