@@ -319,5 +319,17 @@
   "tt_occurrence_status_closed": "STATUT FERMÉ :",
   "tt_occurrence_closed": "Fermée",
   "tt_occurrence_status_released": "STATUT DIFFUSÉ :",
-  "tt_occurrence_released": "Diffusée"
+  "tt_occurrence_released": "Diffusée",
+  "team_roles_title": "Rôles d’enquête",
+  "team_roles_name": "Nom",
+  "team_roles_role": "Rôle",
+  "team_roles_loading": "Chargement des rôles d’enquête",
+  "team_roles_empty": "Aucun rôle d’enquête disponible.",
+  "team_roles_load_failed": "Impossible de charger les rôles d’enquête. Veuillez réessayer.",
+  "team_roles_no_access": "Vous n’avez pas l’autorisation de consulter ces rôles d’enquête.",
+  "team_roles_per_page": "rôles par page",
+  "team_roles_items": "rôles",
+  "team_roles_sort_ascending": "tri croissant",
+  "team_roles_sort_descending": "tri décroissant",
+  "team_roles_sort_none": "non trié"
 }

@@ -319,5 +319,17 @@
   "tt_occurrence_status_closed": "STATUS CLOSED:",
   "tt_occurrence_closed": "Closed",
   "tt_occurrence_status_released": "STATUS RELEASED:",
-  "tt_occurrence_released": "Released"
+  "tt_occurrence_released": "Released",
+  "team_roles_title": "Investigation Roles",
+  "team_roles_name": "Name",
+  "team_roles_role": "Role",
+  "team_roles_loading": "Loading investigation roles",
+  "team_roles_empty": "No investigation roles available.",
+  "team_roles_load_failed": "Unable to load investigation roles. Please try again.",
+  "team_roles_no_access": "You do not have permission to view these investigation roles.",
+  "team_roles_per_page": "roles per page",
+  "team_roles_items": "roles",
+  "team_roles_sort_ascending": "sorted ascending",
+  "team_roles_sort_descending": "sorted descending",
+  "team_roles_sort_none": "not sorted"
 }
