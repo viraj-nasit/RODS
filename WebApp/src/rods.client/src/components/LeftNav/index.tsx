@@ -8,11 +8,13 @@ import {
   RoadFilled,
   VehicleSubwayFilled,
   VehicleTruckCubeFilled,
+  WarningFilled,
 } from '@fluentui/react-icons'
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useCurrentUser } from '../../contexts/CurrentUserContext'
 import { useLanguage, type MessageKey } from '../../contexts/LanguageContext'
+import { useOccurrenceMandatory } from '../../contexts/OccurrenceMandatoryContext'
 import { TSBNav, type NavItem } from '../TSB/TSBNav'
 import './LeftNav.css'
 
@@ -147,6 +149,7 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
   const isVisible = isOpen || (!isPinned && (isHovered || isContentFocused))
   const { user } = useCurrentUser()
   const { translate } = useLanguage()
+  const mandatory = useOccurrenceMandatory()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const occurrenceId = pathname.match(/^\/occurrence\/([^/]+)(?:\/|$)/i)?.[1]
@@ -176,6 +179,13 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
             url: `${occurrenceBasePath}${path}`,
             key,
             iconBeforeText: icon,
+            mandatoryIndicator: key === 'occurrence-track' && mandatory?.trackMissing ? (
+              <Tooltip content={translate('track_missing_navigation')} relationship="label">
+                <span role="img" aria-label={translate('track_missing_navigation')} className="nav-mandatory-warning">
+                  <WarningFilled aria-hidden="true" />
+                </span>
+              </Tooltip>
+            ) : undefined,
             expandable: Boolean(children),
             navigateOnClick: Boolean(children),
             children: children?.map((child) => ({
@@ -192,7 +202,7 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
         ? [{ name: translate('nav_administration'), url: '/administration', key: 'administration' }]
         : []),
     ],
-    [hasReportAccess, occurrenceBasePath, translate, user?.rodsUserClassString],
+    [hasReportAccess, mandatory?.trackMissing, occurrenceBasePath, translate, user?.rodsUserClassString],
   )
 
   const selectedKey =
@@ -205,12 +215,17 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
       []
     if (keysToExpand.length === 0) return
 
-    setExpandedKeys((current) => {
-      if (keysToExpand.every((key) => current.has(key))) return current
-      const next = new Set(current)
-      keysToExpand.forEach((key) => next.add(key))
-      return next
+    let cancelled = false
+    queueMicrotask(() => {
+      if (cancelled) return
+      setExpandedKeys((current) => {
+        if (keysToExpand.every((key) => current.has(key))) return current
+        const next = new Set(current)
+        keysToExpand.forEach((key) => next.add(key))
+        return next
+      })
     })
+    return () => { cancelled = true }
   }, [items, pathname])
 
   const openNavItem = (item: NavItem) => {

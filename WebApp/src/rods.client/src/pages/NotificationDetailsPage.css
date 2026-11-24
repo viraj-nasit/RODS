@@ -4,7 +4,7 @@
 .notification-panel .section-head { margin: 0; padding: .65rem 1rem; color: #fff; background: var(--rods-primary-color); font-size: 1rem; font-weight: 600; }
 .notification-form { display: grid; gap: .8rem; padding: 1rem; }
 .notification-form .item { min-width: 0; }
-.notification-form .tsb-field-required { display: none; }
+.notification-form :is(.tsb-field-required, .fui-Label__required) { display: none; }
 .notification-form .fui-Input, .notification-form .fui-Combobox { width: 100%; min-width: 0; box-sizing: border-box; }
 .notification-date-time { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .notification-reports { display: flex; flex-direction: column; align-items: start; gap: .35rem; padding: 1rem; }

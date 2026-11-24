@@ -83,6 +83,12 @@ a.nav-link:hover {
   gap: 0.2rem;
 }
 
+.nav-mandatory-indicator {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
 .nav-item-name {
   display: inline-flex;
   align-items: center;

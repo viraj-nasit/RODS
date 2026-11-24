@@ -36,7 +36,10 @@ namespace TSB.RODS.Data.Repositories
             var conditions = await JsonSerializer.DeserializeAsync<List<MissingMandatoryConditions>>(stream);
 
             var occurrence = await _db.OCCURRENCE
+                                        .AsSplitQuery()
                                         .Include(c => c.CLASS)
+                                        .Include(c => c.TRACK)
+                                            .ThenInclude(t => t.TRACK_INSPECT)
                                         .Include(c => c.TRAIN)
                                             .ThenInclude(t => t.TRAIN_CREW)
                                         .SingleAsync(c => c.OCC_ID == occId);

@@ -2,7 +2,7 @@
 
 namespace TSB.RODS.Data.Repositories
 {
-    public class TracksRepository
+    public partial class TracksRepository
     {
         private RodsDbContext _db;
 
