@@ -390,6 +390,8 @@
   "track_read_only": "Vous avez un accès en lecture seule aux détails de cette voie.",
   "track_count_invalid": "Entrez un nombre entier de 0 à 99.",
   "track_count_required": "Entrez un nombre supérieur à 0.",
+  "track_missing_navigation": "Des renseignements obligatoires sur la voie sont manquants",
+  "track_mandatory_load_failed": "Impossible de charger l’état des renseignements obligatoires. Veuillez réessayer.",
   "track_date_invalid": "Entrez une date valide entre le 01 Jan 1800 et aujourd’hui au format jj MMM aaaa.",
   "track_type_required": "Sélectionnez un type de voie approprié au type d’accident de l’événement.",
   "track_history_required": "L’historique des inspections est manquant ou incomplet selon l’indicateur de voie inspectée.",

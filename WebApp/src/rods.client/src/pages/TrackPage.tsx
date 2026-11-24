@@ -10,6 +10,7 @@ import { useCurrentUser } from '../contexts/CurrentUserContext'
 import { isMessageKey, useLanguage, type MessageKey } from '../contexts/LanguageContext'
 import { useRegisterOccurrenceCancel, useRegisterOccurrenceMandatory, useRegisterOccurrenceRefresh, useRegisterOccurrenceSave } from '../contexts/OccurrencePageActions'
 import { useNavigationGuard } from '../hooks/useNavigationGuard'
+import { useOccurrenceMandatory } from '../contexts/OccurrenceMandatoryContext'
 import { UnsavedChangesDialog } from '../components/UnsavedChangesDialog'
 import { TSBDatePickerV9 } from '../components/TSB/TSBDatePickerV9'
 import ValidationSummaryBanner, { type ValidationSummaryItem } from '../components/ValidationSummaryBanner'
@@ -46,6 +47,8 @@ export const TrackPage = () => {
 
 const TrackForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
   const { translate, language } = useLanguage()
+  const mandatory = useOccurrenceMandatory()
+  const refreshMandatory = mandatory?.refresh
   const [model, setModel] = useState<TrackScreen | null>(null)
   const [original, setOriginal] = useState<TrackScreen | null>(null)
   const [lookups, setLookups] = useState<Partial<Record<TrackLookupName, TrackLookup[]>>>({})
@@ -58,7 +61,7 @@ const TrackForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
   const [error, setError] = useState<MessageKey | null>(null)
   const [saved, setSaved] = useState(false)
   const [validateDraft, setValidateDraft] = useState(false)
-  const [showMandatory, setShowMandatory] = useState(false)
+  const [showMandatory, setShowMandatory] = useState(true)
   const [pendingDelete, setPendingDelete] = useState<TrackInspection | null>(null)
   const [pendingAction, setPendingAction] = useState<'close' | 'cancel' | 'refresh' | null>(null)
   const inFlight = useRef(false)
@@ -67,7 +70,8 @@ const TrackForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
     setModel(structuredClone(data)); setOriginal(structuredClone(data))
     setCount(data.track.NO_TRACKS_INVOLVED?.toString() ?? '')
     setDraft(null); setInitialDraft(null); setDateText(null); setValidateDraft(false)
-  }, [])
+    void refreshMandatory?.(data.track.OCC_ID)
+  }, [refreshMandatory])
   const load = useCallback(async (signal?: AbortSignal) => {
     const [data, lists] = await Promise.all([getTrackScreen(userId, occNo, signal),
       getTrackLookups(signal ?? new AbortController().signal)])
@@ -253,6 +257,10 @@ const TrackForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
   return <section className="track-page" aria-label={translate('nav_track')} aria-busy={loading || busy}>
     {error && <MessageBar intent="error"><MessageBarBody role="alert">{translate(error)}{' '}
       {!model && <Button onClick={() => void refresh()} disabled={loading}>{translate('search_retry')}</Button>}
+    </MessageBarBody></MessageBar>}
+    {mandatory?.error && <MessageBar intent="warning"><MessageBarBody>
+      {translate('track_mandatory_load_failed')}{' '}
+      <Button onClick={() => { void refreshMandatory?.(track?.OCC_ID) }}>{translate('search_retry')}</Button>
     </MessageBarBody></MessageBar>}
     {saved && <MessageBar intent="success"><MessageBarBody role="status">
       {translate('track_saved')}

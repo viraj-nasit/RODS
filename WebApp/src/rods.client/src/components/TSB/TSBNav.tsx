@@ -15,6 +15,7 @@ export type NavItem = {
   subtitle?: string
   subtitleIcon?: React.JSX.Element
   iconBeforeText?: React.JSX.Element
+  mandatoryIndicator?: React.JSX.Element
   iconAfterText?: React.JSX.Element
   iconClassName?: string
   children?: NavItem[]
@@ -76,6 +77,9 @@ export const TSBNav: React.FC<TSBNavProps> = ({
           <div className="nav-items">
             {nav.iconBeforeText && (
               <span className={nav.iconClassName}>{nav.iconBeforeText}</span>
+            )}
+            {nav.mandatoryIndicator && (
+              <span className="nav-mandatory-indicator">{nav.mandatoryIndicator}</span>
             )}
             <span className="nav-item-text">
               <span className="nav-item-name">
