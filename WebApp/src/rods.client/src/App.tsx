@@ -11,6 +11,7 @@ import { OccurrenceSummaryPage } from './pages/OccurrenceSummaryPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { TeamRolesPage } from './pages/TeamRolesPage'
 import { TrackPage } from './pages/TrackPage'
+import { TiePlatePage } from './pages/TiePlatePage'
 import './App.css'
 
 const ContentPlaceholder = () => {
@@ -39,6 +40,7 @@ const router = createBrowserRouter([
           { path: 'notification-details', element: <NotificationDetailsPage /> },
           { path: 'team-roles', element: <TeamRolesPage /> },
           { path: 'track', element: <TrackPage /> },
+          { path: 'track/tieplates', element: <TiePlatePage /> },
         ],
       })),
       { path: '*', element: <ContentPlaceholder /> },

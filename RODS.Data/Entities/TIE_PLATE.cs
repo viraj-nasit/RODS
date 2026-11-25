@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
@@ -49,6 +50,37 @@ public partial class TIE_PLATE
     public int? FROG_TYPE_ID { get; set; }
 
     public int? GUARD_RAIL_GAUGE { get; set; }
+
+    // Preserve Legacy column types. Source values detect changes to individual original
+    // fields without invalidating the other values after an unrelated Legacy edit.
+    [Column(TypeName = "decimal(18,8)")]
+    public decimal? TIE_PLATE_SIZE_VALUE { get; set; }
+    public int? TIE_PLATE_SIZE_SOURCE { get; set; }
+
+    [Column(TypeName = "decimal(18,8)")]
+    public decimal? GUARD_RAIL_GAUGE_VALUE { get; set; }
+    public int? GUARD_RAIL_GAUGE_SOURCE { get; set; }
+
+    [Column(TypeName = "decimal(18,8)")]
+    public decimal? RAIL_WT_VALUE { get; set; }
+    public int? RAIL_WT_SOURCE { get; set; }
+
+    [StringLength(20)]
+    public string? TURNOUT_NO_TEXT { get; set; }
+    public int? TURNOUT_NO_SOURCE { get; set; }
+
+    [NotMapped]
+    public decimal? TiePlateSizeValue => TIE_PLATE_SIZE_VALUE.HasValue && TIE_PLATE_SIZE_SOURCE == TIE_PLATE_SIZE
+        ? TIE_PLATE_SIZE_VALUE : TIE_PLATE_SIZE;
+    [NotMapped]
+    public decimal? GuardRailGaugeValue => GUARD_RAIL_GAUGE_VALUE.HasValue && GUARD_RAIL_GAUGE_SOURCE == GUARD_RAIL_GAUGE
+        ? GUARD_RAIL_GAUGE_VALUE : GUARD_RAIL_GAUGE;
+    [NotMapped]
+    public decimal? RailWeightValue => RAIL_WT_VALUE.HasValue && RAIL_WT_SOURCE == RAIL_WT
+        ? RAIL_WT_VALUE : RAIL_WT;
+    [NotMapped]
+    public string? TurnoutNumberText => TURNOUT_NO_TEXT is not null && TURNOUT_NO_SOURCE == TURNOUT_NO
+        ? TURNOUT_NO_TEXT : TURNOUT_NO?.ToString(CultureInfo.InvariantCulture);
 
     [StringLength(10)]
     [Unicode(false)]
