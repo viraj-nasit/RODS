@@ -87,10 +87,10 @@ namespace RODS.Functions.Functions
         [OpenApiOperation(operationId: nameof(GetTRACK_GEOMETRY), tags: ["Tracks"])]
         [OpenApiParameter(name: "OCC_ID", In = ParameterLocation.Path, Required = true, Type = typeof(int))]
         [OpenApiResponseWithBody(statusCode: HttpStatusCode.OK, contentType: "application/json", bodyType: typeof(TrackGeometryVm))]
-        public TrackGeometryVm GetTRACK_GEOMETRY([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "tracks/geometry/{OCC_ID}")] HttpRequestData req,
+        public async Task<TrackGeometryVm> GetTRACK_GEOMETRY([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "tracks/geometry/{OCC_ID}")] HttpRequestData req,
       int OCC_ID)
         {
-            return new TrackGeometryVm(_tracksRepository.GetTRACK_GEOMETRY(OCC_ID));
+            return new TrackGeometryVm(await _tracksRepository.GetTRACK_GEOMETRY(OCC_ID));
         }
         [Function(nameof(GetRAIL))]
         [OpenApiOperation(operationId: nameof(GetRAIL), tags: ["Tracks"])]

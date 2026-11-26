@@ -35,6 +35,12 @@ namespace TSB.RODS.Data.Models
 
         public int? STRUCTURE_TYPE_ID { get; set; }
 
+        public decimal? CURVATURE_DEGREE_VALUE { get; set; }
+        public decimal? TRACK_GRADE_PCT_VALUE { get; set; }
+        public decimal? CRIB_DEPTH_VALUE { get; set; }
+        public decimal? SHOULDER_WIDTH_VALUE { get; set; }
+        public decimal? GRADATION_SIZE_VALUE { get; set; }
+
         public string? LAST_UPDATE_USER { get; set; }
 
         public DateTime? LAST_UPDATE_DT { get; set; }
@@ -63,6 +69,11 @@ namespace TSB.RODS.Data.Models
             GRADATION_SIZE = tgDB.GRADATION_SIZE;
             SUBGRADE_TYPE_ID = tgDB.SUBGRADE_TYPE_ID;
             STRUCTURE_TYPE_ID = tgDB.STRUCTURE_TYPE_ID;
+            CURVATURE_DEGREE_VALUE = tgDB.CurvatureDegreeValue;
+            TRACK_GRADE_PCT_VALUE = tgDB.TrackGradeValue;
+            CRIB_DEPTH_VALUE = tgDB.CribDepthValue;
+            SHOULDER_WIDTH_VALUE = tgDB.ShoulderWidthValue;
+            GRADATION_SIZE_VALUE = tgDB.GradationSizeValue;
             LAST_UPDATE_USER = tgDB.LAST_UPDATE_USER;
             LAST_UPDATE_DT = tgDB.LAST_UPDATE_DT;
         }
@@ -84,6 +95,16 @@ namespace TSB.RODS.Data.Models
             tgDB.GRADATION_SIZE = GRADATION_SIZE;
             tgDB.SUBGRADE_TYPE_ID = SUBGRADE_TYPE_ID;
             tgDB.STRUCTURE_TYPE_ID = STRUCTURE_TYPE_ID;
+            tgDB.CURVATURE_DEGREE_VALUE = CURVATURE_DEGREE_VALUE;
+            tgDB.CURVATURE_DEGREE_SOURCE = CURVATURE_DEGREE;
+            tgDB.TRACK_GRADE_PCT_VALUE = TRACK_GRADE_PCT_VALUE;
+            tgDB.TRACK_GRADE_PCT_SOURCE = TRACK_GRADE_PCT;
+            tgDB.CRIB_DEPTH_VALUE = CRIB_DEPTH_VALUE;
+            tgDB.CRIB_DEPTH_SOURCE = CRIB_DEPTH;
+            tgDB.SHOULDER_WIDTH_VALUE = SHOULDER_WIDTH_VALUE;
+            tgDB.SHOULDER_WIDTH_SOURCE = SHOULDER_WIDTH;
+            tgDB.GRADATION_SIZE_VALUE = GRADATION_SIZE_VALUE;
+            tgDB.GRADATION_SIZE_SOURCE = GRADATION_SIZE;
             tgDB.LAST_UPDATE_USER = LAST_UPDATE_USER;
             tgDB.LAST_UPDATE_DT = LAST_UPDATE_DT;
 
