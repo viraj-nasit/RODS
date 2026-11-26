@@ -1,0 +1,11 @@
+.tie-page { display: grid; gap: 1rem; min-width: 0; padding: 1rem; }
+.tie-panel { min-width: 0; border: 1px solid #d8e0e8; background: var(--rods-surface-color); box-shadow: 0 2px 6px rgb(33 55 77 / 8%); }
+.tie-panel .section-head { margin: 0; padding: .65rem 1rem; color: #fff; background: var(--rods-primary-color); font-size: 1rem; font-weight: 600; }
+.tie-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; padding: 1rem; align-items: start; }
+.tie-fields { display: grid; gap: .8rem; min-width: 0; }
+.tie-fields .fui-Field { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 1fr); align-items: center; gap: .75rem; }
+.tie-fields .fui-Label { margin: 0; padding: 0; }
+.tie-fields :is(.fui-Input, .fui-Combobox) { width: 100%; min-width: 0; box-sizing: border-box; }
+.tie-page :is(.tsb-field-required, .fui-Label__required) { display: none; }
+@media (max-width: 70rem) { .tie-fields .fui-Field { grid-template-columns: minmax(0, 1fr); gap: .25rem; } }
+@media (max-width: 48rem) { .tie-grid { grid-template-columns: minmax(0, 1fr); gap: .8rem; } }

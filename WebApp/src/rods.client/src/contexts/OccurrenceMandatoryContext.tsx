@@ -8,6 +8,8 @@ import { useLanguage } from './LanguageContext'
 
 interface OccurrenceMandatoryValue {
   trackMissing: boolean
+  tiePlateMissing: boolean
+  tiePlateMissingConditions: number[]
   error: boolean
   refresh: (occId?: number, signal?: AbortSignal) => Promise<void>
 }
@@ -51,6 +53,8 @@ export const OccurrenceMandatoryProvider = ({ children }: { children: ReactNode 
 
   const value = useMemo<OccurrenceMandatoryValue>(() => ({
     trackMissing: canRead && state.scope === scope && state.items.some(item => item.screenId === '6'),
+    tiePlateMissing: canRead && state.scope === scope && state.items.some(item => item.screenId === '8'),
+    tiePlateMissingConditions: canRead && state.scope === scope ? state.items.filter(item => item.screenId === '8').map(item => item.conditionId) : [],
     error: canRead && state.scope === scope && state.error,
     refresh,
   }), [canRead, refresh, scope, state])

@@ -45,6 +45,11 @@ namespace TSB.RODS.Data.Models
 
         public int? GUARD_RAIL_GAUGE { get; set; }
 
+        public decimal? TIE_PLATE_SIZE_VALUE { get; set; }
+        public decimal? GUARD_RAIL_GAUGE_VALUE { get; set; }
+        public decimal? RAIL_WT_VALUE { get; set; }
+        public string? TURNOUT_NO_TEXT { get; set; }
+
         public string? LAST_UPDATE_USER { get; set; }
 
         public DateTime? LAST_UPDATE_DT { get; set; }
@@ -77,6 +82,10 @@ namespace TSB.RODS.Data.Models
             SWITCH_DIR_ID = db.SWITCH_DIR_ID;
             FROG_TYPE_ID = db.FROG_TYPE_ID;
             GUARD_RAIL_GAUGE = db.GUARD_RAIL_GAUGE;
+            TIE_PLATE_SIZE_VALUE = db.TiePlateSizeValue;
+            GUARD_RAIL_GAUGE_VALUE = db.GuardRailGaugeValue;
+            RAIL_WT_VALUE = db.RailWeightValue;
+            TURNOUT_NO_TEXT = db.TurnoutNumberText;
             LAST_UPDATE_USER = db.LAST_UPDATE_USER;
             LAST_UPDATE_DT = db.LAST_UPDATE_DT;
 
@@ -104,6 +113,14 @@ namespace TSB.RODS.Data.Models
             db.SWITCH_DIR_ID = SWITCH_DIR_ID;
             db.FROG_TYPE_ID = FROG_TYPE_ID;
             db.GUARD_RAIL_GAUGE = GUARD_RAIL_GAUGE;
+            db.TIE_PLATE_SIZE_VALUE = TIE_PLATE_SIZE_VALUE;
+            db.TIE_PLATE_SIZE_SOURCE = TIE_PLATE_SIZE;
+            db.GUARD_RAIL_GAUGE_VALUE = GUARD_RAIL_GAUGE_VALUE;
+            db.GUARD_RAIL_GAUGE_SOURCE = GUARD_RAIL_GAUGE;
+            db.RAIL_WT_VALUE = RAIL_WT_VALUE;
+            db.RAIL_WT_SOURCE = RAIL_WT;
+            db.TURNOUT_NO_TEXT = TURNOUT_NO_TEXT;
+            db.TURNOUT_NO_SOURCE = TURNOUT_NO;
             db.LAST_UPDATE_USER = LAST_UPDATE_USER;
             db.LAST_UPDATE_DT = LAST_UPDATE_DT;
 

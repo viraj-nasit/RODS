@@ -17,8 +17,9 @@ namespace TSB.RODS.Data.Repositories
         private readonly LookupsRepository _lookupsRepository;
         private readonly InjuriesRepository _injuriesRepository;
         private readonly CassRepository _cassRepository;
+        private readonly TracksRepository _tracksRepository;
 
-        public MissingMandatoryRepository(RodsDbContext db, ILoggerFactory loggerFactory, IMapper mapper, OccurrenceRepository occurrenceRepository, LookupsRepository lookupsRepository, InjuriesRepository injuriesRepository, CassRepository cassRepository)
+        public MissingMandatoryRepository(RodsDbContext db, ILoggerFactory loggerFactory, IMapper mapper, OccurrenceRepository occurrenceRepository, LookupsRepository lookupsRepository, InjuriesRepository injuriesRepository, CassRepository cassRepository, TracksRepository tracksRepository)
         {
             _db = db;
             _logger = loggerFactory.CreateLogger<MissingMandatoryRepository>();
@@ -27,6 +28,7 @@ namespace TSB.RODS.Data.Repositories
             _lookupsRepository = lookupsRepository;
             _injuriesRepository = injuriesRepository;
             _cassRepository = cassRepository;
+            _tracksRepository = tracksRepository;
         }
 
         public async Task<List<MissingMandatoryVm>> GetMissingMandatorys(int occId, string lang = "en")
@@ -43,6 +45,8 @@ namespace TSB.RODS.Data.Repositories
                                         .Include(c => c.TRAIN)
                                             .ThenInclude(t => t.TRAIN_CREW)
                                         .SingleAsync(c => c.OCC_ID == occId);
+
+            occurrence.TIE_PLATE = await _tracksRepository.GetTiePlateRecordAsync(occId);
 
             var status = await _occurrenceRepository.GetOccurrenceStatusAsync(null, occurrence);
 
@@ -2246,7 +2250,7 @@ namespace TSB.RODS.Data.Repositories
 
                     if (await ValidateAccIncTypeAndCauseCodeAsync(occurrence, _searchedCauseCodes))
                     {
-                        if (occurrence.TIE_PLATE == null || occurrence.TIE_PLATE.TIE_PLATE_SIZE == null || returnAll)
+                        if (occurrence.TIE_PLATE == null || occurrence.TIE_PLATE.TiePlateSizeValue == null || returnAll)
                             return true;
                     }
                     break;
@@ -2329,7 +2333,7 @@ namespace TSB.RODS.Data.Repositories
 
                     if (await ValidateAccIncTypeAndCauseCodeAsync(occurrence, _searchedCauseCodes))
                     {
-                        if (occurrence.TIE_PLATE == null || occurrence.TIE_PLATE.TURNOUT_NO == null || returnAll)
+                        if (occurrence.TIE_PLATE == null || string.IsNullOrWhiteSpace(occurrence.TIE_PLATE.TurnoutNumberText) || returnAll)
                             return true;
                     }
                     break;
@@ -2342,7 +2346,7 @@ namespace TSB.RODS.Data.Repositories
 
                     if (await ValidateAccIncTypeAndCauseCodeAsync(occurrence, _searchedCauseCodes))
                     {
-                        if (occurrence.TIE_PLATE == null || occurrence.TIE_PLATE.RAIL_WT == null || returnAll)
+                        if (occurrence.TIE_PLATE == null || occurrence.TIE_PLATE.RailWeightValue == null || returnAll)
                             return true;
                     }
                     break;

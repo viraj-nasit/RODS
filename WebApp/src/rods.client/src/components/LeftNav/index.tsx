@@ -192,6 +192,13 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
               name: translate(child.nameKey),
               url: `${occurrenceBasePath}${child.path}`,
               key: child.key,
+              mandatoryIndicator: child.key === 'occurrence-track-tieplates' && mandatory?.tiePlateMissing ? (
+                <Tooltip content={translate('tie_missing_navigation')} relationship="label">
+                  <span role="img" aria-label={translate('tie_missing_navigation')} className="nav-mandatory-warning">
+                    <WarningFilled aria-hidden="true" />
+                  </span>
+                </Tooltip>
+              ) : undefined,
             })),
           }))
         : []),
@@ -202,7 +209,7 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
         ? [{ name: translate('nav_administration'), url: '/administration', key: 'administration' }]
         : []),
     ],
-    [hasReportAccess, mandatory?.trackMissing, occurrenceBasePath, translate, user?.rodsUserClassString],
+    [hasReportAccess, mandatory?.trackMissing, mandatory?.tiePlateMissing, occurrenceBasePath, translate, user?.rodsUserClassString],
   )
 
   const selectedKey =
