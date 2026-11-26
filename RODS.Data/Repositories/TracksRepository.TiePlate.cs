@@ -74,13 +74,20 @@ public partial class TracksRepository
         if (!Regex.IsMatch(input.TIE_SIZE_IN, @"^\d{1,2}x\d{1,2}x\d{3}$"))
             throw new ArgumentException("Enter Tie Size in HHxWWxLLL format.");
         if (turnoutNumber.Length > 20) throw new ArgumentException("Turnout No. must not exceed 20 characters.");
-        if (input.TURNOUT_INSTALL_DT.Value.Date > DateTime.Today)
-            throw new ArgumentException("Installation Date cannot be in the future.");
         if (input.TURNOUT_INSTALL_DT.Value.Date < new DateTime(1800, 1, 1))
             throw new ArgumentException("Enter a valid date.");
         foreach (var measurement in new[] { plateSize, guardGauge, railWeight })
             if (measurement.HasValue && decimal.Round(measurement.Value, 8) != measurement.Value)
                 throw new ArgumentException("Enter a valid numeric value.");
+
+        // Legacy sets RadDatePicker.MaxDate to OCC_DT before loading SelectedDate.
+        // Read the authoritative occurrence date so clients cannot bypass that limit.
+        var occurrenceDate = await _db.OCCURRENCE
+            .Where(o => o.OCC_ID == input.OCC_ID && o.OCC_NO == input.OCC_NO)
+            .Select(o => (DateTime?)o.OCC_DT).SingleOrDefaultAsync(ct)
+            ?? throw new KeyNotFoundException("Occurrence not found.");
+        if (input.TURNOUT_INSTALL_DT.Value.Date > occurrenceDate.Date)
+            throw new ArgumentException("tie_date_after_occurrence");
 
         if (!await TiePlateValuesAvailableAsync(ct)) throw new ArgumentException("tie_database_update_required");
         var row = await _db.TIE_PLATE.SingleOrDefaultAsync(t => t.OCC_ID == input.OCC_ID, ct);

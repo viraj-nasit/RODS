@@ -13,7 +13,7 @@ import { useNavigationGuard } from '../hooks/useNavigationGuard'
 import { UnsavedChangesDialog } from '../components/UnsavedChangesDialog'
 import { TSBDatePickerV9 } from '../components/TSB/TSBDatePickerV9'
 import ValidationSummaryBanner, { type ValidationSummaryItem } from '../components/ValidationSummaryBanner'
-import { parseTsbDate } from '../utils/dateTime'
+import { parseTsbDate, toLocalDate } from '../utils/dateTime'
 import './TiePlatePage.css'
 
 const dateOnly = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
@@ -26,6 +26,29 @@ const focusControl = (id: string) => {
 const errorKey = (reason: unknown, fallback: MessageKey): MessageKey =>
   reason instanceof Error && isMessageKey(reason.message) ? reason.message : fallback
 
+const formatTieSizeInput = (text: string, previous: string): string | null => {
+  const value = text.replace(/[X×]/g, 'x').replace(/\s/g, '').replace(/x{2,}/g, 'x')
+  const adding = value.length > previous.length
+  // Legacy compact input uses two height digits, two width digits, and three length digits.
+  if (/^\d*$/.test(value)) {
+    if (value.length > 7) return null
+    let formatted = value.slice(0, 2)
+    if (value.length > 2) formatted += `x${value.slice(2, 4)}`
+    if (value.length > 4) formatted += `x${value.slice(4)}`
+    if (adding && (value.length === 2 || value.length === 4)) formatted += 'x'
+    return formatted
+  }
+  // Explicit separators also support the one-digit dimensions used in 7x9x102.
+  if (/^\d{1,2}x\d{0,5}$/.test(value)) {
+    const [height, remainder] = value.split('x')
+    let formatted = `${height}x${remainder.slice(0, 2)}`
+    if (remainder.length > 2) formatted += `x${remainder.slice(2)}`
+    else if (adding && remainder.length === 2) formatted += 'x'
+    return formatted
+  }
+  return /^\d{1,2}x\d{1,2}x\d{0,3}$/.test(value) ? value : null
+}
+
 export const TiePlatePage = () => {
   const { occNo = '' } = useParams()
   const { user, isLoading, error } = useCurrentUser()
@@ -37,7 +60,7 @@ export const TiePlatePage = () => {
 }
 
 const TiePlateForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
-  const { translate, language } = useLanguage()
+  const { translate, formatMessage, language } = useLanguage()
   const mandatory = useOccurrenceMandatory()
   const refreshMandatory = mandatory?.refresh
   const [model, setModel] = useState<TiePlateScreen | null>(null)
@@ -83,6 +106,9 @@ const TiePlateForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
     (JSON.stringify(tie) !== JSON.stringify(original.tiePlate) || dateText !== null))
   const parsedDate = dateText === null ? null : parseTsbDate(dateText)
   const installationDate = dateText === null ? String(tie?.TURNOUT_INSTALL_DT ?? '').slice(0, 10) : parsedDate ? dateOnly(parsedDate) : ''
+  const occurrenceDate = model?.occDt?.slice(0, 10) ?? ''
+  const messageText = (message: MessageKey) => message === 'tie_date_after_occurrence'
+    ? formatMessage(message, occurrenceDate) : translate(message)
   const validation: Partial<Record<TieField, MessageKey>> = {}
   for (const definition of tieFields) {
     const { field, optional, lookup, min, max, integer } = definition
@@ -102,7 +128,7 @@ const TiePlateForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
     } else if (field === 'TIE_SIZE_IN' && !/^\d{1,2}x\d{1,2}x\d{3}$/.test(text)) validation[field] = 'tie_invalid_size'
     else if (field === 'TURNOUT_INSTALL_DT') {
       if (!installationDate || installationDate < '1800-01-01') validation[field] = 'tie_invalid_date'
-      else if (installationDate > dateOnly(new Date())) validation[field] = 'tie_future_date'
+      else if (installationDate > occurrenceDate) validation[field] = 'tie_date_after_occurrence'
     }
   }
   const invalid = Object.keys(validation).length > 0
@@ -157,10 +183,15 @@ const TiePlateForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
   useRegisterOccurrenceRefresh(() => requestAction('refresh'), !busy && !loading)
   useRegisterOccurrenceMandatory(model ? () => { void checkMandatory() } : null, !busy && !loading)
 
-  const summary: ValidationSummaryItem[] = tieFields.flatMap(({ field, label }) => {
-    const message = (showAll || touched[field]) && validation[field]
-    return message ? [{ key: field, label: translate(label), message: translate(message), href: `#tie-${field}`,
-      onSelect: () => focusControl(`tie-${field}`) }] : []
+  const fieldError = (field: TieField) => showAll || touched[field] ||
+    (field === 'TURNOUT_INSTALL_DT' && Boolean(tie?.TURNOUT_INSTALL_DT)) ? validation[field] : undefined
+  const summary: ValidationSummaryItem[] = tieFields.flatMap(({ field, label, min, max }) => {
+    const message = fieldError(field)
+    if (!message) return []
+    return [{ key: field, label: translate(label),
+      message: message === 'tie_out_of_range' && min !== undefined && max !== undefined
+        ? formatMessage(message, min, max) : messageText(message), href: `#tie-${field}`,
+      onSelect: () => focusControl(`tie-${field}`) }]
   })
   const plateMandatory = mandatory?.tiePlateMissingConditions.includes(189) && !String(tie?.TIE_PLATE_SIZE ?? '').trim()
   if (plateMandatory) summary.push({ key: 'plate-closeout', label: translate('tie_plate_size'),
@@ -169,20 +200,28 @@ const TiePlateForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
   const renderField = (definition: TieFieldDefinition) => {
     const { field, label, lookup, optional, min, maxLength } = definition
     const id = `tie-${field}`
-    const message = (showAll || touched[field]) ? validation[field] : undefined
+    const message = fieldError(field)
     const selected = tie?.[field] ?? null
     const options = lookup ? (lookups[lookup] ?? []).filter(row => row.status === 0 || row.id === Number(original?.tiePlate[field]))
       .map(row => ({ ID: row.id, Display: `${row.status === 0 ? '' : `${translate('notification_inactive')} `}${language === 'fr' ? row.descFre || row.descEng : row.descEng}` }))
       .sort((a, b) => a.Display.localeCompare(b.Display, language)) : []
-    return <div key={field} onBlur={() => setTouched(value => ({ ...value, [field]: true }))}>
+    return <div key={field} onBlur={() => {
+      setTouched(value => ({ ...value, [field]: true }))
+      if (field === 'TIE_SIZE_IN' && /^\d{1,2}x\d{1,2}x\d{3}$/.test(String(selected ?? ''))) {
+        const [height, width, length] = String(selected).split('x')
+        const formatted = `${Number(height)}x${Number(width)}x${length}`
+        if (formatted !== selected) update(field, formatted)
+      }
+    }}>
       <TSBField label={translate(label)} fieldId={`${id}-field`} required={!optional}
+        tooltip={field === 'TIE_SIZE_IN' ? translate('tie_size_help') : undefined}
         validationState={message ? 'error' : 'none'}
         className={message ? 'tsb-field-invalid' : undefined}>
         {lookup ? <TSBDropdown id={id} value={selected === null ? null : Number(selected)} options={options} searchable
           ariaRequired={!optional} disabled={disabled} placeholder={translate('search_select')} noResultsLabel={translate('notification_no_matches')}
           onChange={value => update(field, value === null ? null : Number(value))} /> : field === 'TURNOUT_INSTALL_DT' ?
           <TSBDatePickerV9 id={id} value={selected === null ? null : String(selected)} disabled={disabled}
-            minDate={new Date(1800, 0, 1)} maxDate={new Date()} ariaLabel={translate(label)} pickerAriaLabel={translate('track_calendar')}
+            minDate={new Date(1800, 0, 1)} maxDate={toLocalDate(model?.occDt)} ariaLabel={translate(label)} pickerAriaLabel={translate('track_calendar')}
             onAfterMenuDismiss={() => setDateText(null)}
             onChange={value => {
               if (dateText?.trim() && value === null) return
@@ -193,15 +232,20 @@ const TiePlateForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
               'aria-required': true, invalid: Boolean(message), errorMessage: '' }} /> :
           <Input id={id} value={String(selected ?? '')} disabled={disabled} aria-required={!optional}
             aria-invalid={Boolean(message)}
-            inputMode={min !== undefined ? definition.integer ? 'numeric' : 'decimal' : 'text'} maxLength={maxLength}
+            inputMode={min !== undefined ? definition.integer ? 'numeric' : 'decimal' : 'text'}
+            maxLength={field === 'TIE_SIZE_IN' ? undefined : maxLength}
             placeholder={field === 'TIE_SIZE_IN' ? '7x9x102' : undefined}
-            onChange={(_, data) => update(field, data.value)} />}
+            onChange={(_, data) => {
+              if (min !== undefined && !(definition.integer ? /^\d*$/ : /^\d*(?:\.\d{0,8})?$/).test(data.value)) return
+              const value = field === 'TIE_SIZE_IN' ? formatTieSizeInput(data.value, String(selected ?? '')) : data.value
+              if (value !== null) update(field, value)
+            }} />}
       </TSBField>
     </div>
   }
   const column = (start: number, end: number) => <div className="tie-fields">{tieFields.slice(start, end).map(renderField)}</div>
   return <section className="tie-page" aria-label={translate('tie_screen')} aria-busy={loading || busy}>
-    {error && <MessageBar intent="error"><MessageBarBody role="alert">{translate(error)}{' '}
+    {error && <MessageBar intent="error"><MessageBarBody role="alert">{messageText(error)}{' '}
       <Button onClick={() => requestAction('refresh')} disabled={loading || busy}>{translate('search_retry')}</Button>
     </MessageBarBody></MessageBar>}
     {saved && <MessageBar intent="success"><MessageBarBody role="status">{translate('tie_saved')}</MessageBarBody></MessageBar>}

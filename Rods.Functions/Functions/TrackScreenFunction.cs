@@ -123,6 +123,7 @@ public class TrackScreenFunction(ILogger<TrackScreenFunction> logger, TracksRepo
                 await tracks.SaveTiePlateScreenAsync(input, auditUser, ct);
             }
             var result = await tracks.GetTiePlateScreenAsync(occurrence.OccId, occurrence.OccNo, ct);
+            result.OccDt = occurrence.OccDt;
             result.CanWrite = canWrite;
             return await Json(req, HttpStatusCode.OK, result, ct);
         }

@@ -9,7 +9,7 @@ export type TieField = 'TIE_PLATE_TYPE_ID' | 'TRACK_FASTENER_TYPE_ID' | 'TIE_MAT
   'RAIL_WT' | 'TURNOUT_SWITCH_TYPE_ID' | 'SWITCH_DIR_ID' | 'FROG_TYPE_ID' | 'GUARD_RAIL_GAUGE' |
   'TURNOUT_DIR_ID' | 'TURNOUT_INSTALL_DT' | 'SWITCH_POSITION_ID'
 export type TiePlate = { OCC_ID: number; OCC_NO: string } & Record<TieField, number | string | null>
-export interface TiePlateScreen { tiePlate: TiePlate; canWrite: boolean; requiresDatabaseUpdate: boolean }
+export interface TiePlateScreen { tiePlate: TiePlate; occDt: string; canWrite: boolean; requiresDatabaseUpdate: boolean }
 export interface TieFieldDefinition {
   field: TieField; label: MessageKey; lookup?: TieLookupName; min?: number; max?: number;
   integer?: boolean; optional?: boolean; maxLength?: number
@@ -42,7 +42,7 @@ const request = async (path: string, method = 'GET', body?: unknown, signal?: Ab
   if (response.status === 404) throw new Error('track_not_found')
   if (response.status === 400) {
     const details = await response.json().catch(() => null) as { error?: string } | null
-    if (details?.error === 'tie_database_update_required') throw new Error(details.error)
+    if (details?.error === 'tie_database_update_required' || details?.error === 'tie_date_after_occurrence') throw new Error(details.error)
   }
   if (!response.ok) throw new Error(method === 'GET' ? 'tie_load_failed' : 'tie_save_failed')
   return response.json()
@@ -50,6 +50,8 @@ const request = async (path: string, method = 'GET', body?: unknown, signal?: Ab
 const screen = (value: unknown): TiePlateScreen => {
   const row = value as Record<string, unknown>
   const data = read(row, 'tiePlate') as Record<string, unknown>
+  const occDt = read(row, 'occDt')
+  if (typeof occDt !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(occDt)) throw new Error('tie_load_failed')
   const tiePlate = Object.fromEntries(['OCC_ID', 'OCC_NO', ...tieFields.map(item => item.field)]
     .map(field => [field, read(data, field) ?? null])) as TiePlate
   // Keep the existing DTO's integer contract; nullable values carry the new formats.
@@ -58,7 +60,7 @@ const screen = (value: unknown): TiePlateScreen => {
   tiePlate.TURNOUT_NO = read(data, 'TURNOUT_NO_TEXT') as string | null ?? tiePlate.TURNOUT_NO?.toString() ?? null
   const size = String(tiePlate.TIE_SIZE_IN ?? '')
   if (/^\d{7}$/.test(size)) tiePlate.TIE_SIZE_IN = `${Number(size.slice(0, 2))}x${Number(size.slice(2, 4))}x${Number(size.slice(4))}`
-  return { canWrite: read(row, 'canWrite') === true, requiresDatabaseUpdate: read(row, 'requiresDatabaseUpdate') === true, tiePlate }
+  return { canWrite: read(row, 'canWrite') === true, requiresDatabaseUpdate: read(row, 'requiresDatabaseUpdate') === true, tiePlate, occDt }
 }
 const path = (userId: string, occNo: string) => `/tiePlateScreen/${encodeURIComponent(userId)}/${encodeURIComponent(occNo)}`
 export const getTiePlateScreen = async (userId: string, occNo: string, signal?: AbortSignal) =>
