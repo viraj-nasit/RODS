@@ -34,9 +34,9 @@ namespace TSB.RODS.Data.Repositories
             return isUpdated;
         }
 
-        public TRACK_GEOMETRY GetTRACK_GEOMETRY(int OCC_ID)
+        public Task<TRACK_GEOMETRY?> GetTRACK_GEOMETRY(int OCC_ID)
         {
-            return _db.TRACK_GEOMETRY.Find(OCC_ID);
+            return GetGeometryRecordAsync(OCC_ID);
         }
 
         public bool UpdateRAIL(RAIL RAIL)

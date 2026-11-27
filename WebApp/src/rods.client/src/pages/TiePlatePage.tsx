@@ -205,7 +205,11 @@ const TiePlateForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
     const options = lookup ? (lookups[lookup] ?? []).filter(row => row.status === 0 || row.id === Number(original?.tiePlate[field]))
       .map(row => ({ ID: row.id, Display: `${row.status === 0 ? '' : `${translate('notification_inactive')} `}${language === 'fr' ? row.descFre || row.descEng : row.descEng}` }))
       .sort((a, b) => a.Display.localeCompare(b.Display, language)) : []
-    return <div key={field} onBlur={() => {
+    // The shared dropdown does not expose native input attributes. Disable browser
+    // autofill only on lookup inputs, preserving search and the other field types.
+    return <div key={field}
+      ref={lookup ? element => { element?.querySelector('input')?.setAttribute('autocomplete', 'off') } : undefined}
+      onBlur={() => {
       setTouched(value => ({ ...value, [field]: true }))
       if (field === 'TIE_SIZE_IN' && /^\d{1,2}x\d{1,2}x\d{3}$/.test(String(selected ?? ''))) {
         const [height, width, length] = String(selected).split('x')

@@ -47,6 +47,7 @@ namespace TSB.RODS.Data.Repositories
                                         .SingleAsync(c => c.OCC_ID == occId);
 
             occurrence.TIE_PLATE = await _tracksRepository.GetTiePlateRecordAsync(occId);
+            occurrence.TRACK_GEOMETRY = await _tracksRepository.GetGeometryRecordAsync(occId);
 
             var status = await _occurrenceRepository.GetOccurrenceStatusAsync(null, occurrence);
 
@@ -878,28 +879,28 @@ namespace TSB.RODS.Data.Repositories
                     if (occurrence.OCC_TYPE_ID != 2 && occurrence.TRACK_GEOMETRY != null &&
                         occurrence.TRACK_GEOMETRY.CURVATURE_ID == 1 &&
                         (occurrence.CLASS_ID == 4 || occurrence.CLASS_ID == 2 || occurrence.CLASS_ID == 3) &&
-                        (occurrence.TRACK_GEOMETRY.TRACK_GRADE_PCT == null || returnAll))
+                        (occurrence.TRACK_GEOMETRY.TrackGradeValue == null || returnAll))
                         return true;
                     break;
                 case "96": //Geometry - Curvature Degree
                     if (occurrence.OCC_TYPE_ID != 2 && occurrence.TRACK_GEOMETRY != null &&
                         occurrence.TRACK_GEOMETRY.CURVATURE_ID == 2 &&
                         (occurrence.CLASS_ID == 4 || occurrence.CLASS_ID == 2 || occurrence.CLASS_ID == 3) &&
-                        (occurrence.TRACK_GEOMETRY.CURVATURE_DEGREE == null || returnAll))
+                        (occurrence.TRACK_GEOMETRY.CurvatureDegreeValue == null || returnAll))
                         return true;
                     break;
                 case "97": //Geometry - Track Gradient
                     if (occurrence.OCC_TYPE_ID != 2 && occurrence.TRACK_GEOMETRY != null &&
                         occurrence.TRACK_GEOMETRY.CURVATURE_ID == 2 &&
                         (occurrence.CLASS_ID == 4 || occurrence.CLASS_ID == 2 || occurrence.CLASS_ID == 3) &&
-                        (occurrence.TRACK_GEOMETRY.CURVATURE_DEGREE == null || returnAll))
+                        (occurrence.TRACK_GEOMETRY.CurvatureDegreeValue == null || returnAll))
                         return true;
                     break;
                 case "98": //Geometry - Track Grade %
                     if (occurrence.OCC_TYPE_ID != 2 && occurrence.TRACK_GEOMETRY != null &&
                         occurrence.TRACK_GEOMETRY.CURVATURE_ID == 2 &&
                         (occurrence.CLASS_ID == 4 || occurrence.CLASS_ID == 2 || occurrence.CLASS_ID == 3) &&
-                        (occurrence.TRACK_GEOMETRY.TRACK_GRADE_PCT == null || returnAll))
+                        (occurrence.TRACK_GEOMETRY.TrackGradeValue == null || returnAll))
                         return true;
                     break;
                 //

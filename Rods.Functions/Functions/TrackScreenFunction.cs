@@ -12,7 +12,7 @@ using OccurrenceRepository = TSB.RODS.Data.Repositories.OccurrenceRepository;
 
 namespace RODS.Functions.Functions;
 
-public class TrackScreenFunction(ILogger<TrackScreenFunction> logger, TracksRepository tracks,
+public partial class TrackScreenFunction(ILogger<TrackScreenFunction> logger, TracksRepository tracks,
     SecurityRepository security, OccurrenceRepository occurrences, CassRepository cass)
 {
     [Function(nameof(GetOccurrenceTrackScreen))]
