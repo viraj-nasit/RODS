@@ -384,6 +384,212 @@ namespace TSB.RODS.Data.Repositories
 
         public async Task<OccurrenceVm?> GetOccurrenceAsync(int occId) => _mapper.Map<OccurrenceVm>(await _db.OCCURRENCE.FindAsync(occId));
 
+        public async Task<List<int>> GetContributingCauseIdsAsync(int occId, CancellationToken cancellationToken) =>
+            await _db.CONTRIBUTING_CAUSE_CODES.AsNoTracking().Where(c => c.OCC_ID == occId)
+                .OrderBy(c => c.CAUSE_CODE_ID).Select(c => c.CAUSE_CODE_ID).ToListAsync(cancellationToken);
+
+        public async System.Threading.Tasks.Task UpdateOccurrenceOverviewAsync(
+            int occId, UpdateOccurrenceOverviewRequest input, string user, bool requireOpen, CancellationToken cancellationToken)
+        {
+            var occurrence = await _db.OCCURRENCE.FirstOrDefaultAsync(o => o.OCC_ID == occId, cancellationToken)
+                ?? throw new KeyNotFoundException("Occurrence not found.");
+            if (requireOpen && occurrence.CLOSEOUT_IIC_DT < DateTime.Now)
+                throw new UnauthorizedAccessException();
+
+            ValidateOccurrenceOverviewValues(input);
+            await ValidateOccurrenceOverviewLookupsAsync(occurrence, input, cancellationToken);
+            await UpdateOverviewCausesAsync(occurrence, input, cancellationToken);
+            await RemoveInapplicableOverviewDetailsAsync(
+                occurrence, input.AccIncTypeId, input.SubdNameId, input.SubdMileage, cancellationToken);
+
+            if (input.SubdOwnerId.HasValue)
+                occurrence.SUBD_OWNER_ABBREV_ENG = await _db.SUBD_OWNER_L
+                    .Where(x => x.SUBD_OWNER_ID == input.SubdOwnerId)
+                    .Select(x => x.SUBD_OWNER_ABBREV_ENG).SingleAsync(cancellationToken);
+
+            _mapper.Map(input, occurrence);
+            occurrence.COLLISION_TYPE_ID = input.AccIncTypeId is 29 or 31 or 33 or 49 || input.AfterDerailInd == 1
+                ? input.CollisionTypeId : null;
+            occurrence.LAST_UPDATE_DT = DateTime.Now;
+            occurrence.LAST_UPDATE_USER = user;
+            await _db.SaveChangesAsync(cancellationToken);
+        }
+
+        public async System.Threading.Tasks.Task UpdateClosedOccurrenceTypesAsync(
+            int occId, UpdateClosedOccurrenceTypesRequest input, string user, CancellationToken cancellationToken)
+        {
+            var occurrence = await _db.OCCURRENCE.FirstOrDefaultAsync(o => o.OCC_ID == occId, cancellationToken)
+                ?? throw new KeyNotFoundException("Occurrence not found.");
+            if (occurrence.CLOSEOUT_IIC_DT is null || occurrence.CLOSEOUT_IIC_DT >= DateTime.Now)
+                throw new UnauthorizedAccessException();
+            await ValidateOverviewTypesAsync(occurrence, input.OccTypeId, input.AccIncTypeId, cancellationToken);
+            if (occurrence.ACC_INC_TYPE_ID != input.AccIncTypeId)
+                await RemoveInapplicableOverviewDetailsAsync(
+                    occurrence, input.AccIncTypeId, occurrence.SUBD_NAME_ID, occurrence.SUBD_MILEAGE, cancellationToken);
+            occurrence.OCC_TYPE_ID = input.OccTypeId;
+            occurrence.ACC_INC_TYPE_ID = input.AccIncTypeId;
+            occurrence.LAST_UPDATE_DT = DateTime.Now;
+            occurrence.LAST_UPDATE_USER = user;
+            await _db.SaveChangesAsync(cancellationToken);
+        }
+
+        private async System.Threading.Tasks.Task UpdateOverviewCausesAsync(
+            OCCURRENCE occurrence, UpdateOccurrenceOverviewRequest input, CancellationToken cancellationToken)
+        {
+            var change = input.ContributingCauseChange;
+            if (change != null && !change.AddCauseCodeId.HasValue && !change.RemoveCauseCodeId.HasValue)
+                throw new ArgumentException("A contributing cause change is required.");
+
+            var causeIdsToValidate = new List<int>();
+            if (input.PrimeRwyCauseCodeId.HasValue && input.PrimeRwyCauseCodeId != occurrence.PRIME_RWY_CAUSE_CODE_ID)
+                causeIdsToValidate.Add(input.PrimeRwyCauseCodeId.Value);
+            if (change?.AddCauseCodeId is int addedId)
+                causeIdsToValidate.Add(addedId);
+
+            var distinctIds = causeIdsToValidate.Distinct().ToArray();
+            if (distinctIds.Length > 0)
+            {
+                var validIds = await (from child in _db.CAUSE_CODE_L
+                    join parent in _db.CAUSE_CODE_L on child.CAUSE_CODE_PARENT_ID equals parent.CAUSE_CODE_ID
+                    join root in _db.CAUSE_CODE_L on parent.CAUSE_CODE_PARENT_ID equals root.CAUSE_CODE_ID
+                    where root.CAUSE_CODE_PARENT_ID == null && distinctIds.Contains(child.CAUSE_CODE_ID)
+                    select child.CAUSE_CODE_ID).Distinct().ToListAsync(cancellationToken);
+                if (validIds.Count != distinctIds.Length)
+                    throw new ArgumentException("Select a third-level cause code.");
+            }
+
+            if (change?.AddCauseCodeId != null && change.AddCauseCodeId == input.PrimeRwyCauseCodeId)
+                throw new ArgumentException("Primary and contributing causes must be different.");
+            if (input.PrimeRwyCauseCodeId.HasValue &&
+                await _db.CONTRIBUTING_CAUSE_CODES.AnyAsync(
+                    c => c.OCC_ID == occurrence.OCC_ID && c.CAUSE_CODE_ID == input.PrimeRwyCauseCodeId &&
+                         c.CAUSE_CODE_ID != (change == null ? null : change.RemoveCauseCodeId), cancellationToken))
+                throw new ArgumentException("Primary and contributing causes must be different.");
+
+            if (change == null) return;
+            CONTRIBUTING_CAUSE_CODES? removed = null;
+            if (change.RemoveCauseCodeId.HasValue)
+            {
+                removed = await _db.CONTRIBUTING_CAUSE_CODES.FirstOrDefaultAsync(
+                    c => c.OCC_ID == occurrence.OCC_ID && c.CAUSE_CODE_ID == change.RemoveCauseCodeId, cancellationToken)
+                    ?? throw new ArgumentException("The contributing cause no longer exists.");
+            }
+            if (change.AddCauseCodeId.HasValue && change.AddCauseCodeId != change.RemoveCauseCodeId &&
+                await _db.CONTRIBUTING_CAUSE_CODES.AnyAsync(
+                    c => c.OCC_ID == occurrence.OCC_ID && c.CAUSE_CODE_ID == change.AddCauseCodeId, cancellationToken))
+                throw new ArgumentException("The contributing cause already exists.");
+            if (change.AddCauseCodeId == change.RemoveCauseCodeId) return;
+            if (removed != null) _db.CONTRIBUTING_CAUSE_CODES.Remove(removed);
+            if (change.AddCauseCodeId.HasValue)
+                _db.CONTRIBUTING_CAUSE_CODES.Add(new CONTRIBUTING_CAUSE_CODES {
+                    OCC_ID = occurrence.OCC_ID, OCC_NO = occurrence.OCC_NO, CAUSE_CODE_ID = change.AddCauseCodeId.Value
+                });
+        }
+
+        private static void ValidateOccurrenceOverviewValues(UpdateOccurrenceOverviewRequest input)
+        {
+            static bool InvalidMileage(decimal? value) =>
+                value is < 0 or > 999.99m || (value.HasValue && decimal.Round(value.Value, 2) != value);
+
+            var indicators = new[] { input.FraReportableInd, input.CollisionRiskInd, input.AfterDerailInd,
+                input.FireInd, input.ExplosionInd, input.EvacuationInd, input.FuelLostInd, input.InjuriesInd,
+                input.DgReleasedNotFromDgCarsInd, input.RunawayRollingStockInd, input.WlDerailInd,
+                input.WlSecurementInd, input.WlSwitchingWithoutAirInd, input.WlLossOfControlInd,
+                input.DgCarsInvolvedInd, input.DgReleasedCarInd, input.DerailedRsInd };
+            if ((input.OccTypeId != 2 && !input.AccIncTypeId.HasValue) ||
+                !input.ActivityTypeId.HasValue || !input.NoTrainInvolved.HasValue ||
+                !input.SubdOwnerId.HasValue || !input.SubdNameId.HasValue || !input.SubdMileage.HasValue ||
+                !input.ProvinceId.HasValue || !input.PlaceId.HasValue || !input.CityTownId.HasValue ||
+                !input.TotRsInvolved.HasValue ||
+                (input.AccIncTypeId is 29 or 31 or 33 or 49 && !input.CollisionTypeId.HasValue))
+                throw new ArgumentException("Required occurrence overview fields are missing.");
+            if (indicators.Any(value => value is not (null or 0 or 1)) ||
+                input.NoTrainInvolved is < 0 or > 9 ||
+                input.SpurName?.Length > 30 ||
+                InvalidMileage(input.SubdMileage) ||
+                InvalidMileage(input.SpurMileage) ||
+                input.TotRsInvolved is < 0 or > 999 ||
+                input.TotDgCarsInvolved is < 0 or > 99 ||
+                input.TotDgReleasedCar is < 0 or > 99 ||
+                input.TotDerailedRs is < 0 or > 999)
+                throw new ArgumentException("Occurrence overview contains invalid values.");
+        }
+
+        private async System.Threading.Tasks.Task ValidateOccurrenceOverviewLookupsAsync(
+            OCCURRENCE occurrence, UpdateOccurrenceOverviewRequest input, CancellationToken cancellationToken)
+        {
+            await ValidateOverviewTypesAsync(occurrence, input.OccTypeId, input.AccIncTypeId, cancellationToken);
+
+            if ((input.SubdOwnerId.HasValue && !await _db.SUBD_OWNER_L.AnyAsync(
+                    x => x.SUBD_OWNER_ID == input.SubdOwnerId &&
+                        (x.STATUS == 0 || x.SUBD_OWNER_ID == occurrence.SUBD_OWNER_ID), cancellationToken)) ||
+                (input.SubdNameId.HasValue && !await _db.SUBD_NAME_L.AnyAsync(
+                    x => x.SUBD_NAME_ID == input.SubdNameId && x.SUBD_OWNER_ID == input.SubdOwnerId &&
+                        (x.STATUS == 0 || x.SUBD_NAME_ID == occurrence.SUBD_NAME_ID), cancellationToken)))
+                throw new ArgumentException("An occurrence lookup selection is invalid.");
+
+            if ((input.ActivityTypeId.HasValue && !await _db.ACTIVITY_TYPE_L.AnyAsync(
+                    x => x.ACTIVITY_TYPE_ID == input.ActivityTypeId &&
+                        (x.STATUS == 0 || x.ACTIVITY_TYPE_ID == occurrence.ACTIVITY_TYPE_ID), cancellationToken)) ||
+                (input.CollisionTypeId.HasValue && !await _db.COLLISION_TYPE_L.AnyAsync(
+                    x => x.COLLISION_TYPE_ID == input.CollisionTypeId &&
+                        (x.STATUS == 0 || x.COLLISION_TYPE_ID == occurrence.COLLISION_TYPE_ID), cancellationToken)))
+                throw new ArgumentException("An occurrence lookup selection is invalid.");
+
+            if ((input.ProvinceId.HasValue && !await _db.PROVINCE_L.AnyAsync(
+                    x => x.PROVINCE_ID == input.ProvinceId &&
+                        (x.STATUS == 0 || x.PROVINCE_ID == occurrence.PROVINCE_ID), cancellationToken)) ||
+                (input.PlaceId.HasValue && !await _db.STATION_L.AnyAsync(
+                    x => x.STATION_ID == input.PlaceId && x.PROVINCE_ID == input.ProvinceId &&
+                        (x.STATUS == 0 || x.STATION_ID == occurrence.PLACE_ID), cancellationToken)) ||
+                (input.CityTownId.HasValue && !await _db.CITY_TOWN_L.AnyAsync(
+                    x => x.CITY_TOWN_ID == input.CityTownId && x.PROVINCE_ID == input.ProvinceId &&
+                        (x.STATUS == 0 || x.CITY_TOWN_ID == occurrence.CITY_TOWN_ID), cancellationToken)))
+                throw new ArgumentException("An occurrence lookup selection is invalid.");
+        }
+
+        private async System.Threading.Tasks.Task ValidateOverviewTypesAsync(
+            OCCURRENCE occurrence, int occTypeId, int? accIncTypeId, CancellationToken cancellationToken)
+        {
+            if (!await _db.OCC_TYPE_L.AnyAsync(x => x.OCC_TYPE_ID == occTypeId &&
+                    (x.STATUS == 0 || x.OCC_TYPE_ID == occurrence.OCC_TYPE_ID), cancellationToken) ||
+                (occTypeId != 2 && !accIncTypeId.HasValue) ||
+                (accIncTypeId.HasValue && (occTypeId == 2 ||
+                    !(await GetAccIncByOccTypeAsync(occTypeId)).Any(x =>
+                        x.AccIncTypeId == accIncTypeId &&
+                        (x.Status == 0 || x.AccIncTypeId == occurrence.ACC_INC_TYPE_ID)))))
+                throw new ArgumentException("An occurrence lookup selection is invalid.");
+        }
+
+        private async System.Threading.Tasks.Task RemoveInapplicableOverviewDetailsAsync(
+            OCCURRENCE occurrence, int? accIncTypeId, int? subdNameId, decimal? subdMileage, CancellationToken cancellationToken)
+        {
+            var occId = occurrence.OCC_ID;
+            var subdivisionChanged = occurrence.SUBD_NAME_ID != subdNameId || occurrence.SUBD_MILEAGE != subdMileage;
+            var crossing = await _db.CROSSING.FirstOrDefaultAsync(x => x.OCC_ID == occId, cancellationToken);
+            var isCrossing = accIncTypeId == 15;
+            var isPrivateOrFarm = crossing?.XING_TYPE_ID == (int)CrossingType.Private ||
+                crossing?.XING_TYPE_ID == (int)CrossingType.Farm;
+            if (!isCrossing || (subdivisionChanged && !isPrivateOrFarm))
+            {
+                if (crossing != null) _db.CROSSING.Remove(crossing);
+                var awd = await _db.AWD.FirstOrDefaultAsync(x => x.OCC_ID == occId, cancellationToken);
+                if (awd != null) _db.AWD.Remove(awd);
+            }
+            if (!isCrossing)
+            {
+                var vehicle = await _db.CROSSING_VEHICLE.FirstOrDefaultAsync(x => x.OCC_ID == occId, cancellationToken);
+                if (vehicle != null) _db.CROSSING_VEHICLE.Remove(vehicle);
+            }
+            if (accIncTypeId != 23)
+            {
+                var trespasser = await _db.TRESPASSER.FirstOrDefaultAsync(x => x.OCC_ID == occId, cancellationToken);
+                if (trespasser != null) _db.TRESPASSER.Remove(trespasser);
+                var people = await _db.TRESPASSER_LIST.Where(x => x.OCC_ID == occId).ToListAsync(cancellationToken);
+                _db.TRESPASSER_LIST.RemoveRange(people);
+            }
+        }
+
         public async Task<string?> GetOccurrenceSymmaryByNo(string? occNo)
         {
             if (string.IsNullOrWhiteSpace(occNo)) return null;

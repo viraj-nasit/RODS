@@ -49,13 +49,13 @@ namespace TSB.RODS.Data.Repositories
         public async Task<List<CarLoadStatusVm>> GetCarLoadStatusAsync(string? lang, LookupStatusFilter? filter = LookupStatusFilter.ActiveOnly) =>
             _mapper.Map<List<CarLoadStatusVm>>(await GetFilteredAndOrderedListAsync(_db.CAR_LOAD_STATUS_L, lang, filter));
 
-        public async Task<List<CauseCodeVm>> GetCauseCodeByParentAsync(int? parentCauseCode)
+        public async Task<List<CauseCodeVm>> GetCauseCodeByParentAsync(int? parentCauseCode, CancellationToken cancellationToken = default)
         {
             List<CAUSE_CODE_L> result;
             if (parentCauseCode.HasValue)
-                result = await _db.CAUSE_CODE_L.Where(c => c.CAUSE_CODE_PARENT_ID == parentCauseCode).ToListAsync();
+                result = await _db.CAUSE_CODE_L.Where(c => c.CAUSE_CODE_PARENT_ID == parentCauseCode).ToListAsync(cancellationToken);
             else
-                result = await _db.CAUSE_CODE_L.ToListAsync();
+                result = await _db.CAUSE_CODE_L.ToListAsync(cancellationToken);
 
             return _mapper.Map<List<CauseCodeVm>>(result);
         }

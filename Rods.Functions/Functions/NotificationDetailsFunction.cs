@@ -117,8 +117,95 @@ namespace RODS.Functions.Functions
             }
         }
 
+        [Function(nameof(GetOccurrenceOverviewAccess))]
+        [OpenApiOperation(operationId: nameof(GetOccurrenceOverviewAccess), tags: ["Occurrences"])]
+        [OpenApiParameter(name: "userId", In = ParameterLocation.Path, Required = true, Type = typeof(string))]
+        [OpenApiParameter(name: "occNo", In = ParameterLocation.Path, Required = true, Type = typeof(string))]
+        [OpenApiResponseWithBody(HttpStatusCode.OK, "application/json", typeof(OccurrenceOverviewAccess))]
+        [OpenApiResponseWithoutBody(HttpStatusCode.Forbidden)]
+        [OpenApiResponseWithoutBody(HttpStatusCode.NotFound)]
+        public Task<HttpResponseData> GetOccurrenceOverviewAccess(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "Occurrence/Overview/{userId}/{occNo}/access")] HttpRequestData req,
+            string userId, string occNo, CancellationToken ct) =>
+            WithOccurrence(req, userId, occNo, async (user, occurrence, canWrite) =>
+                new OccurrenceOverviewAccess(canWrite,
+                    canWrite || await CanEditClosedOverviewTypesAsync(user, occurrence, ct)), false, ct, overview: true);
+
+        [Function(nameof(GetOverviewContributingCauses))]
+        [OpenApiOperation(operationId: nameof(GetOverviewContributingCauses), tags: ["Occurrences"])]
+        [OpenApiParameter(name: "userId", In = ParameterLocation.Path, Required = true, Type = typeof(string))]
+        [OpenApiParameter(name: "occNo", In = ParameterLocation.Path, Required = true, Type = typeof(string))]
+        [OpenApiResponseWithBody(HttpStatusCode.OK, "application/json", typeof(List<int>))]
+        [OpenApiResponseWithoutBody(HttpStatusCode.Forbidden)]
+        [OpenApiResponseWithoutBody(HttpStatusCode.NotFound)]
+        public Task<HttpResponseData> GetOverviewContributingCauses(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "Occurrence/Overview/{userId}/{occNo}/contributing-causes")] HttpRequestData req,
+            string userId, string occNo, CancellationToken ct) =>
+            WithOccurrence(req, userId, occNo, async (user, occurrence, canWrite) =>
+                await _occurrences.GetContributingCauseIdsAsync(occurrence.OccId, ct), false, ct);
+
+        [Function(nameof(SaveOccurrenceOverview))]
+        [OpenApiOperation(operationId: nameof(SaveOccurrenceOverview), tags: ["Occurrences"],
+            Description = "All overview properties must be present. Occurrence type, activity, train count, subdivision owner, name and mileage, province, station, nearest location and total rolling stock are required. Accident/incident type is required except for voluntary occurrences; train collision type is required for collision types 29, 31, 33 and 49. Primary and contributing causes must differ. ContributingCauseChange is optional and saves an add, removal or replacement with the overview. Saving deletes crossing, crossing vehicle, warning device and trespasser records according to the accident/incident type and subdivision rules.")]
+        [OpenApiParameter(name: "userId", In = ParameterLocation.Path, Required = true, Type = typeof(string))]
+        [OpenApiParameter(name: "occNo", In = ParameterLocation.Path, Required = true, Type = typeof(string))]
+        [OpenApiRequestBody("application/json", typeof(UpdateOccurrenceOverviewRequest), Required = true)]
+        [OpenApiResponseWithBody(HttpStatusCode.OK, "application/json", typeof(bool))]
+        [OpenApiResponseWithoutBody(HttpStatusCode.BadRequest)]
+        [OpenApiResponseWithoutBody(HttpStatusCode.Forbidden)]
+        [OpenApiResponseWithoutBody(HttpStatusCode.NotFound)]
+        public Task<HttpResponseData> SaveOccurrenceOverview(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "Occurrence/Overview/{userId}/{occNo}")] HttpRequestData req,
+            string userId, string occNo, CancellationToken ct) =>
+            WithOccurrence(req, userId, occNo, async (user, occurrence, canWrite) =>
+            {
+                var input = await req.ReadFromJsonAsync<UpdateOccurrenceOverviewRequest>(ct)
+                    ?? throw new ArgumentException("Occurrence overview is required.");
+                var auditUser = user.UserID.Replace("TSB\\", "", StringComparison.OrdinalIgnoreCase).ToUpperInvariant();
+                auditUser = auditUser[..Math.Min(10, auditUser.Length)];
+                await _occurrences.UpdateOccurrenceOverviewAsync(occurrence.OccId, input, auditUser,
+                    (RodsUserClass)user.RODSUserClass != RodsUserClass.RODS_ADMIN, ct);
+                return true;
+            }, true, ct, overview: true);
+
+        [Function(nameof(SaveClosedOccurrenceTypes))]
+        [OpenApiOperation(operationId: nameof(SaveClosedOccurrenceTypes), tags: ["Occurrences"],
+            Description = "Updates only occurrence and accident/incident types for the occurrence's IIC or regional manager after closeout. Changing accident/incident type also deletes inapplicable crossing, warning device, vehicle and trespasser details.")]
+        [OpenApiParameter(name: "userId", In = ParameterLocation.Path, Required = true, Type = typeof(string))]
+        [OpenApiParameter(name: "occNo", In = ParameterLocation.Path, Required = true, Type = typeof(string))]
+        [OpenApiRequestBody("application/json", typeof(UpdateClosedOccurrenceTypesRequest), Required = true)]
+        [OpenApiResponseWithBody(HttpStatusCode.OK, "application/json", typeof(bool))]
+        [OpenApiResponseWithoutBody(HttpStatusCode.BadRequest)]
+        [OpenApiResponseWithoutBody(HttpStatusCode.Forbidden)]
+        [OpenApiResponseWithoutBody(HttpStatusCode.NotFound)]
+        public Task<HttpResponseData> SaveClosedOccurrenceTypes(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "patch", Route = "Occurrence/Overview/{userId}/{occNo}/types")] HttpRequestData req,
+            string userId, string occNo, CancellationToken ct) =>
+            WithOccurrence(req, userId, occNo, async (user, occurrence, canWrite) =>
+            {
+                if (!await CanEditClosedOverviewTypesAsync(user, occurrence, ct)) throw new UnauthorizedAccessException();
+                var input = await req.ReadFromJsonAsync<UpdateClosedOccurrenceTypesRequest>(ct)
+                    ?? throw new ArgumentException("Occurrence types are required.");
+                var auditUser = user.UserID.Replace("TSB\\", "", StringComparison.OrdinalIgnoreCase).ToUpperInvariant();
+                auditUser = auditUser[..Math.Min(10, auditUser.Length)];
+                await _occurrences.UpdateClosedOccurrenceTypesAsync(occurrence.OccId, input, auditUser, ct);
+                return true;
+            }, false, ct, overview: true);
+
+        private async Task<bool> CanEditClosedOverviewTypesAsync(
+            RodsCurrentUser user, OccurrenceVm occurrence, CancellationToken cancellationToken)
+        {
+            if (occurrence.CloseoutIicDt is null || occurrence.CloseoutIicDt >= DateTime.Now ||
+                !user.CASSIndividualID.HasValue) return false;
+            var memberships = await _cassRepository.GetIndividualInvestigationsAsync(user.CASSIndividualID.Value, null, cancellationToken);
+            return memberships.Any(m => string.Equals(m.OccNo, occurrence.OccNo, StringComparison.OrdinalIgnoreCase) &&
+                (string.Equals(m.TeamRoleName, "IIC", StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(m.TeamRoleName, "Manager - Regional", StringComparison.OrdinalIgnoreCase)));
+        }
+
         private async Task<HttpResponseData> WithOccurrence(HttpRequestData req, string userId, string occNo,
-            Func<RodsCurrentUser, OccurrenceVm, bool, Task<object>> action, bool writing, CancellationToken cancellationToken)
+            Func<RodsCurrentUser, OccurrenceVm, bool, Task<object>> action, bool writing, CancellationToken cancellationToken,
+            bool overview = false)
         {
             try
             {
@@ -134,7 +221,8 @@ namespace RODS.Functions.Functions
                 var occurrence = await _occurrences.GetOccurrenceAsync(occNo, userClass, cancellationToken);
                 if (occurrence is null) return await JsonResponse(req, HttpStatusCode.NotFound, new { error = "Occurrence not found." }, cancellationToken);
                 var canWrite = userClass == RodsUserClass.RODS_ADMIN;
-                if (!canWrite && occurrence.CloseoutIicDt is null && user.CASSIndividualID.HasValue)
+                if (!canWrite && (occurrence.CloseoutIicDt is null ||
+                    (overview && occurrence.CloseoutIicDt >= DateTime.Now)) && user.CASSIndividualID.HasValue)
                 {
                     var roles = (await _cassRepository.GetBusinessFunctionsAsync()).Where(f =>
                         string.Equals(f.BusinessFunctionName, "Write", StringComparison.OrdinalIgnoreCase) &&
@@ -162,6 +250,9 @@ namespace RODS.Functions.Functions
                 return await JsonResponse(req, HttpStatusCode.InternalServerError, new { error = "Unable to process notification details." }, cancellationToken);
             }
         }
+
+        /// <summary>Indicates whether the user can edit all overview fields or only the occurrence types.</summary>
+        public sealed record OccurrenceOverviewAccess(bool CanWrite, bool CanEditTypes);
 
         private static async Task<HttpResponseData> JsonResponse(HttpRequestData req, HttpStatusCode status, object body, CancellationToken cancellationToken)
         {

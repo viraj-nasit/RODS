@@ -1,7 +1,7 @@
 import { RouterProvider, createBrowserRouter } from 'react-router-dom'
 import { MainLayout } from './components/Layout'
 import { CurrentUserProvider } from './contexts/CurrentUserContext'
-import { useLanguage } from './contexts/LanguageContext'
+import { useLanguage, type MessageKey } from './contexts/LanguageContext'
 import { AdministrationPage } from './pages/AdministrationPage'
 import { MyOccurrencesPage } from './pages/MyOccurrencesPage'
 import { OccurrenceLayout } from './pages/OccurrenceLayout'
@@ -23,6 +23,11 @@ const ContentPlaceholder = () => {
   )
 }
 
+const OccurrenceSectionPlaceholder = ({ title }: { title: MessageKey }) => {
+  const { translate } = useLanguage()
+  return <section><h1>{translate(title)}</h1><p>{translate('nav_section_unavailable')}</p></section>
+}
+
 const router = createBrowserRouter([
   {
     element: <MainLayout />,
@@ -39,6 +44,10 @@ const router = createBrowserRouter([
           { path: 'notification-details', element: <NotificationDetailsPage /> },
           { path: 'team-roles', element: <TeamRolesPage /> },
           { path: 'track', element: <TrackPage /> },
+          { path: 'crossing', element: <OccurrenceSectionPlaceholder title="nav_crossing" /> },
+          { path: 'crossing/awd', element: <OccurrenceSectionPlaceholder title="nav_awd" /> },
+          { path: 'crossing/crossing-vehicle', element: <OccurrenceSectionPlaceholder title="nav_crossing_vehicle" /> },
+          { path: 'trespasser', element: <OccurrenceSectionPlaceholder title="nav_trespasser" /> },
         ],
       })),
       { path: '*', element: <ContentPlaceholder /> },

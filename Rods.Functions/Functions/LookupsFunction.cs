@@ -176,6 +176,14 @@ namespace RODS.Functions
         }
 
 
+        [Function(nameof(GetCauseCodes))]
+        [OpenApiOperation(operationId: nameof(GetCauseCodes), tags: ["Lookups"])]
+        [OpenApiResponseWithBody(statusCode: HttpStatusCode.OK, contentType: "application/json", bodyType: typeof(IEnumerable<CauseCodeVm>))]
+        public async Task<IEnumerable<CauseCodeVm>> GetCauseCodes(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "lookups/causeCode")] HttpRequestData req,
+            CancellationToken cancellationToken) =>
+            await _lookupsRepository.GetCauseCodeByParentAsync(null, cancellationToken);
+
         [Function(nameof(GetCauseCodeByParent))]
         [OpenApiOperation(operationId: nameof(GetCauseCodeByParent), tags: ["Lookups"])]
         [OpenApiParameter(name: "parentCauseCode", In = ParameterLocation.Path, Required = false, Type = typeof(int?))]
