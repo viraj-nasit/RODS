@@ -154,7 +154,11 @@ const GeometryForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
     const options = lookup ? (lookups[lookup] ?? []).filter(row => row.status === 0 || row.id === Number(original?.geometry[field]))
       .map(row => ({ ID: row.id, Display: `${row.status === 0 ? '' : `${translate('notification_inactive')} `}${language === 'fr' ? row.descFre || row.descEng : row.descEng}` }))
       .sort((a, b) => a.Display.localeCompare(b.Display, language)) : []
-    return <div key={field} onBlur={() => {
+    // The shared dropdown does not expose native input attributes. Apply this
+    // browser hint to its input only, keeping lookup search and numeric fields intact.
+    return <div key={field}
+      ref={lookup ? element => { element?.querySelector('input')?.setAttribute('autocomplete', 'off') } : undefined}
+      onBlur={() => {
       setTouched(value => ({ ...value, [field]: true }))
       if (!lookup && /^\d+\.$/.test(String(selected ?? ''))) update(field, String(selected).slice(0, -1))
     }}>
