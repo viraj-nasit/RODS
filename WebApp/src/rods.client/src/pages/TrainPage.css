@@ -1,0 +1,13 @@
+.train-page { display: grid; gap: 1rem; min-width: 0; padding: 1rem; }
+.train-page > .occurrence-section-actions { margin-block: -.75rem; }
+.train-group { min-width: 0; margin: 0; padding: .75rem 1rem; border: 1px solid #d1d1d1; border-radius: .25rem; background: var(--rods-surface-color); }
+.train-group legend { padding: 0 .35rem; font-weight: 600; }
+.train-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; align-items: start; }
+.train-fields { display: grid; gap: .8rem; min-width: 0; }
+.train-fields .fui-Field { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 1fr); align-items: center; gap: .75rem; }
+.train-fields .fui-Label { margin: 0; padding: 0; overflow-wrap: anywhere; }
+.train-page :is(.fui-Input, .fui-Combobox) { width: 100%; min-width: 0; box-sizing: border-box; }
+.train-selector-row { display: flex; align-items: end; gap: .75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.train-selector-row > .fui-Field { flex: 1 1 16rem; min-width: 0; }
+@media (max-width: 70rem) { .train-fields .fui-Field { grid-template-columns: minmax(0, 1fr); gap: .25rem; } }
+@media (max-width: 48rem) { .train-grid { grid-template-columns: minmax(0, 1fr); gap: .8rem; } }

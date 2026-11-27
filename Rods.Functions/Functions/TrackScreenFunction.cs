@@ -1,5 +1,4 @@
 using System.Net;
-using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
@@ -138,34 +137,9 @@ public partial class TrackScreenFunction(ILogger<TrackScreenFunction> logger, Tr
         }
     }
 
-    private async Task<(OccurrenceVm Occurrence, bool CanWrite, string AuditUser)> ResolveTrackAccess(
+    private Task<(OccurrenceVm Occurrence, bool CanWrite, string AuditUser)> ResolveTrackAccess(
         HttpRequestData req, string userId, string occNo, CancellationToken ct)
-    {
-        var identity = req.Identities.FirstOrDefault(i => i.IsAuthenticated);
-        var authenticatedUser = identity?.FindFirst("preferred_username")?.Value
-            ?? identity?.FindFirst(ClaimTypes.Upn)?.Value ?? identity?.FindFirst(ClaimTypes.Email)?.Value ?? identity?.Name;
-        if ((identity is not null && string.IsNullOrWhiteSpace(authenticatedUser)) ||
-            string.IsNullOrWhiteSpace(authenticatedUser ?? userId)) throw new UnauthorizedAccessException();
-        var user = await security.GetCurrentUser(authenticatedUser ?? userId, ct);
-        var userClass = (RodsUserClass)user.RODSUserClass;
-        if (userClass is not (RodsUserClass.RODS_ADMIN or RodsUserClass.RODS_USERS)) throw new UnauthorizedAccessException();
-        if (string.IsNullOrWhiteSpace(occNo) || occNo.Length > 20) throw new ArgumentException("An occurrence number is required.");
-        var occurrence = await occurrences.GetOccurrenceAsync(occNo, userClass, ct)
-            ?? throw new KeyNotFoundException("Occurrence not found.");
-        var canWrite = userClass == RodsUserClass.RODS_ADMIN;
-        if (!canWrite && occurrence.CloseoutIicDt is null && user.CASSIndividualID.HasValue)
-        {
-            var roles = (await cass.GetBusinessFunctionsAsync()).Where(f =>
-                string.Equals(f.BusinessFunctionName, "Write", StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(f.InvestigationRoleScope, "OCC", StringComparison.OrdinalIgnoreCase)).ToList();
-            var memberships = (await cass.GetIndividualInvestigationsAsync(user.CASSIndividualID.Value))
-                .Where(i => string.Equals(i.OccNo, occurrence.OccNo, StringComparison.OrdinalIgnoreCase)).ToList();
-            canWrite = roles.Any(r => memberships.Any(m => r.InvestigationRoleName == TSB.RODS.Data.Enums.ROLE_TEAM_MEMBER ||
-                string.Equals(r.InvestigationRoleName, m.TeamRoleName, StringComparison.OrdinalIgnoreCase)));
-        }
-        var auditUser = user.UserID.Replace("TSB\\", "", StringComparison.OrdinalIgnoreCase).ToUpperInvariant();
-        return (occurrence, canWrite, auditUser[..Math.Min(10, auditUser.Length)]);
-    }
+        => OccurrenceScreenAccess.ResolveAsync(req, userId, occNo, security, occurrences, cass, ct);
 
     private static async Task<HttpResponseData> Json(HttpRequestData req, HttpStatusCode status, object body, CancellationToken ct)
     {
