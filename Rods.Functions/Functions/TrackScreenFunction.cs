@@ -12,7 +12,7 @@ using OccurrenceRepository = TSB.RODS.Data.Repositories.OccurrenceRepository;
 
 namespace RODS.Functions.Functions;
 
-public class TrackScreenFunction(ILogger<TrackScreenFunction> logger, TracksRepository tracks,
+public partial class TrackScreenFunction(ILogger<TrackScreenFunction> logger, TracksRepository tracks,
     SecurityRepository security, OccurrenceRepository occurrences, CassRepository cass)
 {
     [Function(nameof(GetOccurrenceTrackScreen))]
@@ -43,28 +43,7 @@ public class TrackScreenFunction(ILogger<TrackScreenFunction> logger, TracksRepo
     {
         try
         {
-            var identity = req.Identities.FirstOrDefault(i => i.IsAuthenticated);
-            var authenticatedUser = identity?.FindFirst("preferred_username")?.Value
-                ?? identity?.FindFirst(ClaimTypes.Upn)?.Value ?? identity?.FindFirst(ClaimTypes.Email)?.Value ?? identity?.Name;
-            if ((identity is not null && string.IsNullOrWhiteSpace(authenticatedUser)) ||
-                string.IsNullOrWhiteSpace(authenticatedUser ?? userId)) throw new UnauthorizedAccessException();
-            var user = await security.GetCurrentUser(authenticatedUser ?? userId, ct);
-            var userClass = (RodsUserClass)user.RODSUserClass;
-            if (userClass is not (RodsUserClass.RODS_ADMIN or RodsUserClass.RODS_USERS)) throw new UnauthorizedAccessException();
-            if (string.IsNullOrWhiteSpace(occNo) || occNo.Length > 20) throw new ArgumentException("An occurrence number is required.");
-            var occurrence = await occurrences.GetOccurrenceAsync(occNo, userClass, ct)
-                ?? throw new KeyNotFoundException("Occurrence not found.");
-            var canWrite = userClass == RodsUserClass.RODS_ADMIN;
-            if (!canWrite && occurrence.CloseoutIicDt is null && user.CASSIndividualID.HasValue)
-            {
-                var roles = (await cass.GetBusinessFunctionsAsync()).Where(f =>
-                    string.Equals(f.BusinessFunctionName, "Write", StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(f.InvestigationRoleScope, "OCC", StringComparison.OrdinalIgnoreCase)).ToList();
-                var memberships = (await cass.GetIndividualInvestigationsAsync(user.CASSIndividualID.Value))
-                    .Where(i => string.Equals(i.OccNo, occurrence.OccNo, StringComparison.OrdinalIgnoreCase)).ToList();
-                canWrite = roles.Any(r => memberships.Any(m => r.InvestigationRoleName == TSB.RODS.Data.Enums.ROLE_TEAM_MEMBER ||
-                    string.Equals(r.InvestigationRoleName, m.TeamRoleName, StringComparison.OrdinalIgnoreCase)));
-            }
+            var (occurrence, canWrite, auditUser) = await ResolveTrackAccess(req, userId, occNo, ct);
             if (action is not null)
             {
                 if (!canWrite) throw new UnauthorizedAccessException();
@@ -82,8 +61,6 @@ public class TrackScreenFunction(ILogger<TrackScreenFunction> logger, TracksRepo
                 if (input.OCC_ID != occurrence.OccId || !string.Equals(input.OCC_NO, occurrence.OccNo, StringComparison.OrdinalIgnoreCase) ||
                     sequence < 0 || (action == "delete" && sequence == 0)) throw new ArgumentException("Track identifiers do not match.");
                 input.OCC_NO = occurrence.OccNo;
-                var auditUser = user.UserID.Replace("TSB\\", "", StringComparison.OrdinalIgnoreCase).ToUpperInvariant();
-                auditUser = auditUser[..Math.Min(10, auditUser.Length)];
                 if (action == "inspection") await tracks.SaveTrackInspectionAsync(inspection!, sequence, auditUser, ct);
                 else if (action == "delete") await tracks.DeleteTrackInspectionAsync(input, sequence, auditUser, ct);
                 else await tracks.SaveTrackScreenAsync(input, auditUser, ct);
@@ -112,6 +89,82 @@ public class TrackScreenFunction(ILogger<TrackScreenFunction> logger, TracksRepo
             logger.LogError(ex, "Unable to process track details.");
             return await Json(req, HttpStatusCode.InternalServerError, new { error = "Unable to process track details." }, ct);
         }
+    }
+
+    [Function(nameof(GetOccurrenceTiePlateScreen))]
+    [OpenApiOperation(operationId: nameof(GetOccurrenceTiePlateScreen), tags: ["Tracks"])]
+    [OpenApiResponseWithBody(HttpStatusCode.OK, "application/json", typeof(TiePlateScreenVm))]
+    public Task<HttpResponseData> GetOccurrenceTiePlateScreen(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "tiePlateScreen/{userId}/{occNo}")] HttpRequestData req,
+        string userId, string occNo, CancellationToken ct) => HandleTiePlate(req, userId, occNo, false, ct);
+
+    [Function(nameof(SaveOccurrenceTiePlateScreen))]
+    [OpenApiOperation(operationId: nameof(SaveOccurrenceTiePlateScreen), tags: ["Tracks"])]
+    [OpenApiRequestBody("application/json", typeof(TiePlateVm))]
+    [OpenApiResponseWithBody(HttpStatusCode.OK, "application/json", typeof(TiePlateScreenVm))]
+    public Task<HttpResponseData> SaveOccurrenceTiePlateScreen(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "tiePlateScreen/{userId}/{occNo}")] HttpRequestData req,
+        string userId, string occNo, CancellationToken ct) => HandleTiePlate(req, userId, occNo, true, ct);
+
+    private async Task<HttpResponseData> HandleTiePlate(HttpRequestData req, string userId, string occNo,
+        bool save, CancellationToken ct)
+    {
+        try
+        {
+            var (occurrence, canWrite, auditUser) = await ResolveTrackAccess(req, userId, occNo, ct);
+            if (save)
+            {
+                if (!canWrite) throw new UnauthorizedAccessException();
+                var input = await req.ReadFromJsonAsync<TiePlateVm>(ct)
+                    ?? throw new ArgumentException("Tie and turnout details are required.");
+                if (input.OCC_ID != occurrence.OccId || !string.Equals(input.OCC_NO, occurrence.OccNo, StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException("Track identifiers do not match.");
+                input.OCC_NO = occurrence.OccNo;
+                await tracks.SaveTiePlateScreenAsync(input, auditUser, ct);
+            }
+            var result = await tracks.GetTiePlateScreenAsync(occurrence.OccId, occurrence.OccNo, ct);
+            result.OccDt = occurrence.OccDt;
+            result.CanWrite = canWrite;
+            return await Json(req, HttpStatusCode.OK, result, ct);
+        }
+        catch (UnauthorizedAccessException) { return await Json(req, HttpStatusCode.Forbidden, new { error = "Occurrence access is not permitted." }, ct); }
+        catch (KeyNotFoundException ex) { return await Json(req, HttpStatusCode.NotFound, new { error = ex.Message }, ct); }
+        catch (Exception ex) when (ex is ArgumentException or JsonException)
+        { return await Json(req, HttpStatusCode.BadRequest, new { error = ex.Message }, ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Unable to process tie and turnout details.");
+            return await Json(req, HttpStatusCode.InternalServerError, new { error = "Unable to process tie and turnout details." }, ct);
+        }
+    }
+
+    private async Task<(OccurrenceVm Occurrence, bool CanWrite, string AuditUser)> ResolveTrackAccess(
+        HttpRequestData req, string userId, string occNo, CancellationToken ct)
+    {
+        var identity = req.Identities.FirstOrDefault(i => i.IsAuthenticated);
+        var authenticatedUser = identity?.FindFirst("preferred_username")?.Value
+            ?? identity?.FindFirst(ClaimTypes.Upn)?.Value ?? identity?.FindFirst(ClaimTypes.Email)?.Value ?? identity?.Name;
+        if ((identity is not null && string.IsNullOrWhiteSpace(authenticatedUser)) ||
+            string.IsNullOrWhiteSpace(authenticatedUser ?? userId)) throw new UnauthorizedAccessException();
+        var user = await security.GetCurrentUser(authenticatedUser ?? userId, ct);
+        var userClass = (RodsUserClass)user.RODSUserClass;
+        if (userClass is not (RodsUserClass.RODS_ADMIN or RodsUserClass.RODS_USERS)) throw new UnauthorizedAccessException();
+        if (string.IsNullOrWhiteSpace(occNo) || occNo.Length > 20) throw new ArgumentException("An occurrence number is required.");
+        var occurrence = await occurrences.GetOccurrenceAsync(occNo, userClass, ct)
+            ?? throw new KeyNotFoundException("Occurrence not found.");
+        var canWrite = userClass == RodsUserClass.RODS_ADMIN;
+        if (!canWrite && occurrence.CloseoutIicDt is null && user.CASSIndividualID.HasValue)
+        {
+            var roles = (await cass.GetBusinessFunctionsAsync()).Where(f =>
+                string.Equals(f.BusinessFunctionName, "Write", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(f.InvestigationRoleScope, "OCC", StringComparison.OrdinalIgnoreCase)).ToList();
+            var memberships = (await cass.GetIndividualInvestigationsAsync(user.CASSIndividualID.Value))
+                .Where(i => string.Equals(i.OccNo, occurrence.OccNo, StringComparison.OrdinalIgnoreCase)).ToList();
+            canWrite = roles.Any(r => memberships.Any(m => r.InvestigationRoleName == TSB.RODS.Data.Enums.ROLE_TEAM_MEMBER ||
+                string.Equals(r.InvestigationRoleName, m.TeamRoleName, StringComparison.OrdinalIgnoreCase)));
+        }
+        var auditUser = user.UserID.Replace("TSB\\", "", StringComparison.OrdinalIgnoreCase).ToUpperInvariant();
+        return (occurrence, canWrite, auditUser[..Math.Min(10, auditUser.Length)]);
     }
 
     private static async Task<HttpResponseData> Json(HttpRequestData req, HttpStatusCode status, object body, CancellationToken ct)

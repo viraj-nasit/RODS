@@ -11,6 +11,8 @@ import { OccurrenceSummaryPage } from './pages/OccurrenceSummaryPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { TeamRolesPage } from './pages/TeamRolesPage'
 import { TrackPage } from './pages/TrackPage'
+import { TiePlatePage } from './pages/TiePlatePage'
+import { GeometryPage } from './pages/GeometryPage'
 import './App.css'
 
 const ContentPlaceholder = () => {
@@ -44,6 +46,8 @@ const router = createBrowserRouter([
           { path: 'notification-details', element: <NotificationDetailsPage /> },
           { path: 'team-roles', element: <TeamRolesPage /> },
           { path: 'track', element: <TrackPage /> },
+          { path: 'track/tieplates', element: <TiePlatePage /> },
+          { path: 'track/geometry', element: <GeometryPage /> },
           { path: 'crossing', element: <OccurrenceSectionPlaceholder title="nav_crossing" /> },
           { path: 'crossing/awd', element: <OccurrenceSectionPlaceholder title="nav_awd" /> },
           { path: 'crossing/crossing-vehicle', element: <OccurrenceSectionPlaceholder title="nav_crossing_vehicle" /> },

@@ -34,9 +34,9 @@ namespace TSB.RODS.Data.Repositories
             return isUpdated;
         }
 
-        public TRACK_GEOMETRY GetTRACK_GEOMETRY(int OCC_ID)
+        public Task<TRACK_GEOMETRY?> GetTRACK_GEOMETRY(int OCC_ID)
         {
-            return _db.TRACK_GEOMETRY.Find(OCC_ID);
+            return GetGeometryRecordAsync(OCC_ID);
         }
 
         public bool UpdateRAIL(RAIL RAIL)
@@ -71,7 +71,28 @@ namespace TSB.RODS.Data.Repositories
 
             if (oldTp != null)
             {
-
+                // Existing API callers may omit the new values when editing other fields.
+                // Preserve those values only while their corresponding Legacy field is unchanged.
+                if (tp.TIE_PLATE_SIZE_VALUE is null && tp.TIE_PLATE_SIZE == oldTp.TIE_PLATE_SIZE)
+                {
+                    tp.TIE_PLATE_SIZE_VALUE = oldTp.TIE_PLATE_SIZE_VALUE;
+                    tp.TIE_PLATE_SIZE_SOURCE = oldTp.TIE_PLATE_SIZE_SOURCE;
+                }
+                if (tp.GUARD_RAIL_GAUGE_VALUE is null && tp.GUARD_RAIL_GAUGE == oldTp.GUARD_RAIL_GAUGE)
+                {
+                    tp.GUARD_RAIL_GAUGE_VALUE = oldTp.GUARD_RAIL_GAUGE_VALUE;
+                    tp.GUARD_RAIL_GAUGE_SOURCE = oldTp.GUARD_RAIL_GAUGE_SOURCE;
+                }
+                if (tp.RAIL_WT_VALUE is null && tp.RAIL_WT == oldTp.RAIL_WT)
+                {
+                    tp.RAIL_WT_VALUE = oldTp.RAIL_WT_VALUE;
+                    tp.RAIL_WT_SOURCE = oldTp.RAIL_WT_SOURCE;
+                }
+                if (tp.TURNOUT_NO_TEXT is null && tp.TURNOUT_NO == oldTp.TURNOUT_NO)
+                {
+                    tp.TURNOUT_NO_TEXT = oldTp.TURNOUT_NO_TEXT;
+                    tp.TURNOUT_NO_SOURCE = oldTp.TURNOUT_NO_SOURCE;
+                }
                 _db.Entry(oldTp).CurrentValues.SetValues(tp);
             }
             else

@@ -1,0 +1,11 @@
+.geometry-page { display: grid; gap: 1rem; min-width: 0; padding: 1rem; }
+/* Same fieldset/legend grouping used by MARSIS React's contact editor. */
+.geometry-group { min-width: 0; margin: 0; padding: .75rem 1rem; border: 1px solid #d1d1d1; border-radius: .25rem; background: var(--rods-surface-color); }
+.geometry-group legend { padding: 0 .35rem; font-weight: 600; }
+.geometry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; align-items: start; }
+.geometry-fields { display: grid; gap: .8rem; min-width: 0; }
+.geometry-fields .fui-Field { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 1fr); align-items: center; gap: .75rem; }
+.geometry-fields .fui-Label { margin: 0; padding: 0; overflow-wrap: anywhere; }
+.geometry-fields :is(.fui-Input, .fui-Combobox) { width: 100%; min-width: 0; box-sizing: border-box; }
+@media (max-width: 70rem) { .geometry-fields .fui-Field { grid-template-columns: minmax(0, 1fr); gap: .25rem; } }
+@media (max-width: 48rem) { .geometry-grid { grid-template-columns: minmax(0, 1fr); gap: .8rem; } }
