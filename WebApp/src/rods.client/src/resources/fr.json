@@ -433,6 +433,8 @@
   "train_first_derailed": "Position du premier matériel roulant déraillé",
   "train_service": "Itinéraire du train",
   "train_origin": "Origine du train",
+  "train_stations_loading": "Chargement des gares…",
+  "train_stations_load_failed": "Impossible de charger les origines et destinations des trains. Veuillez réessayer.",
   "train_destination": "Destination du train",
   "train_name_required": "Le n° / nom du train est obligatoire.",
   "train_name_too_long": "Le n° / nom du train ne doit pas dépasser 30 caractères.",

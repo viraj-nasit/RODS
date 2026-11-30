@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Checkbox, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle,
   Input, MessageBar, MessageBarBody, Spinner } from '@fluentui/react-components'
-import { TSBDropdown, TSBField } from '@tsb/common-components'
+import { TSBDropdown, TSBField, type DropdownOption } from '@tsb/common-components'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { getTrainLookups, getTrainScreen, removeTrain, saveTrainScreen, trainFields, trainFieldValue,
   type TrainDetails, type TrainField, type TrainFieldDefinition, type TrainLookupName, type TrainScreen } from '../api/train'
@@ -15,6 +15,8 @@ import { UnsavedChangesDialog } from '../components/UnsavedChangesDialog'
 import ValidationSummaryBanner, { type ValidationSummaryItem } from '../components/ValidationSummaryBanner'
 import { TrainCreateDrawer } from './TrainCreateDrawer'
 import { TSBIntegerInput } from '../components/TSB/TSBIntegerInput'
+import { TSBVirtualizedDropdown } from '../components/TSB/TSBVirtualizedDropdown'
+import { clearStationsCache, getStations } from '../api/stations'
 import './TrainPage.css'
 
 type PendingAction = { kind: 'select'; sequence: number } | { kind: 'new' | 'cancel' | 'refresh' | 'remove' | 'mandatory' }
@@ -53,6 +55,10 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
   const [draft, setDraft] = useState<TrainDetails | null>(null)
   const [original, setOriginal] = useState<TrainDetails | null>(null)
   const [lookups, setLookups] = useState<Partial<Record<TrainLookupName, TrackLookup[]>>>({})
+  const [stations, setStations] = useState<TrackLookup[] | null>(null)
+  const [stationsLoading, setStationsLoading] = useState(true)
+  const [stationsError, setStationsError] = useState(false)
+  const [stationsRevision, setStationsRevision] = useState(0)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<MessageKey | null>(null)
@@ -97,6 +103,34 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
     return () => window.clearTimeout(timer)
   }, [saved])
 
+  // Station loading is independent of the Train form and the smaller lookups.
+  useEffect(() => {
+    const controller = new AbortController()
+    void getStations(controller.signal).then(rows => {
+      if (!controller.signal.aborted) setStations(rows)
+    }).catch(() => {
+      if (!controller.signal.aborted) setStationsError(true)
+    }).finally(() => { if (!controller.signal.aborted) setStationsLoading(false) })
+    return () => controller.abort()
+  }, [stationsRevision])
+  const reloadStations = () => {
+    clearStationsCache(); setStationsLoading(true); setStationsError(false); setStationsRevision(previous => previous + 1)
+  }
+  const originId = original?.train.TRAIN_ORIGIN_ID
+  const destinationId = original?.train.TRAIN_DESTINATION_ID
+  const stationLists = useMemo(() => {
+    const byId = new Map((stations ?? []).map(row => [row.id, row]))
+    const option = (row: TrackLookup): DropdownOption => ({ ID: row.id,
+      Display: `${row.status === 0 ? '' : `${translate('notification_inactive')} `}${language === 'fr' ? row.descFre || row.descEng : row.descEng}` })
+    const compare = (a: DropdownOption, b: DropdownOption) => a.Display.localeCompare(b.Display, language)
+    const active = (stations ?? []).filter(row => row.status === 0).map(option).sort(compare)
+    const includingSaved = (id: string | number | null | undefined) => {
+      const saved = byId.get(Number(id))
+      return saved && saved.status !== 0 ? [...active, option(saved)].sort(compare) : active
+    }
+    return { byId, origin: includingSaved(originId), destination: includingSaved(destinationId) }
+  }, [stations, language, translate, originId, destinationId])
+
   const disabled = loading || busy || createOpen || !model?.canWrite
   const dirty = Boolean(model?.canWrite && draft && original && JSON.stringify(draft) !== JSON.stringify(original))
   const validation: Partial<Record<TrainField, MessageKey>> = {}
@@ -105,7 +139,10 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
     const text = String(trainFieldValue(draft, definition) ?? '').trim()
     if (!text) { if (field === 'TRAIN_NO_NAME') validation[field] = 'train_name_required'; continue }
     if (lookup) {
-      const selected = lookups[lookup]?.find(row => row.id === Number(text))
+      // Existing station IDs remain valid while reference data is loading or
+      // temporarily unavailable; the API continues to validate them on save.
+      if (lookup === 'station' && !stations && trainFieldValue(original, definition) === Number(text)) continue
+      const selected = lookup === 'station' ? stationLists.byId.get(Number(text)) : lookups[lookup]?.find(row => row.id === Number(text))
       if (!selected || (selected.status !== 0 && trainFieldValue(original, definition) !== Number(text))) validation[field] = 'train_invalid_lookup'
     } else if (max !== undefined) {
       if (!/^[+-]?\d+$/.test(text) || !Number.isSafeInteger(Number(text))) validation[field] = 'train_invalid_number'
@@ -136,6 +173,7 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
   }
   const refresh = async () => {
     if (inFlight.current) return
+    reloadStations()
     setLoading(true); setError(null); setSaved(false)
     try { await load(new AbortController().signal) }
     catch (reason) { if (mounted.current) setError(errorKey(reason, 'train_load_failed')) }
@@ -192,7 +230,7 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
     const value = trainFieldValue(draft, definition)
     const id = `train-${field}`
     const invalid = Boolean(fieldError(field) || mandatoryField(field))
-    const options = lookup ? (lookups[lookup] ?? []).filter(row => row.status === 0 || row.id === Number(trainFieldValue(original, definition)))
+    const options = lookup && lookup !== 'station' ? (lookups[lookup] ?? []).filter(row => row.status === 0 || row.id === Number(trainFieldValue(original, definition)))
       .map(row => ({ ID: row.id, Display: `${row.status === 0 ? '' : `${translate('notification_inactive')} `}${language === 'fr' ? row.descFre || row.descEng : row.descEng}` }))
       .sort((a, b) => a.Display.localeCompare(b.Display, language)) : []
     return <div key={field} ref={lookup ? element => { element?.querySelector('input')?.setAttribute('autocomplete', 'off') } : undefined}
@@ -201,7 +239,10 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
         checked={value === 1} onChange={(_, data) => update(definition, data.checked === true ? 1 : 0)} /> :
       <TSBField label={translate(label)} fieldId={`${id}-field`} validationState={invalid ? 'error' : 'none'}
         className={invalid ? 'tsb-field-invalid' : undefined}>
-        {lookup ? <TSBDropdown id={id} value={value === null ? null : Number(value)} options={options} searchable disabled={disabled}
+        {lookup === 'station' ? <TSBVirtualizedDropdown key={`${field}:${draft?.train.TRAIN_SEQ}:${language}`} id={id}
+          value={value === null ? null : Number(value)} options={field === 'TRAIN_ORIGIN_ID' ? stationLists.origin : stationLists.destination}
+          loading={stationsLoading} disabled={disabled || (stationsError && !stations)} invalid={invalid}
+          onChange={next => update(definition, next === null ? null : Number(next))} /> : lookup ? <TSBDropdown id={id} value={value === null ? null : Number(value)} options={options} searchable disabled={disabled}
           placeholder={translate('search_select')} noResultsLabel={translate('notification_no_matches')}
           onChange={next => update(definition, next === null ? null : Number(next))} /> :
           definition.groupThousands ? <TSBIntegerInput id={id} value={value} disabled={disabled} maxLength={maxLength}
@@ -247,7 +288,12 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
       <fieldset className="train-group"><legend>{translate('train_information')}</legend><div className="train-grid">{column(1, 4)}{column(4, 8)}</div></fieldset>
       <fieldset className="train-group"><legend>{translate('train_consist')}</legend><div className="train-grid">{column(8, 12)}{column(12, 16)}</div></fieldset>
       <fieldset className="train-group"><legend>{translate('train_equipment')}</legend><div className="train-grid">{column(16, 19)}{column(19, 22)}</div></fieldset>
-      <fieldset className="train-group"><legend>{translate('train_service')}</legend><div className="train-grid">{column(22, 23)}{column(23, 24)}</div></fieldset>
+      <fieldset className="train-group"><legend>{translate('train_service')}</legend>
+        {stationsError && <MessageBar intent="error"><MessageBarBody>{translate('train_stations_load_failed')}{' '}
+          <Button onClick={reloadStations} disabled={stationsLoading}>{translate('search_retry')}</Button>
+        </MessageBarBody></MessageBar>}
+        <div className="train-grid">{column(22, 23)}{column(23, 24)}</div>
+      </fieldset>
       </>}
     </>}
     {model && createOpen && <TrainCreateDrawer userId={userId} occId={model.occId} occNo={model.occNo} canWrite={model.canWrite}

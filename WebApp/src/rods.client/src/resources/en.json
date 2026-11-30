@@ -433,6 +433,8 @@
   "train_first_derailed": "Location of 1st Derailed R/S",
   "train_service": "Train Service Design",
   "train_origin": "Train Origin",
+  "train_stations_loading": "Loading stations…",
+  "train_stations_load_failed": "Unable to load train origins and destinations. Please try again.",
   "train_destination": "Train Destination",
   "train_name_required": "Train No. / Name is required.",
   "train_name_too_long": "Train No. / Name must not exceed 30 characters.",

@@ -2,8 +2,8 @@ import type { TrackLookup } from './track'
 import { isMessageKey, type MessageKey } from '../contexts/LanguageContext'
 
 export const trainLookupNames = ['trainType', 'trainOperator', 'direction', 'motivePowerControl', 'trainControl',
-  'ditchlight', 'headlight', 'tibs', 'sbuType', 'station'] as const
-export type TrainLookupName = typeof trainLookupNames[number]
+  'ditchlight', 'headlight', 'tibs', 'sbuType'] as const
+export type TrainLookupName = typeof trainLookupNames[number] | 'station'
 export type TrainAttribute = 'TRAIN_NO_NAME' | 'TRAIN_TYPE_ID' | 'TRAIN_OPERATOR_ID' | 'TIMETABLE_DIR_ID' |
   'NO_CARS' | 'NO_LOCOMOTIVES' | 'LEAD_LOCOMOTIVE_NO' | 'NO_LOADED_CARS' | 'NO_EMPTY_CARS' | 'NO_DG_CARS' |
   'TRAIN_LENGTH_FT' | 'TRAIN_TONNAGE' | 'CABOOSE_PRESENT_IND' | 'DITCHLIGHT_ID' | 'HEADLIGHT_ID' |
@@ -109,11 +109,11 @@ export const saveTrainScreen = async (userId: string, occNo: string, details: Tr
 }
 export const removeTrain = async (userId: string, occNo: string, sequence: number) =>
   screen(await request(`${path(userId, occNo)}/${sequence}`, 'DELETE'))
-export const getTrainLookups = async (signal: AbortSignal): Promise<Record<TrainLookupName, TrackLookup[]>> => {
+export const getTrainLookups = async (signal: AbortSignal): Promise<Record<typeof trainLookupNames[number], TrackLookup[]>> => {
   const entries = await Promise.all(trainLookupNames.map(async name => {
     const rows = await request(`/lookups/${name}?lang=en&filter=All`, 'GET', undefined, signal) as Record<string, unknown>[]
     return [name, rows.map(row => ({ id: read(row, `${name}Id`) as number, descEng: read(row, 'descEng') as string ?? '',
       descFre: read(row, 'descFre') as string ?? '', status: read(row, 'status') as number }))] as const
   }))
-  return Object.fromEntries(entries) as Record<TrainLookupName, TrackLookup[]>
+  return Object.fromEntries(entries) as Record<typeof trainLookupNames[number], TrackLookup[]>
 }
