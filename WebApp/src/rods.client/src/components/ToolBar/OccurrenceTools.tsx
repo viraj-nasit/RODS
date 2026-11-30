@@ -15,6 +15,9 @@ import {
 import { useLanguage } from '../../contexts/LanguageContext'
 import { useOccurrenceToolbarActions } from '../../contexts/OccurrencePageActions'
 
+// Temporarily hide these header actions pending UX review; retain their handlers.
+const showCancelAndRefresh = false
+
 const DisabledAction = ({
   label,
   icon,
@@ -67,10 +70,10 @@ export const OccurrenceTools = () => {
   return (
     <div className="occurrence-tools">
       <Toolbar className="app-toolbar" aria-label={translate('lbl_occurrence_toolbar')}>
-        {showCancel ? (
+        {showCancelAndRefresh && showCancel ? (
           <PageAction label={translate('lbl_cancel')} enabled={cancelEnabled} onClick={cancel} />
         ) : null}
-        {showRefresh ? (
+        {showCancelAndRefresh && showRefresh ? (
           <PageAction label={translate('btn_refresh')} enabled={refreshEnabled} onClick={refresh} />
         ) : null}
         {showSave ? (
