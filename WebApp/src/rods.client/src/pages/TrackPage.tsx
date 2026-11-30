@@ -15,6 +15,7 @@ import { UnsavedChangesDialog } from '../components/UnsavedChangesDialog'
 import { TSBDatePickerV9 } from '../components/TSB/TSBDatePickerV9'
 import ValidationSummaryBanner, { type ValidationSummaryItem } from '../components/ValidationSummaryBanner'
 import { parseTsbDate } from '../utils/dateTime'
+import '../components/TSB/Section.css'
 import './TrackPage.css'
 
 type InspectionRow = TrackInspection & Record<string, unknown>
@@ -269,9 +270,9 @@ const TrackForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
     {model && track && <>
       {!model.canWrite && <MessageBar intent="info"><MessageBarBody>{translate('track_read_only')}</MessageBarBody></MessageBar>}
       <ValidationSummaryBanner items={mandatoryItems} intent={countInvalid ? 'error' : 'warning'} />
-      <section className="track-panel" aria-labelledby="track-details-title">
+      <section className="occurrence-form-section" aria-labelledby="track-details-title">
         <h2 id="track-details-title" className="section-head">{translate('track_details')}</h2>
-        <div className="track-details-grid">
+        <div className="track-details-grid occurrence-form-section-body">
           <div className="track-fields">
             <TSBField label={translate('track_name')} fieldId="track-name-field" {...fieldValidation('TRACK_NO_NAME')}><Input id="track-name" maxLength={20}
               aria-required={requiredFields.has('TRACK_NO_NAME')} aria-invalid={Boolean(fieldError('TRACK_NO_NAME'))}
@@ -291,15 +292,15 @@ const TrackForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
               onChange={(_, data) => { setCount(data.value); setSaved(false) }} /></TSBField></div>
         </div>
       </section>
-      <section id="track-history" tabIndex={-1} className="track-panel" aria-labelledby="track-history-title">
+      <section id="track-history" tabIndex={-1} className="occurrence-form-section" aria-labelledby="track-history-title">
         <h2 id="track-history-title" className="section-head">{translate('track_history')} ({model.inspections.length})</h2>
-        <div className="track-history-body">
+        <div className="track-history-body occurrence-form-section-body">
           <div className="track-history-toolbar">
             <TSBField label={translate('track_inspected')} fieldId="track-inspected"><TSBDropdown value={track.TRACK_INSPECT_IND}
               options={[{ ID: 1, Display: translate('btn_yes') }, { ID: 0, Display: translate('btn_no') }]}
               disabled={disabled} placeholder={translate('search_select')}
               onChange={value => update('TRACK_INSPECT_IND', value === null ? null : Number(value))} /></TSBField>
-            <Button icon={<AddRegular />} appearance="primary" disabled={maintenanceDisabled} onClick={() => openInspection()}>
+            <Button className="occurrence-primary-action" icon={<AddRegular />} appearance="primary" disabled={maintenanceDisabled} onClick={() => openInspection()}>
               {translate('track_add_inspection')}</Button>
           </div>
           {inspectionRows.length ? <TSBDataGrid<InspectionRow> columns={columns} items={inspectionRows} rowId="TRACK_INSPECT_SEQ"

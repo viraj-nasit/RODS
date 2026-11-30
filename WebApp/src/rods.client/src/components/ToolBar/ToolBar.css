@@ -168,9 +168,13 @@
   margin-left: auto;
 }
 
+.occurrence-primary-action,
 .occurrence-section-actions {
   --colorBrandBackground: var(--rods-primary-color);
   --colorCompoundBrandStroke: var(--rods-primary-color);
+}
+
+.occurrence-section-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
