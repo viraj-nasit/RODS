@@ -103,11 +103,8 @@
 
 .my-occurrences-grid .tsb-pagination {
   min-width: 675px;
-  min-height: 60px;
-  padding: 0.75rem 1rem;
+  padding: 0.3rem;
   box-sizing: border-box;
-  border-top: 1px solid var(--rods-border-color);
-  color: var(--rods-muted-text-color);
 }
 
 .my-occurrences-grid .tsb-paging-navigation,
@@ -116,13 +113,15 @@
 }
 
 .my-occurrences-grid .tsb-page-link {
-  min-width: 2rem;
-  box-sizing: border-box;
-  border-radius: 4px;
-  text-align: center;
+  padding: 0.25rem;
+  color: var(--app-text-color);
+  font-size: inherit;
+}
+
+.my-occurrences-grid .tsb-page-link:hover {
+  text-decoration: none;
 }
 
 .my-occurrences-grid .tsb-selected-page-link {
-  background: #e2edf2;
-  font-weight: 600;
+  border-bottom: 2px solid var(--app-primary-color);
 }
