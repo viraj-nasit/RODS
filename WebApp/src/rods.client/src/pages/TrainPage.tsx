@@ -17,6 +17,7 @@ import { TrainCreateDrawer } from './TrainCreateDrawer'
 import { TSBIntegerInput } from '../components/TSB/TSBIntegerInput'
 import { TSBVirtualizedDropdown } from '../components/TSB/TSBVirtualizedDropdown'
 import { clearStationsCache, getStations } from '../api/stations'
+import '../components/TSB/Section.css'
 import './TrainPage.css'
 
 type PendingAction = { kind: 'select'; sequence: number } | { kind: 'new' | 'cancel' | 'refresh' | 'remove' | 'mandatory' }
@@ -71,16 +72,18 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
   const inFlight = useRef(false)
   const mounted = useRef(true)
   const currentModel = useRef<TrainScreen | null>(null)
-  const currentSequence = useRef(initialSequence)
+  // null requests the Legacy initial/default selection; 0 is an explicit
+  // empty selection chosen by the user and must survive a refresh.
+  const currentSequence = useRef<number | null>(initialSequence || null)
   const select = useCallback((data: TrainScreen, sequence: number) => {
     const item = data.trains.find(t => t.train.TRAIN_SEQ === sequence) ?? null
     currentSequence.current = item?.train.TRAIN_SEQ ?? 0
     setDraft(item ? structuredClone(item) : null); setOriginal(item ? structuredClone(item) : null); setTouched({}); setShowAll(false)
     setSaved(false); setError(null)
   }, [])
-  const apply = useCallback((data: TrainScreen, preferred: number) => {
+  const apply = useCallback((data: TrainScreen, preferred: number | null) => {
     currentModel.current = data; setModel(data)
-    const sequence = data.savedTrainSeq ?? (data.trains.some(t => t.train.TRAIN_SEQ === preferred) ? preferred : data.trains[0]?.train.TRAIN_SEQ ?? 0)
+    const sequence = data.savedTrainSeq ?? (preferred === 0 ? 0 : data.trains.find(t => t.train.TRAIN_SEQ === preferred)?.train.TRAIN_SEQ ?? data.trains[0]?.train.TRAIN_SEQ ?? 0)
     select(data, sequence)
     void refreshMandatory?.(data.occId)
   }, [refreshMandatory, select])
@@ -199,12 +202,12 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
     inFlight.current = true; setBusy(true); setError(null)
     try {
       const data = await removeTrain(userId, occNo, confirmRemove)
-      if (mounted.current) { apply(data, 0); setConfirmRemove(null) }
+      if (mounted.current) { apply(data, null); setConfirmRemove(null) }
     } catch (reason) { if (mounted.current) { setConfirmRemove(null); setError(errorKey(reason, 'train_save_failed')) } }
     finally { inFlight.current = false; if (mounted.current) setBusy(false) }
   }
   useNavigationGuard({ dirty: dirty || busy, save, discard })
-  useRegisterOccurrenceSave(draft ? () => { void save() } : null, !disabled)
+  useRegisterOccurrenceSave(draft ? () => { void save() } : null, !disabled && Boolean(draft))
   useRegisterOccurrenceCancel(draft ? () => requestAction({ kind: 'cancel' }) : null, !busy && !loading && !createOpen && dirty)
   useRegisterOccurrenceRefresh(() => requestAction({ kind: 'refresh' }), !busy && !loading && !createOpen)
   useRegisterOccurrenceMandatory(model ? () => requestAction({ kind: 'mandatory' }) : null, !busy && !loading && !createOpen)
@@ -216,7 +219,7 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
       message: message === 'train_out_of_range' ? formatMessage(message, max ?? 0) : translate(message),
       href: `#train-${field}`, onSelect: () => focusControl(`train-${field}`) }] : []
   })
-  const mandatoryItems = (mandatory?.trainMissingItems ?? []).filter(item => item.trainSeq === undefined || item.trainSeq === draft?.train.TRAIN_SEQ)
+  const mandatoryItems = draft ? (mandatory?.trainMissingItems ?? []).filter(item => item.trainSeq === undefined || item.trainSeq === draft.train.TRAIN_SEQ) : []
   for (const item of mandatoryItems) {
     const field = mandatoryControls[item.webControlId ?? '']
     const definition = trainFields.find(f => f.field === field)
@@ -273,31 +276,46 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
           else requestAction({ kind: 'remove' })
         }}>{translate('train_remove')}</Button>
       </div>
-      <fieldset className="train-group"><legend>{translate('nav_train')}</legend>
-        <div className="train-selector-row" ref={element => { element?.querySelector('input')?.setAttribute('autocomplete', 'off') }}>
-          <TSBField label={translate('train_selected')} fieldId="train-selector-field">
-            <TSBDropdown id="train-selector" value={draft?.train.TRAIN_SEQ ?? null} searchable clearable={false} disabled={loading || busy || createOpen || !model.trains.length}
-              options={model.trains.map(item => ({ ID: item.train.TRAIN_SEQ, Display: String(item.train.TRAIN_NO_NAME).toUpperCase() }))}
-              placeholder={translate('search_select')} onChange={value => { if (value !== null && Number(value) !== draft?.train.TRAIN_SEQ) requestAction({ kind: 'select', sequence: Number(value) }) }} />
-          </TSBField>
+      <section className="train-group occurrence-form-section" aria-labelledby="train-section-title">
+        <h2 className="section-head" id="train-section-title">{translate('nav_train')}</h2>
+        <div className="occurrence-form-section-body">
+          <div className="train-selector-row" ref={element => { element?.querySelector('input')?.setAttribute('autocomplete', 'off') }}>
+            <TSBField label={translate('train_selected')} fieldId="train-selector-field">
+              <TSBDropdown id="train-selector" value={draft?.train.TRAIN_SEQ ?? null} searchable clearable disabled={loading || busy || createOpen || !model.trains.length}
+                options={model.trains.map(item => ({ ID: item.train.TRAIN_SEQ, Display: String(item.train.TRAIN_NO_NAME).toUpperCase() }))}
+                placeholder={translate('search_select')} onChange={value => { if (Number(value) !== (draft?.train.TRAIN_SEQ ?? 0)) requestAction({ kind: 'select', sequence: value === null ? 0 : Number(value) }) }} />
+            </TSBField>
+          </div>
+          {draft && <div className="train-grid">{column(0, 1)}</div>}
         </div>
-        {draft && <div className="train-grid">{column(0, 1)}</div>}
-      </fieldset>
-      {!draft && <MessageBar intent="info"><MessageBarBody>{translate('train_no_records')}</MessageBarBody></MessageBar>}
+      </section>
+      {!draft && <MessageBar intent="info"><MessageBarBody>{translate(model.trains.length ? 'train_no_selection' : 'train_no_records')}</MessageBarBody></MessageBar>}
       {draft && <>
-      <fieldset className="train-group"><legend>{translate('train_information')}</legend><div className="train-grid">{column(1, 4)}{column(4, 8)}</div></fieldset>
-      <fieldset className="train-group"><legend>{translate('train_consist')}</legend><div className="train-grid">{column(8, 12)}{column(12, 16)}</div></fieldset>
-      <fieldset className="train-group"><legend>{translate('train_equipment')}</legend><div className="train-grid">{column(16, 19)}{column(19, 22)}</div></fieldset>
-      <fieldset className="train-group"><legend>{translate('train_service')}</legend>
-        {stationsError && <MessageBar intent="error"><MessageBarBody>{translate('train_stations_load_failed')}{' '}
-          <Button onClick={reloadStations} disabled={stationsLoading}>{translate('search_retry')}</Button>
-        </MessageBarBody></MessageBar>}
-        <div className="train-grid">{column(22, 23)}{column(23, 24)}</div>
-      </fieldset>
+      <section className="train-group occurrence-form-section" aria-labelledby="train-information-title">
+        <h2 className="section-head" id="train-information-title">{translate('train_information')}</h2>
+        <div className="train-grid occurrence-form-section-body">{column(1, 4)}{column(4, 8)}</div>
+      </section>
+      <section className="train-group occurrence-form-section" aria-labelledby="train-consist-title">
+        <h2 className="section-head" id="train-consist-title">{translate('train_consist')}</h2>
+        <div className="train-grid occurrence-form-section-body">{column(8, 12)}{column(12, 16)}</div>
+      </section>
+      <section className="train-group occurrence-form-section" aria-labelledby="train-equipment-title">
+        <h2 className="section-head" id="train-equipment-title">{translate('train_equipment')}</h2>
+        <div className="train-grid occurrence-form-section-body">{column(16, 19)}{column(19, 22)}</div>
+      </section>
+      <section className="train-group occurrence-form-section" aria-labelledby="train-service-title">
+        <h2 className="section-head" id="train-service-title">{translate('train_service')}</h2>
+        <div className="occurrence-form-section-body">
+          {stationsError && <MessageBar intent="error"><MessageBarBody>{translate('train_stations_load_failed')}{' '}
+            <Button onClick={reloadStations} disabled={stationsLoading}>{translate('search_retry')}</Button>
+          </MessageBarBody></MessageBar>}
+          <div className="train-grid">{column(22, 23)}{column(23, 24)}</div>
+        </div>
+      </section>
       </>}
     </>}
     {model && createOpen && <TrainCreateDrawer userId={userId} occId={model.occId} occNo={model.occNo} canWrite={model.canWrite}
-      onSaved={data => { apply(data, 0); setSaved(true) }} onClose={() => setCreateOpen(false)} />}
+      onSaved={data => { apply(data, null); setSaved(true) }} onClose={() => setCreateOpen(false)} />}
     <UnsavedChangesDialog open={pendingAction !== null} busy={busy} onCancel={() => setPendingAction(null)}
       onYes={() => { void (async () => { const action = pendingAction; if (action && await save()) { setPendingAction(null); runAction(action) } })() }}
       onNo={() => { const action = pendingAction; setPendingAction(null); discard(); if (action) runAction(action) }} />

@@ -169,6 +169,8 @@
 }
 
 .occurrence-section-actions {
+  --colorBrandBackground: var(--rods-primary-color);
+  --colorCompoundBrandStroke: var(--rods-primary-color);
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
