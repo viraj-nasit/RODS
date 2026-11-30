@@ -12,6 +12,7 @@ import { useOccurrenceMandatory } from '../contexts/OccurrenceMandatoryContext'
 import { useNavigationGuard } from '../hooks/useNavigationGuard'
 import { UnsavedChangesDialog } from '../components/UnsavedChangesDialog'
 import ValidationSummaryBanner, { type ValidationSummaryItem } from '../components/ValidationSummaryBanner'
+import '../components/TSB/Section.css'
 import './GeometryPage.css'
 
 const errorKey = (reason: unknown, fallback: MessageKey): MessageKey =>
@@ -187,15 +188,18 @@ const GeometryForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
       {model.requiresDatabaseUpdate && <MessageBar intent="warning"><MessageBarBody>{translate('geometry_database_update_required')}</MessageBarBody></MessageBar>}
       {!model.canWrite && <MessageBar intent="info"><MessageBarBody>{translate('track_read_only')}</MessageBarBody></MessageBar>}
       <ValidationSummaryBanner items={summary} />
-      <fieldset className="geometry-group"><legend>{translate('geometry_track')}</legend>
-        <div className="geometry-grid">{column(0, 3)}{column(3, 5)}</div>
-      </fieldset>
-      <fieldset className="geometry-group"><legend>{translate('geometry_ballast')}</legend>
-        <div className="geometry-grid">{column(5, 7)}{column(7, 10)}</div>
-      </fieldset>
-      <fieldset className="geometry-group"><legend>{translate('geometry_structure')}</legend>
-        <div className="geometry-grid">{column(10, 11)}</div>
-      </fieldset>
+      <section className="occurrence-form-section" aria-labelledby="geometry-track-title">
+        <h2 className="section-head" id="geometry-track-title">{translate('geometry_track')}</h2>
+        <div className="geometry-grid occurrence-form-section-body">{column(0, 3)}{column(3, 5)}</div>
+      </section>
+      <section className="occurrence-form-section" aria-labelledby="geometry-ballast-title">
+        <h2 className="section-head" id="geometry-ballast-title">{translate('geometry_ballast')}</h2>
+        <div className="geometry-grid occurrence-form-section-body">{column(5, 7)}{column(7, 10)}</div>
+      </section>
+      <section className="occurrence-form-section" aria-labelledby="geometry-structure-title">
+        <h2 className="section-head" id="geometry-structure-title">{translate('geometry_structure')}</h2>
+        <div className="geometry-grid occurrence-form-section-body">{column(10, 11)}</div>
+      </section>
     </>}
     <UnsavedChangesDialog open={pendingAction !== null} busy={busy} onCancel={() => setPendingAction(null)}
       onYes={() => { void (async () => { const action = pendingAction; if (await save()) {
