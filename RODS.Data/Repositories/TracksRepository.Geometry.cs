@@ -63,8 +63,6 @@ public partial class TracksRepository
         }
         if (!await GeometryValuesAvailableAsync(ct)) throw new ArgumentException("geometry_database_update_required");
         var row = await _db.TRACK_GEOMETRY.SingleOrDefaultAsync(g => g.OCC_ID == input.OCC_ID, ct);
-        // A direction applies only to Curved (2), including on direct API requests.
-        if (input.CURVATURE_ID != 2) input.CURVATURE_DIR_ID = null;
         await ValidateLookup<CURVATURE_L>(input.CURVATURE_ID, row?.CURVATURE_ID, "CURVATURE_ID", ct);
         await ValidateLookup<CURVATURE_DIR_L>(input.CURVATURE_DIR_ID, row?.CURVATURE_DIR_ID, "CURVATURE_DIR_ID", ct);
         await ValidateLookup<TRACK_GRADIENT_L>(input.TRACK_GRADIENT_ID, row?.TRACK_GRADIENT_ID, "TRACK_GRADIENT_ID", ct);
