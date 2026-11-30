@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom'
 import { SearchProvider } from '../../contexts/SearchContext'
 import { NavigationGuardProvider } from '../../contexts/NavigationGuardContext'
 import { OccurrenceMandatoryProvider } from '../../contexts/OccurrenceMandatoryContext'
+import { OccurrenceNavigationProvider } from '../../contexts/OccurrenceNavigationContext'
 import { FindOccurrence } from '../Search/FindOccurrence'
 import { Header } from '../Header'
 import { LeftNav } from '../LeftNav'
@@ -29,7 +30,7 @@ export const MainLayout = () => {
   }, [])
 
   return (
-    <NavigationGuardProvider><SearchProvider><OccurrenceMandatoryProvider>
+    <NavigationGuardProvider><SearchProvider><OccurrenceMandatoryProvider><OccurrenceNavigationProvider>
       <div className={`layout-shell ${isLeftNavPinned && isLeftNavOpen ? 'left-nav-open' : 'left-nav-collapsed'}`}>
         <Header />
         <LeftNav
@@ -44,6 +45,6 @@ export const MainLayout = () => {
         <main id="main-content" className="main-content"><Outlet /></main>
       </div>
       <FindOccurrence />
-    </OccurrenceMandatoryProvider></SearchProvider></NavigationGuardProvider>
+    </OccurrenceNavigationProvider></OccurrenceMandatoryProvider></SearchProvider></NavigationGuardProvider>
   )
 }

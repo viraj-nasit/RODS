@@ -19,9 +19,10 @@ namespace TSB.RODS.Data.Repositories
             return await _cassInstance.CheckIndividualGroupMembershipsAsync(userId, groupIds);
         }
 
-        public async Task<IEnumerable<IndividualInvestigation>> GetIndividualInvestigationsAsync(int individualId)
+        public async Task<IEnumerable<IndividualInvestigation>> GetIndividualInvestigationsAsync(
+            int individualId, bool? rmOnly = false, CancellationToken cancellationToken = default)
         {
-            return await _cassInstance.RetrieveIndividualInvestigationsAsync(APP_NAME, individualId, false, false);
+            return await _cassInstance.RetrieveIndividualInvestigationsAsync(APP_NAME, individualId, false, rmOnly, cancellationToken);
         }
 
         public async Task<IEnumerable<BusinessFunction>> GetBusinessFunctionsAsync()

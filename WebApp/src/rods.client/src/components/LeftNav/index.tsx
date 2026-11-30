@@ -15,6 +15,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useCurrentUser } from '../../contexts/CurrentUserContext'
 import { useLanguage, type MessageKey } from '../../contexts/LanguageContext'
 import { useOccurrenceMandatory } from '../../contexts/OccurrenceMandatoryContext'
+import { useOccurrenceNavigation } from '../../contexts/OccurrenceNavigationContext'
 import { TSBNav, type NavItem } from '../TSB/TSBNav'
 import './LeftNav.css'
 
@@ -50,6 +51,7 @@ const occurrenceItems: Array<{
   key: string
   icon?: React.JSX.Element
   children?: Array<{ nameKey: MessageKey; path: string; key: string }>
+  accidentTypes?: number[]
 }> = [
   {
     nameKey: 'nav_occurrence',
@@ -141,6 +143,17 @@ const occurrenceItems: Array<{
     path: '/individual-medical',
     key: 'occurrence-individual-medical',
   },
+  {
+    nameKey: 'nav_crossing',
+    path: '/crossing',
+    key: 'occurrence-crossing',
+    accidentTypes: [15],
+    children: [
+      { nameKey: 'nav_awd', path: '/crossing/awd', key: 'occurrence-crossing-awd' },
+      { nameKey: 'nav_crossing_vehicle', path: '/crossing/crossing-vehicle', key: 'occurrence-crossing-vehicle' },
+    ],
+  },
+  { nameKey: 'nav_trespasser', path: '/trespasser', key: 'occurrence-trespasser', accidentTypes: [23, 44] },
 ]
 
 export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProps) => {
@@ -150,6 +163,7 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
   const { user } = useCurrentUser()
   const { translate } = useLanguage()
   const mandatory = useOccurrenceMandatory()
+  const occurrenceNavigation = useOccurrenceNavigation()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const occurrenceId = pathname.match(/^\/occurrence\/([^/]+)(?:\/|$)/i)?.[1]
@@ -174,7 +188,9 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
         key: 'occurrences',
       },
       ...(occurrenceBasePath
-        ? occurrenceItems.map(({ nameKey, path, key, icon, children }) => ({
+        ? occurrenceItems.filter(item => !item.accidentTypes ||
+          (occurrenceNavigation.accidentTypeId != null && item.accidentTypes.includes(occurrenceNavigation.accidentTypeId)))
+          .map(({ nameKey, path, key, icon, children }) => ({
             name: translate(nameKey),
             url: `${occurrenceBasePath}${path}`,
             key,
@@ -221,7 +237,8 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
         ? [{ name: translate('nav_administration'), url: '/administration', key: 'administration' }]
         : []),
     ],
-    [hasReportAccess, mandatory?.trackMissing, mandatory?.tiePlateMissing, mandatory?.geometryMissing, mandatory?.trainMissing, occurrenceBasePath, translate, user?.rodsUserClassString],
+    [hasReportAccess, mandatory?.trackMissing, mandatory?.tiePlateMissing, mandatory?.geometryMissing, mandatory?.trainMissing,
+      occurrenceBasePath, occurrenceNavigation.accidentTypeId, translate, user?.rodsUserClassString],
   )
 
   const selectedKey =
@@ -303,6 +320,10 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
           }
         }}
       >
+        {occurrenceNavigation.error && <div role="alert">
+          {translate('occurrences_load_failed')}{' '}
+          <Button size="small" onClick={occurrenceNavigation.retry}>{translate('search_retry')}</Button>
+        </div>}
         <TSBNav
           items={items}
           selectedKey={selectedKey}
