@@ -14,6 +14,7 @@ import { UnsavedChangesDialog } from '../components/UnsavedChangesDialog'
 import { TSBDatePickerV9 } from '../components/TSB/TSBDatePickerV9'
 import ValidationSummaryBanner, { type ValidationSummaryItem } from '../components/ValidationSummaryBanner'
 import { parseTsbDate, toLocalDate } from '../utils/dateTime'
+import '../components/TSB/Section.css'
 import './TiePlatePage.css'
 
 const dateOnly = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
@@ -263,11 +264,11 @@ const TiePlateForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
       </MessageBarBody></MessageBar>}
       {!model.canWrite && <MessageBar intent="info"><MessageBarBody>{translate('track_read_only')}</MessageBarBody></MessageBar>}
       <ValidationSummaryBanner items={summary} />
-      <section className="tie-panel" aria-labelledby="tie-section-title"><h2 id="tie-section-title" className="section-head">{translate('tie_section')}</h2>
-        <div className="tie-grid">{column(0, 3)}{column(3, 7)}</div>
+      <section className="occurrence-form-section" aria-labelledby="tie-section-title"><h2 id="tie-section-title" className="section-head">{translate('tie_section')}</h2>
+        <div className="tie-grid occurrence-form-section-body">{column(0, 3)}{column(3, 7)}</div>
       </section>
-      <section className="tie-panel" aria-labelledby="tie-turnouts-title"><h2 id="tie-turnouts-title" className="section-head">{translate('tie_turnouts')}</h2>
-        <div className="tie-grid">{column(7, 13)}{column(13, 16)}</div>
+      <section className="occurrence-form-section" aria-labelledby="tie-turnouts-title"><h2 id="tie-turnouts-title" className="section-head">{translate('tie_turnouts')}</h2>
+        <div className="tie-grid occurrence-form-section-body">{column(7, 13)}{column(13, 16)}</div>
       </section>
     </>}
     <UnsavedChangesDialog open={pendingAction !== null} busy={busy} onCancel={() => setPendingAction(null)}
