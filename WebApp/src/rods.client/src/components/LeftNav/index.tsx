@@ -195,7 +195,13 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
             url: `${occurrenceBasePath}${path}`,
             key,
             iconBeforeText: icon,
-            mandatoryIndicator: key === 'occurrence-track' && mandatory?.trackMissing ? (
+            mandatoryIndicator: key === 'occurrence-train' && mandatory?.trainMissing ? (
+              <Tooltip content={translate('train_missing_navigation')} relationship="label">
+                <span role="img" aria-label={translate('train_missing_navigation')} className="nav-mandatory-warning">
+                  <WarningFilled aria-hidden="true" />
+                </span>
+              </Tooltip>
+            ) : key === 'occurrence-track' && mandatory?.trackMissing ? (
               <Tooltip content={translate('track_missing_navigation')} relationship="label">
                 <span role="img" aria-label={translate('track_missing_navigation')} className="nav-mandatory-warning">
                   <WarningFilled aria-hidden="true" />
@@ -231,7 +237,7 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
         ? [{ name: translate('nav_administration'), url: '/administration', key: 'administration' }]
         : []),
     ],
-    [hasReportAccess, mandatory?.trackMissing, mandatory?.tiePlateMissing, mandatory?.geometryMissing,
+    [hasReportAccess, mandatory?.trackMissing, mandatory?.tiePlateMissing, mandatory?.geometryMissing, mandatory?.trainMissing,
       occurrenceBasePath, occurrenceNavigation.accidentTypeId, translate, user?.rodsUserClassString],
   )
 

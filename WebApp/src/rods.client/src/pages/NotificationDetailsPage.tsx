@@ -15,6 +15,7 @@ import { UnsavedChangesDialog } from '../components/UnsavedChangesDialog'
 import { TSBDatePickerV9 } from '../components/TSB/TSBDatePickerV9'
 import { TSBTimeInput } from '../components/TSB/TSBTimeInput'
 import { formatTime, parseTime, parseTsbDate, toLocalDate } from '../utils/dateTime'
+import '../components/TSB/Section.css'
 import './NotificationDetailsPage.css'
 
 type Field = 'reportedById' | 'reportingCoId' | 'reportedDt' | 'reportedTime' | 'reportTakenByCassIndId' | 'agencyNotifiedId'
@@ -242,9 +243,9 @@ const NotificationForm = ({ userId, occNo }: { userId: string; occNo: string }) 
     {model && team && <>
       {!model.canWrite && <MessageBar intent="info"><MessageBarBody>{translate('notification_read_only')}</MessageBarBody></MessageBar>}
       <div className="notification-grid">
-        <section className="notification-panel" aria-labelledby="notification-details-heading">
+        <section className="occurrence-form-section" aria-labelledby="notification-details-heading">
           <h2 className="section-head" id="notification-details-heading">{translate('nav_notification_details')}</h2>
-          <div className="notification-form">
+          <div className="notification-form occurrence-form-section-body">
             {dropdown('reportedById', 'reportedBy')}
             {dropdown('reportingCoId', 'reportingCo')}
             <div className="notification-date-time">
@@ -280,9 +281,9 @@ const NotificationForm = ({ userId, occNo }: { userId: string; occNo: string }) 
             {dropdown('agencyNotifiedId', 'agency')}
           </div>
         </section>
-        <section className="notification-panel" aria-labelledby="notification-reports-heading">
+        <section className="occurrence-form-section" aria-labelledby="notification-reports-heading">
           <h2 className="section-head" id="notification-reports-heading">{translate('notification_other_reports')}</h2>
-          <div className="notification-reports" role="group" aria-labelledby="notification-reports-heading">
+          <div className="notification-reports occurrence-form-section-body" role="group" aria-labelledby="notification-reports-heading">
             {reportRows.map(row => <Checkbox key={row.id} disabled={disabled} checked={selectedReports.includes(row.id)}
               label={`${row.status === 0 ? '' : `${translate('notification_inactive')} `}${localized(row)}`}
               onChange={(_event, data) => update('investTeamOtherRpt',

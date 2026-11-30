@@ -44,6 +44,8 @@ namespace TSB.RODS.Data.Repositories
                                             .ThenInclude(t => t.TRACK_INSPECT)
                                         .Include(c => c.TRAIN)
                                             .ThenInclude(t => t.TRAIN_CREW)
+                                        .Include(c => c.TRAIN)
+                                            .ThenInclude(t => t.TRAIN_OPERATION)
                                         .SingleAsync(c => c.OCC_ID == occId);
 
             occurrence.TIE_PLATE = await _tracksRepository.GetTiePlateRecordAsync(occId);

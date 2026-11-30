@@ -8,6 +8,7 @@ import { useCurrentUser } from '../contexts/CurrentUserContext'
 import { isMessageKey, useLanguage, type MessageKey } from '../contexts/LanguageContext'
 import { useRegisterOccurrenceRefresh } from '../contexts/OccurrencePageActions'
 import { sortTeamRoleAssignments, type TeamRoleSortColumn, type TeamRoleSortDirection } from '../utils/teamRoles'
+import '../components/TSB/Section.css'
 import './TeamRolesPage.css'
 
 type RoleRow = TeamRoleAssignment & Record<string, unknown>
@@ -83,9 +84,9 @@ export const TeamRolesPage = () => {
   </MessageBarBody></MessageBar>
 
   return <div className="team-roles-page">
-    <section className="team-roles-panel" aria-labelledby="team-roles-title" aria-busy={loading}>
+    <section className="occurrence-form-section" aria-labelledby="team-roles-title" aria-busy={loading}>
       <h2 id="team-roles-title" className="section-head">{translate('team_roles_title')}</h2>
-      <div className="team-roles-body">
+      <div className="team-roles-body occurrence-form-section-body">
         {loading ? <Spinner label={translate('team_roles_loading')} /> : state.error ?
           <MessageBar intent="error"><MessageBarBody role="alert">
             {translate(state.error)}{' '}<Button onClick={refresh}>{translate('search_retry')}</Button>
