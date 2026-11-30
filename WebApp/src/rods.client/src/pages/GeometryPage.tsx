@@ -94,8 +94,7 @@ const GeometryForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
     else if (Number(text) < 0 || Number(text) > 99) validation[field] = 'geometry_out_of_range'
   }
   const update = (field: GeometryField, value: string | number | null) => {
-    setSaved(false); setModel(data => data ? { ...data, geometry: { ...data.geometry, [field]: value,
-      ...(field === 'CURVATURE_ID' && value !== 2 ? { CURVATURE_DIR_ID: null } : {}) } } : data)
+    setSaved(false); setModel(data => data ? { ...data, geometry: { ...data.geometry, [field]: value } } : data)
   }
   const discard = () => { if (original) apply(original); setError(null); setSaved(false) }
   const save = async (): Promise<boolean> => {
@@ -166,7 +165,7 @@ const GeometryForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
       <TSBField label={translate(label)} fieldId={`${id}-field`} validationState={message ? 'error' : 'none'}
         className={message ? 'tsb-field-invalid' : undefined}>
         {lookup ? <TSBDropdown id={id} value={selected === null ? null : Number(selected)} options={options} searchable
-          disabled={disabled || (field === 'CURVATURE_DIR_ID' && Number(geometry?.CURVATURE_ID) !== 2)}
+          disabled={disabled}
           placeholder={translate('search_select')} noResultsLabel={translate('notification_no_matches')}
           onChange={value => update(field, value === null ? null : Number(value))} /> :
           <Input id={id} value={String(selected ?? '')} disabled={disabled} inputMode="decimal" maxLength={5} aria-invalid={Boolean(message)}
