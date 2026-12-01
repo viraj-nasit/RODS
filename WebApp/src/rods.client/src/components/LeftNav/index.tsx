@@ -52,6 +52,7 @@ const occurrenceItems: Array<{
   icon?: React.JSX.Element
   children?: Array<{ nameKey: MessageKey; path: string; key: string }>
   accidentTypes?: number[]
+  occurrenceTypes?: number[]
 }> = [
   {
     nameKey: 'nav_occurrence',
@@ -147,6 +148,8 @@ const occurrenceItems: Array<{
     nameKey: 'nav_crossing',
     path: '/crossing',
     key: 'occurrence-crossing',
+    icon: <RoadFilled />,
+    occurrenceTypes: [1, 3, 4],
     accidentTypes: [15],
     children: [
       { nameKey: 'nav_awd', path: '/crossing/awd', key: 'occurrence-crossing-awd' },
@@ -188,8 +191,9 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
         key: 'occurrences',
       },
       ...(occurrenceBasePath
-        ? occurrenceItems.filter(item => !item.accidentTypes ||
-          (occurrenceNavigation.accidentTypeId != null && item.accidentTypes.includes(occurrenceNavigation.accidentTypeId)))
+        ? occurrenceItems.filter(item =>
+          (!item.occurrenceTypes || (occurrenceNavigation.occurrenceTypeId != null && item.occurrenceTypes.includes(occurrenceNavigation.occurrenceTypeId))) &&
+          (!item.accidentTypes || (occurrenceNavigation.accidentTypeId != null && item.accidentTypes.includes(occurrenceNavigation.accidentTypeId))))
           .map(({ nameKey, path, key, icon, children }) => ({
             name: translate(nameKey),
             url: `${occurrenceBasePath}${path}`,
@@ -206,6 +210,10 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
                 <span role="img" aria-label={translate('track_missing_navigation')} className="nav-mandatory-warning">
                   <WarningFilled aria-hidden="true" />
                 </span>
+              </Tooltip>
+            ) : key === 'occurrence-crossing' && mandatory?.crossingMissing ? (
+              <Tooltip content={translate('crossing_missing_navigation')} relationship="label">
+                <span role="img" aria-label={translate('crossing_missing_navigation')} className="nav-mandatory-warning"><WarningFilled aria-hidden="true" /></span>
               </Tooltip>
             ) : undefined,
             expandable: Boolean(children),
@@ -226,6 +234,14 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
                     <WarningFilled aria-hidden="true" />
                   </span>
                 </Tooltip>
+              ) : child.key === 'occurrence-crossing-awd' && mandatory?.awdMissing ? (
+                <Tooltip content={translate('awd_missing_navigation')} relationship="label">
+                  <span role="img" aria-label={translate('awd_missing_navigation')} className="nav-mandatory-warning"><WarningFilled aria-hidden="true" /></span>
+                </Tooltip>
+              ) : child.key === 'occurrence-crossing-vehicle' && mandatory?.crossingVehicleMissing ? (
+                <Tooltip content={translate('crossing_vehicle_missing_navigation')} relationship="label">
+                  <span role="img" aria-label={translate('crossing_vehicle_missing_navigation')} className="nav-mandatory-warning"><WarningFilled aria-hidden="true" /></span>
+                </Tooltip>
               ) : undefined,
             })),
           }))
@@ -238,7 +254,8 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
         : []),
     ],
     [hasReportAccess, mandatory?.trackMissing, mandatory?.tiePlateMissing, mandatory?.geometryMissing, mandatory?.trainMissing,
-      occurrenceBasePath, occurrenceNavigation.accidentTypeId, translate, user?.rodsUserClassString],
+      mandatory?.crossingMissing, mandatory?.awdMissing, mandatory?.crossingVehicleMissing,
+      occurrenceBasePath, occurrenceNavigation.accidentTypeId, occurrenceNavigation.occurrenceTypeId, translate, user?.rodsUserClassString],
   )
 
   const selectedKey =

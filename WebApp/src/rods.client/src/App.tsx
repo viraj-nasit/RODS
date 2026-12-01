@@ -14,6 +14,7 @@ import { TrackPage } from './pages/TrackPage'
 import { TiePlatePage } from './pages/TiePlatePage'
 import { GeometryPage } from './pages/GeometryPage'
 import { TrainPage } from './pages/TrainPage'
+import { CrossingPage } from './pages/CrossingPage'
 import './App.css'
 
 const ContentPlaceholder = () => {
@@ -50,7 +51,7 @@ const router = createBrowserRouter([
           { path: 'track/tieplates', element: <TiePlatePage /> },
           { path: 'track/geometry', element: <GeometryPage /> },
           { path: 'train', element: <TrainPage /> },
-          { path: 'crossing', element: <OccurrenceSectionPlaceholder title="nav_crossing" /> },
+          { path: 'crossing', element: <CrossingPage /> },
           { path: 'crossing/awd', element: <OccurrenceSectionPlaceholder title="nav_awd" /> },
           { path: 'crossing/crossing-vehicle', element: <OccurrenceSectionPlaceholder title="nav_crossing_vehicle" /> },
           { path: 'trespasser', element: <OccurrenceSectionPlaceholder title="nav_trespasser" /> },
