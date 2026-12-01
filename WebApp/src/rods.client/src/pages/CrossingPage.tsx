@@ -176,10 +176,12 @@ const CrossingForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
         <div className="crossing-grid occurrence-form-section-body">{column(0, 2)}{column(2, 4)}</div>
       </section>
       <section className="occurrence-form-section" aria-labelledby="crossing-lookup-title">
-        <h2 className="section-head" id="crossing-lookup-title">{translate('crossing_five_mile')}</h2>
+        <h2 className="section-head" id="crossing-lookup-title">
+          <span>{translate('crossing_five_mile')}</span>
+          <Button id="crossing-lookup-button" className="occurrence-primary-action" appearance="primary" disabled={disabled}
+            onClick={() => setLookupOpen(true)}>{translate('crossing_lookup')}</Button>
+        </h2>
         <div className="occurrence-form-section-body">
-          <div className="crossing-lookup-actions"><Button id="crossing-lookup-button" className="occurrence-primary-action" appearance="primary" disabled={disabled}
-            onClick={() => setLookupOpen(true)}>{translate('crossing_lookup')}</Button></div>
           <div className="crossing-grid">{[0, 3].map(start => <div key={start} className="crossing-fields">
             {crossingLocationFields.slice(start, start + 3).map(({ field, label }) => <TSBField key={field} label={translate(label)} fieldId={`crossing-${field}-field`}
               validationState={isMandatory(field) ? 'error' : 'none'} className={isMandatory(field) ? 'tsb-field-invalid' : undefined}>
@@ -190,7 +192,7 @@ const CrossingForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
       </section>
       <section className="occurrence-form-section" aria-labelledby="crossing-details-title">
         <h2 className="section-head" id="crossing-details-title">{translate('crossing_details')}</h2>
-        <div className="crossing-grid occurrence-form-section-body">{column(4, 13)}{column(13, 16)}</div>
+        <div className="crossing-grid occurrence-form-section-body">{column(4, 10)}{column(10, 16)}</div>
       </section>
     </>}
     {lookupOpen && model && <CrossingLookupDrawer userId={userId} occNo={occNo} screen={model} onSelect={selectLocation} onClose={closeLookup} />}

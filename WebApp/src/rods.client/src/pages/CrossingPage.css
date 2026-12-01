@@ -1,10 +1,11 @@
-.crossing-page { display: grid; gap: 1rem; min-width: 0; padding: 1rem; }
-.crossing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; align-items: start; }
-.crossing-fields { display: grid; gap: .8rem; min-width: 0; }
+.crossing-page { display: grid; gap: .5rem; min-width: 0; padding: .75rem; }
+.crossing-page .occurrence-form-section-body { padding: .5rem .75rem; }
+.crossing-page .occurrence-form-section > .section-head { padding: .375rem .75rem; }
+.crossing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
+.crossing-fields { display: grid; gap: .375rem; min-width: 0; }
 .crossing-fields .fui-Field { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 1fr); align-items: center; gap: .75rem; }
 .crossing-fields .fui-Label { margin: 0; padding: 0; overflow-wrap: anywhere; }
 .crossing-page :is(.fui-Input, .fui-Combobox), .crossing-lookup-criteria :is(.fui-Input, .fui-Combobox) { width: 100%; min-width: 0; box-sizing: border-box; }
-.crossing-lookup-actions { display: flex; justify-content: flex-end; margin-bottom: 1rem; }
 .fui-OverlayDrawer:has(.crossing-lookup) { --fui-Drawer--size: min(96vw, 1200px); width: min(96vw, 1200px) !important; max-width: min(96vw, 1200px) !important; }
 /* Match Find Occurrence: search applies a selection without saving a record. */
 .fui-OverlayDrawer:has(.crossing-lookup) button[aria-label="Save"] { display: none; }
@@ -19,5 +20,5 @@
 .crossing-lookup-results .tsb-grid-row-selected[data-fui-focus-visible],
 .crossing-lookup-results .tsb-grid-row-selected .fui-DataGridCell { background-color: #dce9f7 !important; }
 .crossing-lookup-results .tsb-grid-row-selected { box-shadow: inset .25rem 0 #0f6cbd; }
-@media (max-width: 70rem) { .crossing-fields .fui-Field { grid-template-columns: minmax(0, 1fr); gap: .25rem; } }
+@media (max-width: 40rem) { .crossing-fields .fui-Field { grid-template-columns: minmax(0, 1fr); gap: .25rem; } }
 @media (max-width: 48rem) { .crossing-grid, .crossing-lookup-criteria { grid-template-columns: minmax(0, 1fr); gap: .8rem; } }
