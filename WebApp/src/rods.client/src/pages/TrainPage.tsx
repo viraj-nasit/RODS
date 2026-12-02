@@ -259,6 +259,10 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
     </div>
   }
   const column = (start: number, end: number) => <div className="train-fields">{trainFields.slice(start, end).map(renderField)}</div>
+  const selectedTrainName = String(draft?.train.TRAIN_NO_NAME ?? '').toUpperCase()
+  // Show the live name without changing saved records or the sequence used to switch trains.
+  const trainOptions = model?.trains.map(item => ({ ID: item.train.TRAIN_SEQ,
+    Display: item.train.TRAIN_SEQ === draft?.train.TRAIN_SEQ ? selectedTrainName : String(item.train.TRAIN_NO_NAME).toUpperCase() })) ?? []
   return <section className="train-page" aria-label={translate('nav_train')} aria-busy={loading || busy}>
     {error && <MessageBar intent="error"><MessageBarBody role="alert">{translate(error)}{' '}
       <Button onClick={() => requestAction({ kind: 'refresh' })} disabled={loading || busy}>{translate('search_retry')}</Button>
@@ -271,25 +275,25 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
     {model && <>
       {!model.canWrite && <MessageBar intent="info"><MessageBarBody>{translate('train_read_only')}</MessageBarBody></MessageBar>}
       <ValidationSummaryBanner items={summary} />
-      <section className="train-group occurrence-form-section" aria-labelledby="train-section-title">
-        <h2 className="section-head" id="train-section-title">
-          <span>{translate('nav_train')}</span>
-          <span className="occurrence-section-actions">
+      <div className="train-record-bar">
+          <div className="train-record-selector" ref={element => { element?.querySelector('input')?.setAttribute('autocomplete', 'off') }}>
+            <TSBField label={translate('train_selected')} fieldId="train-selector-field">
+              <TSBDropdown id="train-selector" value={draft?.train.TRAIN_SEQ ?? null} searchable clearable disabled={loading || busy || createOpen || !model.trains.length}
+                options={trainOptions}
+                placeholder={translate('search_select')} onChange={value => { if (Number(value) !== (draft?.train.TRAIN_SEQ ?? 0)) requestAction({ kind: 'select', sequence: value === null ? 0 : Number(value) }) }} />
+            </TSBField>
+          </div>
+          <div className="occurrence-section-actions">
             <Button appearance="primary" disabled={disabled} onClick={() => requestAction({ kind: 'new' })}>{translate('train_add')}</Button>
             <Button appearance="primary" disabled={disabled || !draft} onClick={() => {
               if (draft?.hasRollingStock) setError('train_remove_rolling_stock')
               else requestAction({ kind: 'remove' })
             }}>{translate('train_remove')}</Button>
-          </span>
-        </h2>
-        <div className="train-grid occurrence-form-section-body">
-          <div className="train-fields" ref={element => { element?.querySelector('input')?.setAttribute('autocomplete', 'off') }}>
-            <TSBField label={translate('train_selected')} fieldId="train-selector-field">
-              <TSBDropdown id="train-selector" value={draft?.train.TRAIN_SEQ ?? null} searchable clearable disabled={loading || busy || createOpen || !model.trains.length}
-                options={model.trains.map(item => ({ ID: item.train.TRAIN_SEQ, Display: String(item.train.TRAIN_NO_NAME).toUpperCase() }))}
-                placeholder={translate('search_select')} onChange={value => { if (Number(value) !== (draft?.train.TRAIN_SEQ ?? 0)) requestAction({ kind: 'select', sequence: value === null ? 0 : Number(value) }) }} />
-            </TSBField>
           </div>
+      </div>
+      <section className="train-group occurrence-form-section" aria-labelledby="train-section-title">
+        <h2 className="section-head" id="train-section-title">{translate('nav_train')}{draft ? ` - ${selectedTrainName}` : ''}</h2>
+        <div className="train-grid occurrence-form-section-body">
           {draft && column(0, 1)}
         </div>
       </section>
