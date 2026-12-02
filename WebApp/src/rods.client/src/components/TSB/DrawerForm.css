@@ -1,0 +1,17 @@
+.occurrence-drawer-form {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.occurrence-drawer-form :is(.fui-Input, .fui-Combobox) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.occurrence-drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

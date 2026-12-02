@@ -1,7 +1,7 @@
 import { RouterProvider, createBrowserRouter } from 'react-router-dom'
 import { MainLayout } from './components/Layout'
 import { CurrentUserProvider } from './contexts/CurrentUserContext'
-import { useLanguage } from './contexts/LanguageContext'
+import { useLanguage, type MessageKey } from './contexts/LanguageContext'
 import { AdministrationPage } from './pages/AdministrationPage'
 import { MyOccurrencesPage } from './pages/MyOccurrencesPage'
 import { OccurrenceLayout } from './pages/OccurrenceLayout'
@@ -14,6 +14,7 @@ import { TrackPage } from './pages/TrackPage'
 import { TiePlatePage } from './pages/TiePlatePage'
 import { GeometryPage } from './pages/GeometryPage'
 import { RailPage } from './pages/RailPage'
+import { TrainPage } from './pages/TrainPage'
 import './App.css'
 
 const ContentPlaceholder = () => {
@@ -24,6 +25,11 @@ const ContentPlaceholder = () => {
       {translate('lbl_content_placeholder')}
     </section>
   )
+}
+
+const OccurrenceSectionPlaceholder = ({ title }: { title: MessageKey }) => {
+  const { translate } = useLanguage()
+  return <section><h1>{translate(title)}</h1><p>{translate('nav_section_unavailable')}</p></section>
 }
 
 const router = createBrowserRouter([
@@ -45,6 +51,11 @@ const router = createBrowserRouter([
           { path: 'track/rail', element: <RailPage /> },
           { path: 'track/tieplates', element: <TiePlatePage /> },
           { path: 'track/geometry', element: <GeometryPage /> },
+          { path: 'train', element: <TrainPage /> },
+          { path: 'crossing', element: <OccurrenceSectionPlaceholder title="nav_crossing" /> },
+          { path: 'crossing/awd', element: <OccurrenceSectionPlaceholder title="nav_awd" /> },
+          { path: 'crossing/crossing-vehicle', element: <OccurrenceSectionPlaceholder title="nav_crossing_vehicle" /> },
+          { path: 'trespasser', element: <OccurrenceSectionPlaceholder title="nav_trespasser" /> },
         ],
       })),
       { path: '*', element: <ContentPlaceholder /> },

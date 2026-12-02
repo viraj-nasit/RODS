@@ -3,7 +3,7 @@ using TSB.RODS.Data;
 
 namespace TSB.RODS.Data.Repositories
 {
-    public class TrainRepository
+    public partial class TrainRepository
     {
         private RodsDbContext _db;
 

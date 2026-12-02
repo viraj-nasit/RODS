@@ -25,6 +25,7 @@ export interface SearchLookupOption {
   id: number
   label: string
   parentId?: number
+  status?: number
 }
 
 export type SearchLookup =
@@ -35,6 +36,8 @@ export type SearchLookup =
   | 'subdName'
   | 'province'
   | 'cityTown'
+
+export type OccurrenceOverviewLookup = SearchLookup | 'activityType' | 'collisionType' | 'station' | 'timezone'
 
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL?.trim() || '/api').replace(/\/$/, '')
 
@@ -122,6 +125,23 @@ export interface OccurrenceRecord {
   currentSummary: string | null
 }
 
+export interface OccurrenceOverviewRecord extends OccurrenceRecord {
+  fields: Record<OccurrenceOverviewNumberField, number | null>
+  spurName: string | null
+}
+
+export const occurrenceOverviewNumberFields = [
+  'classId', 'occTime', 'timezoneId', 'occTypeId', 'accIncTypeId', 'activityTypeId',
+  'collisionTypeId', 'noTrainInvolved', 'subdOwnerId', 'subdNameId', 'subdMileage',
+  'spurMileage', 'provinceId', 'placeId', 'cityTownId', 'primeRwyCauseCodeId',
+  'fraReportableInd', 'collisionRiskInd', 'afterDerailInd', 'fireInd', 'explosionInd',
+  'evacuationInd', 'fuelLostInd', 'injuriesInd', 'dgReleasedNotFromDgCarsInd',
+  'runawayRollingStockInd', 'wlDerailInd', 'wlSecurementInd', 'wlSwitchingWithoutAirInd',
+  'wlLossOfControlInd', 'totRsInvolved', 'dgCarsInvolvedInd', 'totDgCarsInvolved',
+  'dgReleasedCarInd', 'totDgReleasedCar', 'derailedRsInd', 'totDerailedRs',
+] as const
+export type OccurrenceOverviewNumberField = typeof occurrenceOverviewNumberFields[number]
+
 export interface OccurrenceStatusDates {
   releaseDt: string | null
   closeoutIicDt: string | null
@@ -172,6 +192,38 @@ export const openOccurrence = async (
   }
 }
 
+export const openOccurrenceOverview = async (
+  userId: string, occurrenceNumber: string, signal: AbortSignal,
+): Promise<OccurrenceOverviewRecord> => {
+  const result = await requestOccurrences(
+    `/Occurrence/Open/${encodeURIComponent(userId)}/${encodeURIComponent(occurrenceNumber)}`, signal,
+  )
+  const fields = {} as Record<OccurrenceOverviewNumberField, number | null>
+  for (const name of occurrenceOverviewNumberFields) {
+    const value = read(result, name)
+    if (value != null && (typeof value !== 'number' || !Number.isFinite(value))) {
+      throw new Error('occurrences_load_failed')
+    }
+    fields[name] = value ?? null
+  }
+  const occId = read(result, 'occId')
+  const occNo = read(result, 'occNo')
+  const occDt = read(result, 'occDt')
+  const spurName = read(result, 'spurName')
+  if (typeof occId !== 'number' || typeof occNo !== 'string' || typeof occDt !== 'string' ||
+      (spurName != null && typeof spurName !== 'string')) throw new Error('occurrences_load_failed')
+  return {
+    occId,
+    occNo,
+    occDt,
+    releaseDt: read(result, 'releaseDt') as string | null,
+    initialSummary: read(result, 'initialSummary') as string | null,
+    currentSummary: read(result, 'currentSummary') as string | null,
+    fields,
+    spurName: spurName ?? null,
+  }
+}
+
 export const getOccurrenceLastUpdates = async (
   userId: string, occurrenceNumber: string, language: Language, signal: AbortSignal,
 ): Promise<OccurrenceLastUpdate[]> => {
@@ -202,7 +254,7 @@ export const getOccurrenceLastUpdates = async (
 }
 
 export const getOccurrenceSearchLookup = async (
-  lookup: SearchLookup,
+  lookup: OccurrenceOverviewLookup,
   language: Language,
   signal: AbortSignal,
   occurrenceTypeId?: number,
@@ -225,10 +277,12 @@ export const getOccurrenceSearchLookup = async (
       : (language === 'fr' ? read('descFre') || read('descEng') : read('descEng'))
     const parentId = lookup === 'subdName'
       ? read('subdOwnerId')
-      : lookup === 'cityTown' ? read('provinceId') : undefined
+      : lookup === 'cityTown' || lookup === 'station' ? read('provinceId') : undefined
+    const status = read('status')
     if (typeof id !== 'number' || typeof label !== 'string') {
       throw new Error(`Invalid ${lookup} lookup response.`)
     }
-    return { id, label, parentId: typeof parentId === 'number' ? parentId : undefined }
+    return { id, label, parentId: typeof parentId === 'number' ? parentId : undefined,
+      status: typeof status === 'number' ? status : undefined }
   })
 }

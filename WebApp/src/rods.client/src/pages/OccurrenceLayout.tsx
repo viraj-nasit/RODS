@@ -89,7 +89,7 @@ export const OccurrenceLayout = () => {
           {translate(error)}{' '}
           <Button type="button" onClick={() => setRetry((value) => value + 1)}>{translate('search_retry')}</Button>
         </MessageBarBody></MessageBar>}
-        <Outlet />
+        <Outlet context={{ refreshLastUpdate: () => setRetry(value => value + 1) }} />
         <Dialog open={historyKey === key && !loading && !error}
           onOpenChange={(_, data) => { if (!data.open) setHistoryKey(null) }}>
           <DialogSurface className="occurrence-update-history">

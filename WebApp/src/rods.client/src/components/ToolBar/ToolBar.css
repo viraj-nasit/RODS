@@ -168,6 +168,20 @@
   margin-left: auto;
 }
 
+.occurrence-primary-action,
+.occurrence-section-actions {
+  --colorBrandBackground: var(--rods-primary-color);
+  --colorCompoundBrandStroke: var(--rods-primary-color);
+}
+
+.occurrence-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .occurrence-tools .app-toolbar .fui-Button {
   box-sizing: border-box;
   height: 32px;

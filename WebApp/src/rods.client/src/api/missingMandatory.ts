@@ -3,6 +3,10 @@ import type { Language } from '../contexts/LanguageContext'
 export interface MissingMandatory {
   conditionId: number
   screenId: string
+  trainSeq?: number
+  webControlId?: string
+  field?: string
+  message?: string
 }
 
 const base = (import.meta.env.VITE_API_BASE_URL?.trim() || '/api').replace(/\/$/, '')
@@ -21,6 +25,11 @@ export const getMissingMandatories = async (occId: number, language: Language, s
     const conditionId = read('conditionId')
     const screenId = read('screenId')
     if (typeof conditionId !== 'number' || typeof screenId !== 'string') throw new Error('track_mandatory_load_failed')
-    return { conditionId, screenId }
+    const url = read('url')
+    const train = typeof url === 'string' ? url.match(/[?&]train=(\d+)(?:&|$)/i) : null
+    const webControlId = read('webControlId'), field = read('field'), message = read('message')
+    return { conditionId, screenId, trainSeq: train ? Number(train[1]) : undefined,
+      webControlId: typeof webControlId === 'string' ? webControlId : undefined,
+      field: typeof field === 'string' ? field : undefined, message: typeof message === 'string' ? message : undefined }
   })
 }
