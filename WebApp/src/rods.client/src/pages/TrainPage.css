@@ -3,7 +3,9 @@
 .train-page .occurrence-form-section > .section-head { padding: .375rem .75rem; flex-wrap: wrap; }
 .train-page .section-head { overflow-wrap: anywhere; }
 .train-record-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1.25rem; min-width: 0; }
-.train-record-selector { min-width: 0; max-width: 30rem; }
+.train-record-picker { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; min-width: 0; }
+.train-record-selector { flex: 1 1 20rem; min-width: 0; max-width: 30rem; }
+.train-record-navigation { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
 .train-record-selector .fui-Field { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: .75rem; }
 .train-record-selector .fui-Label { margin: 0; padding: 0; }
 .train-group { margin: 0; }
