@@ -12,6 +12,8 @@ interface OccurrenceMandatoryValue {
   tiePlateMissingConditions: number[]
   geometryMissing: boolean
   geometryMissingConditions: number[]
+  railMissing: boolean
+  railMissingConditions: number[]
   trainMissing: boolean
   trainMissingItems: MissingMandatory[]
   crossingMissing: boolean
@@ -65,6 +67,8 @@ export const OccurrenceMandatoryProvider = ({ children }: { children: ReactNode 
     tiePlateMissingConditions: canRead && state.scope === scope ? state.items.filter(item => item.screenId === '8').map(item => item.conditionId) : [],
     geometryMissing: canRead && state.scope === scope && state.items.some(item => item.screenId === '9'),
     geometryMissingConditions: canRead && state.scope === scope ? state.items.filter(item => item.screenId === '9').map(item => item.conditionId) : [],
+    railMissing: canRead && state.scope === scope && state.items.some(item => item.screenId === '7'),
+    railMissingConditions: canRead && state.scope === scope ? state.items.filter(item => item.screenId === '7').map(item => item.conditionId) : [],
     trainMissing: canRead && state.scope === scope && state.items.some(item => item.screenId === '10'),
     trainMissingItems: canRead && state.scope === scope ? state.items.filter(item => item.screenId === '10') : [],
     crossingMissing: canRead && state.scope === scope && state.items.some(item => item.screenId === '24'),
