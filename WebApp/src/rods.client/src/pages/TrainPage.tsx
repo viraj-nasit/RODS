@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle,
   Input, MessageBar, MessageBarBody, Spinner } from '@fluentui/react-components'
 import { TSBDropdown, TSBField, type DropdownOption } from '@tsb/common-components'
+import { ChevronLeftRegular, ChevronRightRegular } from '@fluentui/react-icons'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { getTrainLookups, getTrainScreen, removeTrain, saveTrainScreen, trainFields, trainFieldValue,
   type TrainDetails, type TrainField, type TrainFieldDefinition, type TrainLookupName, type TrainScreen } from '../api/train'
@@ -259,6 +260,17 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
     </div>
   }
   const column = (start: number, end: number) => <div className="train-fields">{trainFields.slice(start, end).map(renderField)}</div>
+  const selectedTrainName = String(draft?.train.TRAIN_NO_NAME ?? '').toUpperCase()
+  // Show the live name without changing saved records or the sequence used to switch trains.
+  const trainOptions = model?.trains.map(item => ({ ID: item.train.TRAIN_SEQ,
+    Display: item.train.TRAIN_SEQ === draft?.train.TRAIN_SEQ ? selectedTrainName : String(item.train.TRAIN_NO_NAME).toUpperCase() })) ?? []
+  // Match the shared dropdown's display order, including natural number sorting.
+  const orderedTrains = [...trainOptions].sort((a, b) => a.Display.localeCompare(b.Display, undefined, { numeric: true, sensitivity: 'base' }))
+  const selectedTrainIndex = orderedTrains.findIndex(item => item.ID === draft?.train.TRAIN_SEQ)
+  const navigateTrain = (offset: -1 | 1) => {
+    const target = orderedTrains[selectedTrainIndex + offset]
+    if (target) requestAction({ kind: 'select', sequence: target.ID })
+  }
   return <section className="train-page" aria-label={translate('nav_train')} aria-busy={loading || busy}>
     {error && <MessageBar intent="error"><MessageBarBody role="alert">{translate(error)}{' '}
       <Button onClick={() => requestAction({ kind: 'refresh' })} disabled={loading || busy}>{translate('search_retry')}</Button>
@@ -271,25 +283,33 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
     {model && <>
       {!model.canWrite && <MessageBar intent="info"><MessageBarBody>{translate('train_read_only')}</MessageBarBody></MessageBar>}
       <ValidationSummaryBanner items={summary} />
-      <section className="train-group occurrence-form-section" aria-labelledby="train-section-title">
-        <h2 className="section-head" id="train-section-title">
-          <span>{translate('nav_train')}</span>
-          <span className="occurrence-section-actions">
+      <div className="train-record-bar">
+        <div className="train-record-picker">
+          <div className="train-record-selector" ref={element => { element?.querySelector('input')?.setAttribute('autocomplete', 'off') }}>
+            <TSBField label={translate('train_selected')} fieldId="train-selector-field">
+              <TSBDropdown id="train-selector" value={draft?.train.TRAIN_SEQ ?? null} searchable clearable disabled={loading || busy || createOpen || !model.trains.length}
+                options={trainOptions}
+                placeholder={translate('search_select')} onChange={value => { if (Number(value) !== (draft?.train.TRAIN_SEQ ?? 0)) requestAction({ kind: 'select', sequence: value === null ? 0 : Number(value) }) }} />
+            </TSBField>
+          </div>
+          <div className="train-record-navigation" role="group" aria-label={translate('train_selected')}>
+            <Button icon={<ChevronLeftRegular />} disabled={loading || busy || createOpen || selectedTrainIndex <= 0}
+              onClick={() => navigateTrain(-1)}>{translate('occurrences_previous')}</Button>
+            <Button icon={<ChevronRightRegular />} disabled={loading || busy || createOpen || !orderedTrains.length || selectedTrainIndex >= orderedTrains.length - 1}
+              onClick={() => navigateTrain(1)}>{translate('occurrences_next')}</Button>
+          </div>
+        </div>
+          <div className="occurrence-section-actions">
             <Button appearance="primary" disabled={disabled} onClick={() => requestAction({ kind: 'new' })}>{translate('train_add')}</Button>
             <Button appearance="primary" disabled={disabled || !draft} onClick={() => {
               if (draft?.hasRollingStock) setError('train_remove_rolling_stock')
               else requestAction({ kind: 'remove' })
             }}>{translate('train_remove')}</Button>
-          </span>
-        </h2>
-        <div className="train-grid occurrence-form-section-body">
-          <div className="train-fields" ref={element => { element?.querySelector('input')?.setAttribute('autocomplete', 'off') }}>
-            <TSBField label={translate('train_selected')} fieldId="train-selector-field">
-              <TSBDropdown id="train-selector" value={draft?.train.TRAIN_SEQ ?? null} searchable clearable disabled={loading || busy || createOpen || !model.trains.length}
-                options={model.trains.map(item => ({ ID: item.train.TRAIN_SEQ, Display: String(item.train.TRAIN_NO_NAME).toUpperCase() }))}
-                placeholder={translate('search_select')} onChange={value => { if (Number(value) !== (draft?.train.TRAIN_SEQ ?? 0)) requestAction({ kind: 'select', sequence: value === null ? 0 : Number(value) }) }} />
-            </TSBField>
           </div>
+      </div>
+      <section className="train-group occurrence-form-section" aria-labelledby="train-section-title">
+        <h2 className="section-head" id="train-section-title">{translate('nav_train')}{draft ? ` - ${selectedTrainName}` : ''}</h2>
+        <div className="train-grid occurrence-form-section-body">
           {draft && column(0, 1)}
         </div>
       </section>
