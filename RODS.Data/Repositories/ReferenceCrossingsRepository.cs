@@ -8,7 +8,7 @@ using static TSB.RODS.Data.Enumerations.Enums;
 
 namespace TSB.RODS.Data.Repositories
 {
-    public class CrossingsRepository
+    public partial class CrossingsRepository
     {
         private RodsDbContext _db;
         private readonly ILogger<CrossingsRepository> _logger;

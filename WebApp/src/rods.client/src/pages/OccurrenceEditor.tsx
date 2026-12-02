@@ -184,8 +184,8 @@ export const OccurrenceEditor = ({ initial, labels, userId, onSaved }: {
   }
   const setField = (name: OccurrenceOverviewNumberField, value: number | null) => {
     setSaved(false)
-    if (name === 'accIncTypeId') previewType(value)
-    if (name === 'occTypeId') previewType(null)
+    if (name === 'accIncTypeId') previewType(value, draft.fields.occTypeId)
+    if (name === 'occTypeId') previewType(null, value)
     if (name === 'provinceId') setCityQuery('')
     setDraft(current => ({ ...current, fields: {
       ...current.fields, [name]: value,
@@ -259,7 +259,7 @@ export const OccurrenceEditor = ({ initial, labels, userId, onSaved }: {
           ...(contributingCauseChange.addCauseCodeId == null ? [] : [contributingCauseChange.addCauseCodeId]),
         ])
       }
-      updateSavedType(initial.occNo, input.accIncTypeId)
+      updateSavedType(initial.occNo, input.accIncTypeId, input.occTypeId)
       try {
         const result = await openOccurrenceOverview(userId, initial.occNo, new AbortController().signal)
         if (mounted.current) {

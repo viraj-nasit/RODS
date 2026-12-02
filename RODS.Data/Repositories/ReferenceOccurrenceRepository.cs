@@ -665,31 +665,32 @@ namespace TSB.RODS.Data.Repositories
 
         public async Task<List<CityTownVm>> GetCitiesByProvinceAsync(int provId) => _mapper.Map<List<CityTownVm>>(await _db.CITY_TOWN_L.Where(c => c.PROVINCE_ID == provId).OrderBy(c => c.CITY_TOWN_NAME).ToListAsync());
 
-        public async Task<List<AccIncTypeVm>> GetAccIncByOccTypeAsync(int? occTypeId)
+        public async Task<List<AccIncTypeVm>> GetAccIncByOccTypeAsync(int? occTypeId, string? lang = "en")
         {
-            List<ACC_INC_TYPE_L> list = null;
+            IQueryable<ACC_INC_TYPE_L> query = _db.ACC_INC_TYPE_L;
             List<int> accs;
 
             switch (occTypeId)
             {
                 default:
-                    list = await _db.ACC_INC_TYPE_L.ToListAsync();
                     break;
                 case 1: //ACCIDENT
                     accs = new List<int>() { 15, 46, 47, 16, 17, 29, 30, 31, 32, 33, 34, 23, 43, 44, 45 };
-                    list = await _db.ACC_INC_TYPE_L.Where(c => accs.Contains(c.ACC_INC_TYPE_ID)).ToListAsync();
+                    query = query.Where(c => accs.Contains(c.ACC_INC_TYPE_ID));
                     break;
                 case 3: //INCIDENT
                     accs = new List<int>() { 20, 39, 22, 38, 40, 37, 41, 49, 50, 51, 52, 53, 54, 55, 56 };
-                    list = await _db.ACC_INC_TYPE_L.Where(c => accs.Contains(c.ACC_INC_TYPE_ID)).ToListAsync();
+                    query = query.Where(c => accs.Contains(c.ACC_INC_TYPE_ID));
                     break;
                 case 4: //PROVINCIAL
                     accs = new List<int>() { 15, 46, 47, 16, 17, 29, 30, 31, 32, 33, 34, 23, 43, 44, 45, 20, 39, 22, 38, 40, 37, 41, 49, 50, 51, 52, 53, 54, 56 };
-                    list = await _db.ACC_INC_TYPE_L.Where(c => accs.Contains(c.ACC_INC_TYPE_ID)).ToListAsync();
+                    query = query.Where(c => accs.Contains(c.ACC_INC_TYPE_ID));
                     break;
             }
 
-            return _mapper.Map<List<AccIncTypeVm>>(list);
+            var ordered = string.Equals(lang, "fr", StringComparison.OrdinalIgnoreCase)
+                ? query.OrderBy(c => c.DESC_FRE) : query.OrderBy(c => c.DESC_ENG);
+            return _mapper.Map<List<AccIncTypeVm>>(await ordered.ToListAsync());
         }
         #region FromMasterPageWS
         public async Task<bool> ReleaseToIIC(string occNo)

@@ -39,6 +39,9 @@ namespace TSB.RODS.Data.Repositories
 
             var occurrence = await _db.OCCURRENCE
                                         .AsSplitQuery()
+                                        .Include(c => c.CROSSING)
+                                        .Include(c => c.AWD)
+                                        .Include(c => c.CROSSING_VEHICLE)
                                         .Include(c => c.CLASS)
                                         .Include(c => c.TRACK)
                                             .ThenInclude(t => t.TRACK_INSPECT)

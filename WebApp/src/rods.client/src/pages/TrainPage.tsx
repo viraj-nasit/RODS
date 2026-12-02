@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Button, Checkbox, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle,
+import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle,
   Input, MessageBar, MessageBarBody, Spinner } from '@fluentui/react-components'
 import { TSBDropdown, TSBField, type DropdownOption } from '@tsb/common-components'
 import { useParams, useSearchParams } from 'react-router-dom'
@@ -230,19 +230,21 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
   const mandatoryField = (field: TrainField) => mandatoryItems.some(item => mandatoryControls[item.webControlId ?? ''] === field)
   const renderField = (definition: TrainFieldDefinition) => {
     const { field, label, lookup, max, maxLength } = definition
+    const indicator = field === 'CABOOSE_PRESENT_IND'
     const value = trainFieldValue(draft, definition)
     const id = `train-${field}`
     const invalid = Boolean(fieldError(field) || mandatoryField(field))
     const options = lookup && lookup !== 'station' ? (lookups[lookup] ?? []).filter(row => row.status === 0 || row.id === Number(trainFieldValue(original, definition)))
       .map(row => ({ ID: row.id, Display: `${row.status === 0 ? '' : `${translate('notification_inactive')} `}${language === 'fr' ? row.descFre || row.descEng : row.descEng}` }))
       .sort((a, b) => a.Display.localeCompare(b.Display, language)) : []
-    return <div key={field} ref={lookup ? element => { element?.querySelector('input')?.setAttribute('autocomplete', 'off') } : undefined}
+    return <div key={field} ref={lookup || indicator ? element => { element?.querySelector('input')?.setAttribute('autocomplete', 'off') } : undefined}
       onBlur={() => setTouched(previous => ({ ...previous, [field]: true }))}>
-      {field === 'CABOOSE_PRESENT_IND' ? <Checkbox id={id} label={translate(label)} disabled={disabled}
-        checked={value === 1} onChange={(_, data) => update(definition, data.checked === true ? 1 : 0)} /> :
       <TSBField label={translate(label)} fieldId={`${id}-field`} validationState={invalid ? 'error' : 'none'}
         className={invalid ? 'tsb-field-invalid' : undefined}>
-        {lookup === 'station' ? <TSBVirtualizedDropdown key={`${field}:${draft?.train.TRAIN_SEQ}:${language}`} id={id}
+        {indicator ? <TSBDropdown id={id} value={value === null ? null : Number(value)} clearable searchable={false} disabled={disabled}
+          options={[{ ID: 1, Display: translate('btn_yes') }, { ID: 0, Display: translate('btn_no') }]}
+          placeholder={translate('search_select')} onChange={next => update(definition, next === null ? null : Number(next))} /> :
+          lookup === 'station' ? <TSBVirtualizedDropdown key={`${field}:${draft?.train.TRAIN_SEQ}:${language}`} id={id}
           value={value === null ? null : Number(value)} options={field === 'TRAIN_ORIGIN_ID' ? stationLists.origin : stationLists.destination}
           loading={stationsLoading} disabled={disabled || (stationsError && !stations)} invalid={invalid}
           onChange={next => update(definition, next === null ? null : Number(next))} /> : lookup ? <TSBDropdown id={id} value={value === null ? null : Number(value)} options={options} searchable disabled={disabled}
@@ -253,7 +255,7 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
           <Input id={id} value={String(value ?? '')} disabled={disabled} inputMode={max === undefined ? 'text' : 'numeric'} maxLength={maxLength}
             aria-required={field === 'TRAIN_NO_NAME'} aria-invalid={invalid}
             onChange={(_, data) => { if (max !== undefined && !/^\d*$/.test(data.value)) return; update(definition, data.value) }} />}
-      </TSBField>}
+      </TSBField>
     </div>
   }
   const column = (start: number, end: number) => <div className="train-fields">{trainFields.slice(start, end).map(renderField)}</div>
@@ -269,24 +271,26 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
     {model && <>
       {!model.canWrite && <MessageBar intent="info"><MessageBarBody>{translate('train_read_only')}</MessageBarBody></MessageBar>}
       <ValidationSummaryBanner items={summary} />
-      <div className="occurrence-section-actions">
-        <Button appearance="primary" disabled={disabled} onClick={() => requestAction({ kind: 'new' })}>{translate('train_add')}</Button>
-        <Button appearance="primary" disabled={disabled || !draft} onClick={() => {
-          if (draft?.hasRollingStock) setError('train_remove_rolling_stock')
-          else requestAction({ kind: 'remove' })
-        }}>{translate('train_remove')}</Button>
-      </div>
       <section className="train-group occurrence-form-section" aria-labelledby="train-section-title">
-        <h2 className="section-head" id="train-section-title">{translate('nav_train')}</h2>
-        <div className="occurrence-form-section-body">
-          <div className="train-selector-row" ref={element => { element?.querySelector('input')?.setAttribute('autocomplete', 'off') }}>
+        <h2 className="section-head" id="train-section-title">
+          <span>{translate('nav_train')}</span>
+          <span className="occurrence-section-actions">
+            <Button appearance="primary" disabled={disabled} onClick={() => requestAction({ kind: 'new' })}>{translate('train_add')}</Button>
+            <Button appearance="primary" disabled={disabled || !draft} onClick={() => {
+              if (draft?.hasRollingStock) setError('train_remove_rolling_stock')
+              else requestAction({ kind: 'remove' })
+            }}>{translate('train_remove')}</Button>
+          </span>
+        </h2>
+        <div className="train-grid occurrence-form-section-body">
+          <div className="train-fields" ref={element => { element?.querySelector('input')?.setAttribute('autocomplete', 'off') }}>
             <TSBField label={translate('train_selected')} fieldId="train-selector-field">
               <TSBDropdown id="train-selector" value={draft?.train.TRAIN_SEQ ?? null} searchable clearable disabled={loading || busy || createOpen || !model.trains.length}
                 options={model.trains.map(item => ({ ID: item.train.TRAIN_SEQ, Display: String(item.train.TRAIN_NO_NAME).toUpperCase() }))}
                 placeholder={translate('search_select')} onChange={value => { if (Number(value) !== (draft?.train.TRAIN_SEQ ?? 0)) requestAction({ kind: 'select', sequence: value === null ? 0 : Number(value) }) }} />
             </TSBField>
           </div>
-          {draft && <div className="train-grid">{column(0, 1)}</div>}
+          {draft && column(0, 1)}
         </div>
       </section>
       {!draft && <MessageBar intent="info"><MessageBarBody>{translate(model.trains.length ? 'train_no_selection' : 'train_no_records')}</MessageBarBody></MessageBar>}
