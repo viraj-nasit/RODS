@@ -72,19 +72,19 @@ export const OccurrenceLayout = () => {
             </div>
           </div>
           <div className="occurrence-page-tools-actions">
+            {occurrenceNumber && canView && !error && (
+              <button type="button" className="occurrence-last-update" onClick={() => setHistoryKey(key)}
+                disabled={loading || updates.length === 0}>
+                <span>{translate('lbl_last_update')}:</span>{' '}
+                {loading ? <Spinner size="tiny" /> : latest
+                  ? `${latest.lastUpdateUser ?? ''} @ ${latest.lastUpdateDate
+                    ? `${formatUpdateDate(latest.lastUpdateDate)} ${latest.timeZone}` : 'n/a'}`
+                  : translate('lbl_last_update_unavailable')}
+              </button>
+            )}
             <OccurrenceTools />
           </div>
         </div>
-        {occurrenceNumber && canView && !error && (
-          <button type="button" className="occurrence-last-update" onClick={() => setHistoryKey(key)}
-            disabled={loading || updates.length === 0}>
-            <span>{translate('lbl_last_update')}:</span>{' '}
-            {loading ? <Spinner size="tiny" /> : latest
-              ? `${latest.lastUpdateUser ?? ''} @ ${latest.lastUpdateDate
-                ? `${formatUpdateDate(latest.lastUpdateDate)} ${latest.timeZone}` : 'n/a'}`
-              : translate('lbl_last_update_unavailable')}
-          </button>
-        )}
         {occurrenceNumber && canView && error && <MessageBar intent="error"><MessageBarBody>
           {translate(error)}{' '}
           <Button type="button" onClick={() => setRetry((value) => value + 1)}>{translate('search_retry')}</Button>
