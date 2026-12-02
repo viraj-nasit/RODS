@@ -53,11 +53,12 @@ namespace RODS.Functions.Functions
 
         [OpenApiOperation(operationId: nameof(GetAccIncByOccType), tags: ["Occurences"])]
         [OpenApiParameter(name: "occTypeId", In = ParameterLocation.Path, Required = true, Type = typeof(int))]
+        [OpenApiParameter(name: "lang", In = ParameterLocation.Query, Required = false, Type = typeof(string))]
         [OpenApiResponseWithBody(statusCode: HttpStatusCode.OK, contentType: "application/json", bodyType: typeof(List<AccIncTypeVm>))]
         public async Task<IEnumerable<AccIncTypeVm>> GetAccIncByOccType([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "Occurrence/GetAccIncByOccType/{occTypeId}")] HttpRequestData req,
           int occTypeId)
         {
-            return await _occurrenceRepository.GetAccIncByOccTypeAsync(occTypeId);
+            return await _occurrenceRepository.GetAccIncByOccTypeAsync(occTypeId, req.Query["lang"] ?? "en");
         }
 
         [Function(nameof(GetCauseByFRACode))]
