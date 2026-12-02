@@ -220,6 +220,12 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
                     <WarningFilled aria-hidden="true" />
                   </span>
                 </Tooltip>
+              ) : child.key === 'occurrence-track-rail' && mandatory?.railMissing ? (
+                <Tooltip content={translate('rail_missing_navigation')} relationship="label">
+                  <span role="img" aria-label={translate('rail_missing_navigation')} className="nav-mandatory-warning">
+                    <WarningFilled aria-hidden="true" />
+                  </span>
+                </Tooltip>
               ) : child.key === 'occurrence-track-geometry' && mandatory?.geometryMissing ? (
                 <Tooltip content={translate('geometry_missing_navigation')} relationship="label">
                   <span role="img" aria-label={translate('geometry_missing_navigation')} className="nav-mandatory-warning">
@@ -237,7 +243,7 @@ export const LeftNav = ({ isOpen, isPinned, onToggle, onTogglePin }: LeftNavProp
         ? [{ name: translate('nav_administration'), url: '/administration', key: 'administration' }]
         : []),
     ],
-    [hasReportAccess, mandatory?.trackMissing, mandatory?.tiePlateMissing, mandatory?.geometryMissing, mandatory?.trainMissing,
+    [hasReportAccess, mandatory?.trackMissing, mandatory?.tiePlateMissing, mandatory?.geometryMissing, mandatory?.railMissing, mandatory?.trainMissing,
       occurrenceBasePath, occurrenceNavigation.accidentTypeId, translate, user?.rodsUserClassString],
   )
 
