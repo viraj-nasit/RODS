@@ -8,7 +8,10 @@ export type TrainAttribute = 'TRAIN_NO_NAME' | 'TRAIN_TYPE_ID' | 'TRAIN_OPERATOR
   'NO_CARS' | 'NO_LOCOMOTIVES' | 'LEAD_LOCOMOTIVE_NO' | 'NO_LOADED_CARS' | 'NO_EMPTY_CARS' | 'NO_DG_CARS' |
   'TRAIN_LENGTH_FT' | 'TRAIN_TONNAGE' | 'CABOOSE_PRESENT_IND' | 'DITCHLIGHT_ID' | 'HEADLIGHT_ID' |
   'TIBS_ID' | 'SBU_TYPE_ID' | 'DERAIL_1ST_POSITION' | 'TRAIN_ORIGIN_ID' | 'TRAIN_DESTINATION_ID'
-export type OperationAttribute = 'MaxSubdSpeed' | 'ApproxTrainSpeed' | 'MotivePowerControlId' | 'TrainControlId'
+export const operationAttributes = ['MaxSubdSpeed', 'ApproxTrainSpeed', 'MotivePowerControlId', 'TrainControlId',
+  'Tso', 'EquipmentRestriction', 'Pso', 'Dgs', 'SignalInd', 'MiscInd', 'MainTrackAuthorizationId', 'MovementControlTypeId',
+  'EventRecorderInd', 'RecorderWorkInd', 'RecorderDownloadedInd', 'CommunicationRecordedInd', 'WhistleSoundedInd', 'CrewOriginId', 'CrewDestinationId'] as const
+export type OperationAttribute = typeof operationAttributes[number]
 export type TrainField = TrainAttribute | OperationAttribute
 export type Train = { OCC_ID: number; OCC_NO: string; TRAIN_SEQ: number } & Record<TrainAttribute, string | number | null>
 export type TrainOperation = { occId: number; occNo: string; trainSeq: number } & Record<OperationAttribute, number | string | null>
@@ -48,7 +51,7 @@ export const trainFieldValue = (details: TrainDetails | null, definition: TrainF
 export const blankTrain = (occId: number, occNo: string): TrainDetails => ({
   train: { ...Object.fromEntries(trainFields.filter(f => !f.operation).map(({ field }) => [field, null])),
     OCC_ID: occId, OCC_NO: occNo, TRAIN_SEQ: 0, TRAIN_NO_NAME: '' } as Train,
-  operation: { occId, occNo, trainSeq: 0, MaxSubdSpeed: null, ApproxTrainSpeed: null, MotivePowerControlId: null, TrainControlId: null },
+  operation: { ...Object.fromEntries(operationAttributes.map(field => [field, null])), occId, occNo, trainSeq: 0 } as TrainOperation,
   hasRollingStock: false,
 })
 const base = (import.meta.env.VITE_API_BASE_URL?.trim() || '/api').replace(/\/$/, '')
@@ -88,6 +91,11 @@ const screen = (value: unknown): TrainScreen => {
       if (definition.operation) result.operation[definition.field as OperationAttribute] = fieldValue as number | string | null
       else result.train[definition.field as TrainAttribute] = fieldValue as number | string | null
     }
+    for (const field of operationAttributes) {
+      const value = read(operation, field) ?? null
+      if (value !== null && typeof value !== 'number' && typeof value !== 'string') throw new Error('train_load_failed')
+      result.operation[field] = value
+    }
     return result
   })
   return { occId, occNo, trains, canWrite: read(row, 'canWrite') === true, savedTrainSeq: read(row, 'savedTrainSeq') as number | null ?? null }
@@ -109,11 +117,19 @@ export const saveTrainScreen = async (userId: string, occNo: string, details: Tr
 }
 export const removeTrain = async (userId: string, occNo: string, sequence: number) =>
   screen(await request(`${path(userId, occNo)}/${sequence}`, 'DELETE'))
-export const getTrainLookups = async (signal: AbortSignal): Promise<Record<typeof trainLookupNames[number], TrackLookup[]>> => {
-  const entries = await Promise.all(trainLookupNames.map(async name => {
+export const saveTrainOperationScreen = async (userId: string, occNo: string, operation: TrainOperation) => {
+  const payload = { ...operation }
+  for (const field of operationAttributes) payload[field] = String(operation[field] ?? '').trim() === '' ? null : Number(operation[field])
+  return screen(await request(`/trainOperationScreen/${encodeURIComponent(userId)}/${encodeURIComponent(occNo)}`, 'PUT', payload))
+}
+const loadTrainLookups = async <T extends string>(names: readonly T[], signal: AbortSignal): Promise<Record<T, TrackLookup[]>> => {
+  const entries = await Promise.all(names.map(async name => {
     const rows = await request(`/lookups/${name}?lang=en&filter=All`, 'GET', undefined, signal) as Record<string, unknown>[]
     return [name, rows.map(row => ({ id: read(row, `${name}Id`) as number, descEng: read(row, 'descEng') as string ?? '',
       descFre: read(row, 'descFre') as string ?? '', status: read(row, 'status') as number }))] as const
   }))
-  return Object.fromEntries(entries) as Record<typeof trainLookupNames[number], TrackLookup[]>
+  return Object.fromEntries(entries) as Record<T, TrackLookup[]>
 }
+export const getTrainLookups = (signal: AbortSignal) => loadTrainLookups(trainLookupNames, signal)
+export const trainOperationLookupNames = ['mainTrackAuthorization', 'movementControlType'] as const
+export const getTrainOperationLookups = (signal: AbortSignal) => loadTrainLookups(trainOperationLookupNames, signal)
