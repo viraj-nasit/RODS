@@ -360,20 +360,17 @@ export const OccurrenceEditor = ({ initial, labels, userId, onSaved }: {
   }
   const f = draft.fields
   const primaryCause = causes.find(cause => cause.id === f.primeRwyCauseCodeId)
-  return <section className="occurrence-overview" aria-label={`${translate('nav_occurrence')} ${draft.occNo}`}>
-    <header className="overview-title">
-      <div>
-        <p>{translate('nav_occurrence')}</p>
-        <h1 aria-label={`${translate('nav_occurrence')} ${draft.occNo}`}>{draft.occNo}</h1>
-      </div>
-      <div className="overview-status" role="status">
-        {saving ? translate('overview_saving') : dirty ? translate('overview_unsaved') : null}
-      </div>
-    </header>
+  return <section className="occurrence-overview" aria-labelledby="occurrence-overview-heading">
+    <h1 className="overview-visually-hidden" id="occurrence-overview-heading">
+      {translate('nav_occurrence')} {draft.occNo}
+    </h1>
     {loading && <Spinner label={translate('occurrences_opening')} />}
     {error && <MessageBar intent="error"><MessageBarBody>{translate(error)}{' '}
       {error === 'occurrences_load_failed' && <Button onClick={() => { setLoading(true); setRetry(value => value + 1) }}>{translate('search_retry')}</Button>}
     </MessageBarBody></MessageBar>}
+    {(saving || dirty) && <div className="overview-status" role="status">
+      {saving ? translate('overview_saving') : translate('overview_unsaved')}
+    </div>}
     <ValidationSummaryBanner items={showRequired ? missingFields.map(name => ({
       key: name, label: translate(requiredLabels[name]), message: translate('overview_required'),
       href: `#overview-${name}`, onSelect: () => focusField(name),
@@ -386,13 +383,13 @@ export const OccurrenceEditor = ({ initial, labels, userId, onSaved }: {
       <MessageBar intent="error"><MessageBarBody>{translate('occurrences_load_failed')}{' '}
         <Button onClick={() => setRetry(value => value + 1)}>{translate('search_retry')}</Button>
       </MessageBarBody></MessageBar>}
-    <dl className="overview-header">
-      {field('search_class', labels.className)}
-      {field('lbl_date', draft.occDt.slice(0, 10))}
-      {field('notification_time', [f.occTime === null ? '0:00' : formatTime(f.occTime), labels.timezone].filter(Boolean).join(' '))}
-    </dl>
     <div className="overview-layout">
       <div className="overview-column">
+      <dl className="overview-header">
+        {field('search_class', labels.className)}
+        {field('lbl_date', draft.occDt.slice(0, 10))}
+        {field('notification_time', [f.occTime === null ? '0:00' : formatTime(f.occTime), labels.timezone].filter(Boolean).join(' '))}
+      </dl>
       <section className="overview-panel" id="overview-information"><h2>{translate('overview_information')}</h2>
         <div className="overview-form-grid">
           {selectLookup('occType', 'occTypeId', 'search_occurrence_type')}
