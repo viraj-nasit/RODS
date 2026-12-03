@@ -29,6 +29,14 @@ public class TrainScreenFunction(ILogger<TrainScreenFunction> logger, TrainRepos
         [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "trainScreen/{userId}/{occNo}")] HttpRequestData req,
         string userId, string occNo, CancellationToken ct) => Handle(req, userId, occNo, "save", 0, ct);
 
+    [Function(nameof(SaveOccurrenceTrainOperation))]
+    [OpenApiOperation(operationId: nameof(SaveOccurrenceTrainOperation), tags: ["Train"])]
+    [OpenApiRequestBody("application/json", typeof(TrainOperationVm))]
+    [OpenApiResponseWithBody(HttpStatusCode.OK, "application/json", typeof(TrainScreenVm))]
+    public Task<HttpResponseData> SaveOccurrenceTrainOperation(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "trainOperationScreen/{userId}/{occNo}")] HttpRequestData req,
+        string userId, string occNo, CancellationToken ct) => Handle(req, userId, occNo, "operation", 0, ct);
+
     [Function(nameof(RemoveOccurrenceTrain))]
     [OpenApiOperation(operationId: nameof(RemoveOccurrenceTrain), tags: ["Train"])]
     [OpenApiResponseWithBody(HttpStatusCode.OK, "application/json", typeof(TrainScreenVm))]
@@ -57,6 +65,14 @@ public class TrainScreenFunction(ILogger<TrainScreenFunction> logger, TrainRepos
                         throw new ArgumentException("Train identifiers do not match.");
                     input.Train.OCC_NO = occurrence.OccNo;
                     savedSequence = await trains.SaveTrainScreenAsync(input, auditUser, ct);
+                }
+                else if (action == "operation")
+                {
+                    var input = await req.ReadFromJsonAsync<TrainOperationVm>(ct) ?? throw new ArgumentException("train_invalid_operation");
+                    if (input.OccId != occurrence.OccId || input.TrainSeq <= 0 ||
+                        !string.Equals(input.OccNo, occurrence.OccNo, StringComparison.OrdinalIgnoreCase))
+                        throw new ArgumentException("train_invalid_operation");
+                    savedSequence = await trains.SaveTrainOperationScreenAsync(input, auditUser, ct);
                 }
                 else
                 {

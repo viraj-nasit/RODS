@@ -2,12 +2,6 @@
 .train-page .occurrence-form-section-body { padding: .5rem .75rem; }
 .train-page .occurrence-form-section > .section-head { padding: .375rem .75rem; flex-wrap: wrap; }
 .train-page .section-head { overflow-wrap: anywhere; }
-.train-record-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1.25rem; min-width: 0; }
-.train-record-picker { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; min-width: 0; }
-.train-record-selector { flex: 1 1 20rem; min-width: 0; max-width: 30rem; }
-.train-record-navigation { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
-.train-record-selector .fui-Field { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: .75rem; }
-.train-record-selector .fui-Label { margin: 0; padding: 0; }
 .train-group { margin: 0; }
 .train-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
 .train-fields { display: grid; gap: .375rem; min-width: 0; }
@@ -15,5 +9,4 @@
 .train-fields .fui-Label { margin: 0; padding: 0; overflow-wrap: anywhere; }
 .train-page :is(.fui-Input, .fui-Combobox) { width: 100%; min-width: 0; box-sizing: border-box; }
 @media (max-width: 40rem) { .train-fields .fui-Field { grid-template-columns: minmax(0, 1fr); gap: .25rem; } }
-@media (max-width: 40rem) { .train-record-bar { grid-template-columns: minmax(0, 1fr); gap: .5rem; } .train-record-selector { max-width: none; } }
 @media (max-width: 48rem) { .train-grid { grid-template-columns: minmax(0, 1fr); gap: .8rem; } }

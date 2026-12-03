@@ -15,6 +15,7 @@ import { Outlet, useParams } from 'react-router-dom'
 import { OccurrenceTools } from '../components/ToolBar/OccurrenceTools'
 import { isMessageKey, useLanguage, type MessageKey } from '../contexts/LanguageContext'
 import { OccurrencePageActionsProvider } from '../contexts/OccurrencePageActions'
+import { TrainSelectionProvider } from '../contexts/TrainSelectionContext'
 import { useCurrentUser } from '../contexts/CurrentUserContext'
 import { getOccurrenceLastUpdates, type OccurrenceLastUpdate } from '../api/occurrenceSearch'
 import '../components/ToolBar/ToolBar.css'
@@ -62,7 +63,7 @@ export const OccurrenceLayout = () => {
   const latest = updates[0]
 
   return (
-    <OccurrencePageActionsProvider>
+    <TrainSelectionProvider scope={JSON.stringify([userId, occurrenceNumber])}><OccurrencePageActionsProvider>
       <div className="occurrence-layout">
         <div className="occurrence-page-tools">
           <div className="occurrence-page-tools-heading">
@@ -126,6 +127,6 @@ export const OccurrenceLayout = () => {
           </DialogSurface>
         </Dialog>
       </div>
-    </OccurrencePageActionsProvider>
+    </OccurrencePageActionsProvider></TrainSelectionProvider>
   )
 }

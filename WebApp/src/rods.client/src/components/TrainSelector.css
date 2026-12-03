@@ -1,0 +1,8 @@
+.train-record-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1.25rem; min-width: 0; }
+.train-record-picker { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; min-width: 0; }
+.train-record-selector { flex: 1 1 20rem; min-width: 0; max-width: 30rem; }
+.train-record-navigation { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.train-record-selector .fui-Field { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: .75rem; }
+.train-record-selector .fui-Label { margin: 0; padding: 0; }
+.train-record-bar > .occurrence-section-actions:has(.train-record-count) { align-self: start; min-height: 2rem; }
+@media (max-width: 40rem) { .train-record-bar { grid-template-columns: minmax(0, 1fr); gap: .5rem; } .train-record-selector { max-width: none; } }
