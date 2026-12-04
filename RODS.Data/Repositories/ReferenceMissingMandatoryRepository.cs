@@ -208,6 +208,63 @@ namespace TSB.RODS.Data.Repositories
             return missingMandatorys;
         }
 
+        public async Task<Dictionary<int, List<TrainMandatoryRuleVm>>> GetApplicableTrainMandatoryRulesAsync(int occId, CancellationToken ct)
+        {
+            var occurrence = await _db.OCCURRENCE.AsNoTracking().Include(o => o.TRACK)
+                .Include(o => o.TRAIN).ThenInclude(t => t.TRAIN_OPERATION).SingleAsync(o => o.OCC_ID == occId, ct);
+            var status = await _occurrenceRepository.GetOccurrenceStatusAsync(null, occurrence);
+            await using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Resources", "MissingMandatory.json"));
+            var conditions = await JsonSerializer.DeserializeAsync<List<MissingMandatoryConditions>>(stream, cancellationToken: ct);
+            var rules = (conditions ?? []).Where(c => c.ScreenId == "10" &&
+                (c.ConditionId is 31 or 76 or 77 or >= 101 and <= 109) &&
+                (status != OccurrenceState.IIC.ToString() || c.AppliesTo == status)).ToList();
+            Dictionary<int, List<TrainMandatoryRuleVm>> result = [];
+            foreach (var train in occurrence.TRAIN)
+            {
+                List<TrainMandatoryRuleVm> applicable = [];
+                foreach (var rule in rules)
+                {
+                    if (!await ConditionAppliesAsync(rule.ConditionId.ToString(), occurrence, true, "en", train.TRAIN_SEQ)) continue;
+                    applicable.Add(new TrainMandatoryRuleVm
+                    {
+                        ConditionId = rule.ConditionId, WebControlId = rule.WebControl,
+                        MessageEng = Resources.MissingMandatory.ResourceManager.GetString(rule.Message, System.Globalization.CultureInfo.GetCultureInfo("en")) ?? "",
+                        MessageFre = Resources.MissingMandatory.ResourceManager.GetString(rule.Message, System.Globalization.CultureInfo.GetCultureInfo("fr")) ?? ""
+                    });
+                }
+                result[train.TRAIN_SEQ] = applicable;
+            }
+            return result;
+        }
+
+        public async Task<List<string>> GetRequiredCrossingFieldsAsync(int occId, CancellationToken ct)
+        {
+            var occurrence = await _db.OCCURRENCE.AsNoTracking().Include(o => o.CROSSING)
+                .SingleAsync(o => o.OCC_ID == occId, ct);
+            var status = await _occurrenceRepository.GetOccurrenceStatusAsync(null, occurrence);
+            await using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Resources", "MissingMandatory.json"));
+            var conditions = await JsonSerializer.DeserializeAsync<List<MissingMandatoryConditions>>(stream, cancellationToken: ct);
+            List<string> fields = [];
+            foreach (var condition in conditions ?? [])
+            {
+                if (condition.ScreenId != "24" || condition.ConditionId is < 163 or > 168 ||
+                    (status == OccurrenceState.IIC.ToString() && condition.AppliesTo != status)) continue;
+                // Preserve applicability for populated fields, using the same rules as Missing Mandatory.
+                if (await ConditionAppliesAsync(condition.ConditionId.ToString(), occurrence, true, "en"))
+                    fields.Add(condition.WebControl);
+            }
+            return fields;
+        }
+
+        public async Task<bool> IsAwdTypeRequiredAsync(int occId, CancellationToken ct)
+        {
+            var occurrence = await _db.OCCURRENCE.AsNoTracking().Include(o => o.CROSSING)
+                .SingleAsync(o => o.OCC_ID == occId, ct);
+            // Rule 169 applies at Close; returnAll checks applicability even when the saved type is populated.
+            return await _occurrenceRepository.GetOccurrenceStatusAsync(null, occurrence) == OccurrenceState.Close.ToString()
+                && await ConditionAppliesAsync("169", occurrence, true, "en");
+        }
+
         private async Task<bool> ConditionAppliesAsync(string ConditionID, OCCURRENCE occurrence, bool returnAll, string lang, int? trainSeq = null, int? rsSeq = null, int? crewSeq = null)
         {
             List<int> _searchedCauseCodes = new List<int>();
@@ -391,9 +448,9 @@ namespace TSB.RODS.Data.Repositories
                         //Loop through all trains to make sure at least 1 train has a train type of 23, 24 or 12
                         foreach (TRAIN train in occurrence.TRAIN)
                         {
-                            if (train.TRAIN_TYPE_ID == 23 || //23: TRACK UNIT/HI-RAIL
+                            if (!returnAll && (train.TRAIN_TYPE_ID == 23 || //23: TRACK UNIT/HI-RAIL
                                 train.TRAIN_TYPE_ID == 24 || //24: TRACK UNIT/OTHER
-                                train.TRAIN_TYPE_ID == 12) //12: WORK --- TFS #3000: Re-instate "WORK" in the condition
+                                train.TRAIN_TYPE_ID == 12)) //12: WORK --- TFS #3000: Re-instate "WORK" in the condition
                                 return false;
                         }
                         return true;
@@ -727,7 +784,7 @@ namespace TSB.RODS.Data.Repositories
                             if (train.TRAIN_OPERATION != null && train.TRAIN_OPERATION.APPROX_TRAIN_SPEED != null)
                             {
                                 //if (train.TRAIN_OPERATION.APPROX_TRAIN_SPEED != 0)
-                                if (train.TRAIN_OPERATION.APPROX_TRAIN_SPEED >= 0)
+                                if (!returnAll && train.TRAIN_OPERATION.APPROX_TRAIN_SPEED >= 0)
                                 {
                                     speedAboveZero = true;
                                     break;
@@ -749,7 +806,7 @@ namespace TSB.RODS.Data.Repositories
                         //When adding a new train trainSeq is null
                         var train = occurrence.TRAIN.Where(t => t.TRAIN_SEQ == trainSeq).FirstOrDefault();
 
-                        if (train != null && (train.TRAIN_OPERATION == null || train.TRAIN_OPERATION.TRAIN_CONTROL_ID == null || train.TRAIN_OPERATION.TRAIN_CONTROL_ID == 0))
+                        if (train != null && (returnAll || train.TRAIN_OPERATION == null || train.TRAIN_OPERATION.TRAIN_CONTROL_ID == null || train.TRAIN_OPERATION.TRAIN_CONTROL_ID == 0))
                             return true;
                     }
                     break;
@@ -952,7 +1009,7 @@ namespace TSB.RODS.Data.Repositories
                         var train = occurrence.TRAIN.Where(t => t.TRAIN_SEQ == trainSeq).FirstOrDefault();
 
                         if (!(train == null))
-                            if ((train.NO_CARS == null || train.NO_CARS == 0) && (train.NO_LOCOMOTIVES == null || train.NO_LOCOMOTIVES == 0))
+                            if (returnAll || ((train.NO_CARS == null || train.NO_CARS == 0) && (train.NO_LOCOMOTIVES == null || train.NO_LOCOMOTIVES == 0)))
                                 return true;
                     }
                     break;
@@ -988,7 +1045,7 @@ namespace TSB.RODS.Data.Repositories
 
                         if (!(train == null))
                             if (occurrence.ACC_INC_TYPE_ID == 20 &&
-                                train.TRAIN_TYPE_ID == 8 &&
+                                (train.TRAIN_TYPE_ID == 8 || returnAll) &&
                                 (train.NO_CARS != 1 || returnAll))
                                 return true;
                     }

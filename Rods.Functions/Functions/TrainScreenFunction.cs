@@ -12,7 +12,7 @@ using OccurrenceRepository = TSB.RODS.Data.Repositories.OccurrenceRepository;
 namespace RODS.Functions.Functions;
 
 public class TrainScreenFunction(ILogger<TrainScreenFunction> logger, TrainRepository trains,
-    SecurityRepository security, OccurrenceRepository occurrences, CassRepository cass)
+    SecurityRepository security, OccurrenceRepository occurrences, CassRepository cass, MissingMandatoryRepository mandatory)
 {
     [Function(nameof(GetOccurrenceTrainScreen))]
     [OpenApiOperation(operationId: nameof(GetOccurrenceTrainScreen), tags: ["Train"])]
@@ -82,6 +82,9 @@ public class TrainScreenFunction(ILogger<TrainScreenFunction> logger, TrainRepos
             }
             var result = await trains.GetTrainScreenAsync(occurrence.OccId, occurrence.OccNo, ct);
             result.CanWrite = canWrite;
+            var mandatoryRules = await mandatory.GetApplicableTrainMandatoryRulesAsync(occurrence.OccId, ct);
+            foreach (var train in result.Trains)
+                train.MandatoryRules = mandatoryRules.GetValueOrDefault(train.Train.TRAIN_SEQ) ?? [];
             result.SavedTrainSeq = savedSequence;
             return await Json(req, HttpStatusCode.OK, result, ct);
         }

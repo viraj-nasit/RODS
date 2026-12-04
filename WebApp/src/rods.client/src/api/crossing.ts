@@ -8,7 +8,7 @@ export type CrossingField = 'noTracks' | 'xingTypeId' | 'xingImpactTypeId' | 'xi
   'xingSightlineId' | 'xingGradientPct' | 'xingRoadApproachId' | 'antiWhistlingInd' | 'sidewalkCrossingInd' | 'flagmanInPositionInd'
 export type CrossingLocationField = 'xingTcNo' | 'street' | 'xingSubdName' | 'xingSubdMileage' | 'xingSpurName' | 'xingSpurMileage'
 export type Crossing = { occId: number; occNo: string } & Record<CrossingField | CrossingLocationField, number | string | null>
-export interface CrossingScreen { crossing: Crossing; canWrite: boolean; occurrenceSubdivisionId: number | null;
+export interface CrossingScreen { crossing: Crossing; canWrite: boolean; requiredFields: string[]; occurrenceSubdivisionId: number | null;
   occurrenceSubdivisionName: string | null; occurrenceSubdivisionNameFre: string | null; occurrenceMileage: number | null }
 export interface CrossingFieldDefinition { field: CrossingField; label: MessageKey; lookup?: CrossingLookupName; min?: number; max?: number; indicator?: boolean }
 export const crossingFields: CrossingFieldDefinition[] = [
@@ -69,7 +69,9 @@ const screen = (value: unknown): CrossingScreen => {
     if (next !== null && typeof next !== 'number' && typeof next !== 'string') throw new Error('crossing_load_failed')
     crossing[field] = next
   }
+  const requiredFields = read(row, 'requiredFields')
   return { crossing, canWrite: read(row, 'canWrite') === true,
+    requiredFields: Array.isArray(requiredFields) ? requiredFields.filter((field): field is string => typeof field === 'string') : [],
     occurrenceSubdivisionId: read(row, 'occurrenceSubdivisionId') as number | null ?? null,
     occurrenceSubdivisionName: read(row, 'occurrenceSubdivisionName') as string | null ?? null,
     occurrenceSubdivisionNameFre: read(row, 'occurrenceSubdivisionNameFre') as string | null ?? null,

@@ -19,6 +19,7 @@ interface OccurrenceMandatoryValue {
   crossingMissing: boolean
   crossingMissingItems: MissingMandatory[]
   awdMissing: boolean
+  awdMissingItems: MissingMandatory[]
   crossingVehicleMissing: boolean
   error: boolean
   refresh: (occId?: number, signal?: AbortSignal) => Promise<void>
@@ -74,6 +75,7 @@ export const OccurrenceMandatoryProvider = ({ children }: { children: ReactNode 
     crossingMissing: canRead && state.scope === scope && state.items.some(item => item.screenId === '24'),
     crossingMissingItems: canRead && state.scope === scope ? state.items.filter(item => item.screenId === '24') : [],
     awdMissing: canRead && state.scope === scope && state.items.some(item => item.screenId === '25'),
+    awdMissingItems: canRead && state.scope === scope ? state.items.filter(item => item.screenId === '25') : [],
     crossingVehicleMissing: canRead && state.scope === scope && state.items.some(item => item.screenId === '26'),
     error: canRead && state.scope === scope && state.error,
     refresh,

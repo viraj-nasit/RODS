@@ -12,7 +12,7 @@ using OccurrenceRepository = TSB.RODS.Data.Repositories.OccurrenceRepository;
 namespace RODS.Functions.Functions;
 
 public class CrossingScreenFunction(ILogger<CrossingScreenFunction> logger, CrossingsRepository crossings,
-    SecurityRepository security, OccurrenceRepository occurrences, CassRepository cass)
+    SecurityRepository security, OccurrenceRepository occurrences, CassRepository cass, MissingMandatoryRepository mandatory)
 {
     [Function(nameof(GetOccurrenceCrossingScreen))]
     [OpenApiOperation(operationId: nameof(GetOccurrenceCrossingScreen), tags: ["Crossing"])]
@@ -62,6 +62,7 @@ public class CrossingScreenFunction(ILogger<CrossingScreenFunction> logger, Cros
             }
             var screen = await crossings.GetCrossingScreenAsync(occurrence.OccId, ct);
             screen.CanWrite = canWrite;
+            screen.RequiredFields = await mandatory.GetRequiredCrossingFieldsAsync(occurrence.OccId, ct);
             return await Json(req, HttpStatusCode.OK, screen, ct);
         }
         catch (UnauthorizedAccessException) { return await Json(req, HttpStatusCode.Forbidden, new { error = "track_no_access" }, ct); }

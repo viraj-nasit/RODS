@@ -15,7 +15,8 @@ export type OperationAttribute = typeof operationAttributes[number]
 export type TrainField = TrainAttribute | OperationAttribute
 export type Train = { OCC_ID: number; OCC_NO: string; TRAIN_SEQ: number } & Record<TrainAttribute, string | number | null>
 export type TrainOperation = { occId: number; occNo: string; trainSeq: number } & Record<OperationAttribute, number | string | null>
-export interface TrainDetails { train: Train; operation: TrainOperation; hasRollingStock: boolean }
+export interface TrainMandatoryRule { conditionId: number; webControlId: string; messageEng: string; messageFre: string }
+export interface TrainDetails { train: Train; operation: TrainOperation; hasRollingStock: boolean; mandatoryRules: TrainMandatoryRule[] }
 export interface TrainScreen { occId: number; occNo: string; canWrite: boolean; savedTrainSeq: number | null; trains: TrainDetails[] }
 export interface TrainFieldDefinition {
   field: TrainField; label: MessageKey; operation?: boolean; lookup?: TrainLookupName; max?: number; maxLength?: number; groupThousands?: boolean
@@ -53,6 +54,7 @@ export const blankTrain = (occId: number, occNo: string): TrainDetails => ({
     OCC_ID: occId, OCC_NO: occNo, TRAIN_SEQ: 0, TRAIN_NO_NAME: '' } as Train,
   operation: { ...Object.fromEntries(operationAttributes.map(field => [field, null])), occId, occNo, trainSeq: 0 } as TrainOperation,
   hasRollingStock: false,
+  mandatoryRules: [],
 })
 const base = (import.meta.env.VITE_API_BASE_URL?.trim() || '/api').replace(/\/$/, '')
 const read = (row: Record<string, unknown>, name: string) => row[Object.keys(row).find(key => key.toLowerCase() === name.toLowerCase()) ?? name]
@@ -85,6 +87,14 @@ const screen = (value: unknown): TrainScreen => {
     result.train.TRAIN_SEQ = read(train, 'TRAIN_SEQ') as number
     result.operation.trainSeq = result.train.TRAIN_SEQ
     result.hasRollingStock = read(details, 'hasRollingStock') === true
+    const mandatoryRules = read(details, 'mandatoryRules')
+    if (Array.isArray(mandatoryRules)) result.mandatoryRules = mandatoryRules.map((item: unknown) => {
+      if (!item || typeof item !== 'object') throw new Error('train_load_failed')
+      const rule = item as Record<string, unknown>
+      const conditionId = read(rule, 'conditionId'), webControlId = read(rule, 'webControlId')
+      if (typeof conditionId !== 'number' || typeof webControlId !== 'string') throw new Error('train_load_failed')
+      return { conditionId, webControlId, messageEng: String(read(rule, 'messageEng') ?? ''), messageFre: String(read(rule, 'messageFre') ?? '') }
+    })
     for (const definition of trainFields) {
       const fieldValue = read(definition.operation ? operation : train, definition.field) ?? null
       if (fieldValue !== null && typeof fieldValue !== 'number' && typeof fieldValue !== 'string') throw new Error('train_load_failed')
