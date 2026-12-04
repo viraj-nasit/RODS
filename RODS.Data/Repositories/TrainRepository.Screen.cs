@@ -46,9 +46,10 @@ public partial class TrainRepository
         if (train.TRAIN_LENGTH_FT is < 0 or > 99999 || train.TRAIN_TONNAGE is < 0 or > 99999)
             throw new ArgumentException("train_range_99999");
         if (train.NO_CARS is < 0 or > 999 || train.NO_LOADED_CARS is < 0 or > 999 || train.NO_EMPTY_CARS is < 0 or > 999 ||
-            train.NO_DG_CARS is < 0 or > 999 || train.DERAIL_1ST_POSITION is < 0 or > 999 || operation.MaxSubdSpeed is < 0 or > 999)
+            train.NO_DG_CARS is < 0 or > 999 || train.DERAIL_1ST_POSITION is < 0 or > 999 ||
+            operation.MaxSubdSpeed is < 0 or > 999 || operation.ApproxTrainSpeed is < 0 or > 999)
             throw new ArgumentException("train_range_999");
-        if (train.NO_LOCOMOTIVES is < 0 or > 99 || operation.ApproxTrainSpeed is < 0 or > 99)
+        if (train.NO_LOCOMOTIVES is < 0 or > 99)
             throw new ArgumentException("train_range_99");
         if (train.CABOOSE_PRESENT_IND is not (null or 0 or 1)) throw new ArgumentException("train_invalid_caboose");
 

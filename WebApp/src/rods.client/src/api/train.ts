@@ -28,7 +28,7 @@ export const trainFields: TrainFieldDefinition[] = [
   { field: 'TIMETABLE_DIR_ID', label: 'train_timetable_direction', lookup: 'direction' },
   { field: 'MotivePowerControlId', label: 'train_motive_power', lookup: 'motivePowerControl', operation: true },
   { field: 'MaxSubdSpeed', label: 'train_max_speed', max: 999, maxLength: 3, operation: true },
-  { field: 'ApproxTrainSpeed', label: 'train_approx_speed', max: 99, maxLength: 2, operation: true },
+  { field: 'ApproxTrainSpeed', label: 'train_approx_speed', max: 999, maxLength: 3, operation: true },
   { field: 'TrainControlId', label: 'train_control', lookup: 'trainControl', operation: true },
   { field: 'NO_CARS', label: 'train_cars', max: 999, maxLength: 3 },
   { field: 'NO_LOCOMOTIVES', label: 'train_locomotives', max: 99, maxLength: 2 },
