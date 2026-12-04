@@ -6,6 +6,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { getTrainLookups, getTrainScreen, removeTrain, saveTrainScreen, trainFields, trainFieldValue,
   type TrainDetails, type TrainField, type TrainFieldDefinition, type TrainLookupName, type TrainScreen } from '../api/train'
 import type { TrackLookup } from '../api/track'
+import type { MissingMandatory } from '../api/missingMandatory'
 import { useCurrentUser } from '../contexts/CurrentUserContext'
 import { useTrainSelection } from '../contexts/TrainSelectionContext'
 import { TrainSelector } from '../components/TrainSelector'
@@ -35,6 +36,7 @@ const mandatoryControls: Record<string, TrainField | undefined> = {
   txtTrainNoName: 'TRAIN_NO_NAME', rcbTrainType: 'TRAIN_TYPE_ID', rcbTrainOperator: 'TRAIN_OPERATOR_ID',
   rcbTimetableDirection: 'TIMETABLE_DIR_ID', txtNumCars: 'NO_CARS', txtNumLocomotives: 'NO_LOCOMOTIVES',
   lblNoOfCarsLocomotives: 'NO_CARS', txtLength: 'TRAIN_LENGTH_FT', txtTonnage: 'TRAIN_TONNAGE',
+  lblTrainType_Condition31: 'TRAIN_TYPE_ID',
   txtMaxSpeed: 'MaxSubdSpeed', txtApproxSpeed: 'ApproxTrainSpeed', rcbMethodTrainControl: 'TrainControlId',
 }
 
@@ -223,7 +225,31 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
       message: message === 'train_out_of_range' ? formatMessage(message, max ?? 0) : translate(message),
       href: `#train-${field}`, onSelect: () => focusControl(`train-${field}`) }] : []
   })
-  const mandatoryItems = draft ? (mandatory?.trainMissingItems ?? []).filter(item => item.trainSeq === undefined || item.trainSeq === draft.train.TRAIN_SEQ) : []
+  const mandatoryCandidates: MissingMandatory[] = draft ? (mandatory?.trainMissingItems ?? [])
+    .filter(item => item.trainSeq === undefined || item.trainSeq === draft.train.TRAIN_SEQ) : []
+  for (const rule of draft?.mandatoryRules ?? []) {
+    if (!mandatoryCandidates.some(item => item.conditionId === rule.conditionId)) mandatoryCandidates.push({
+      conditionId: rule.conditionId, screenId: '10', trainSeq: draft!.train.TRAIN_SEQ, webControlId: rule.webControlId,
+      message: language === 'fr' ? rule.messageFre || rule.messageEng : rule.messageEng,
+    })
+  }
+  const currentTrains = model?.trains.map(item => item.train.TRAIN_SEQ === draft?.train.TRAIN_SEQ ? draft : item) ?? []
+  const mandatoryItems = mandatoryCandidates.filter(item => {
+    if (!draft) return false
+    if (item.conditionId === 31) return !currentTrains.some(train => [12, 23, 24].includes(Number(train.train.TRAIN_TYPE_ID)))
+    if (item.conditionId === 76) return !currentTrains.some(train => {
+      const speed = train.operation.ApproxTrainSpeed
+      return String(speed ?? '').trim() !== '' && Number(speed) >= 0
+    })
+    if (item.conditionId === 103) return !(Number(draft.train.NO_CARS) > 0 || Number(draft.train.NO_LOCOMOTIVES) > 0)
+    if (item.conditionId === 105) return Number(draft.train.TRAIN_TYPE_ID) === 22
+    if (item.conditionId === 106) return Number(draft.train.TRAIN_TYPE_ID) === 8 && Number(draft.train.NO_CARS) !== 1
+    const field = mandatoryControls[item.webControlId ?? '']
+    const definition = trainFields.find(definition => definition.field === field)
+    if (!definition) return true
+    const value = trainFieldValue(draft, definition)
+    return !String(value ?? '').trim() || (item.conditionId === 77 && Number(value) === 0) || Boolean(validation[definition.field])
+  })
   for (const item of mandatoryItems) {
     const field = mandatoryControls[item.webControlId ?? '']
     const definition = trainFields.find(f => f.field === field)
@@ -231,7 +257,8 @@ const TrainForm = ({ userId, occNo, initialSequence }: { userId: string; occNo: 
       message: item.message || translate('train_closeout_required'), href: field ? `#train-${field}` : '#train-selector',
       onSelect: () => focusControl(field ? `train-${field}` : 'train-selector') })
   }
-  const mandatoryField = (field: TrainField) => mandatoryItems.some(item => mandatoryControls[item.webControlId ?? ''] === field)
+  const mandatoryField = (field: TrainField) => mandatoryItems.some(item => mandatoryControls[item.webControlId ?? ''] === field ||
+    (item.conditionId === 103 && field === 'NO_LOCOMOTIVES'))
   const renderField = (definition: TrainFieldDefinition) => {
     const { field, label, lookup, max, maxLength } = definition
     const indicator = field === 'CABOOSE_PRESENT_IND'
