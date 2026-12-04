@@ -44,7 +44,7 @@ const CrossingForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
   const [lookups, setLookups] = useState<Partial<Record<CrossingLookupName, TrackLookup[]>>>({})
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false)
   const [error, setError] = useState<MessageKey | null>(null), [saved, setSaved] = useState(false)
-  const [showAll, setShowAll] = useState(false), [showMandatory, setShowMandatory] = useState(false)
+  const [showAll, setShowAll] = useState(false)
   const [touched, setTouched] = useState<Partial<Record<CrossingField, boolean>>>({})
   const [pending, setPending] = useState<Action | null>(null), [lookupOpen, setLookupOpen] = useState(false)
   const mounted = useRef(true), inFlight = useRef(false)
@@ -84,7 +84,7 @@ const CrossingForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
   const update = (changes: Partial<Crossing>) => { setSaved(false); setModel(data => data ? { ...data, crossing: { ...data.crossing, ...changes } } : data) }
   const discard = () => {
     if (original) setModel(data => data ? { ...data, crossing: structuredClone(original) } : data)
-    setTouched({}); setShowAll(false); setShowMandatory(false); setError(null); setSaved(false)
+    setTouched({}); setShowAll(false); setError(null); setSaved(false)
   }
   const save = async (): Promise<boolean> => {
     if (!model?.canWrite || !crossing || loading || inFlight.current || lookupOpen) return false
@@ -113,7 +113,7 @@ const CrossingForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
     else discard()
   }
   const checkMandatory = async () => {
-    setShowMandatory(true); setShowAll(true)
+    setShowAll(true)
     if (model?.canWrite && dirty && !await save()) return
     await refreshMandatory?.(crossing?.occId)
   }
@@ -122,7 +122,12 @@ const CrossingForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
   useRegisterOccurrenceCancel(model ? () => requestAction('cancel') : null, dirty && !disabled)
   useRegisterOccurrenceRefresh(() => requestAction('refresh'), !loading && !busy && !lookupOpen)
   useRegisterOccurrenceMandatory(model ? () => { void checkMandatory() } : null, !loading && !busy && !lookupOpen)
-  const mandatoryItems = showMandatory ? mandatory?.crossingMissingItems ?? [] : []
+  const mandatoryItems = (mandatory?.crossingMissingItems ?? []).filter(item => {
+    const field = mandatoryFields[item.webControlId ?? '']
+    if (!field || !crossing) return true
+    if ((field === 'street' || field === 'xingTcNo') && crossing.xingTypeId != null && ![1, 2].includes(Number(crossing.xingTypeId))) return false
+    return !String(crossing[field] ?? '').trim() || (field !== 'street' && field !== 'xingTcNo' && Boolean(validation[field]))
+  })
   const isMandatory = (field: string) => mandatoryItems.some(item => mandatoryFields[item.webControlId ?? ''] === field)
   const summary: ValidationSummaryItem[] = crossingFields.flatMap(({ field, label, min, max }) => {
     const message = (showAll || touched[field]) && validation[field]

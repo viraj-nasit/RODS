@@ -208,6 +208,15 @@ namespace TSB.RODS.Data.Repositories
             return missingMandatorys;
         }
 
+        public async Task<bool> IsAwdTypeRequiredAsync(int occId, CancellationToken ct)
+        {
+            var occurrence = await _db.OCCURRENCE.AsNoTracking().Include(o => o.CROSSING)
+                .SingleAsync(o => o.OCC_ID == occId, ct);
+            // Rule 169 applies at Close; returnAll checks applicability even when the saved type is populated.
+            return await _occurrenceRepository.GetOccurrenceStatusAsync(null, occurrence) == OccurrenceState.Close.ToString()
+                && await ConditionAppliesAsync("169", occurrence, true, "en");
+        }
+
         private async Task<bool> ConditionAppliesAsync(string ConditionID, OCCURRENCE occurrence, bool returnAll, string lang, int? trainSeq = null, int? rsSeq = null, int? crewSeq = null)
         {
             List<int> _searchedCauseCodes = new List<int>();

@@ -17,6 +17,7 @@ import { RailPage } from './pages/RailPage'
 import { TrainPage } from './pages/TrainPage'
 import { TrainOperationPage } from './pages/TrainOperationPage'
 import { CrossingPage } from './pages/CrossingPage'
+import { AwdPage } from './pages/AwdPage'
 import './App.css'
 
 const ContentPlaceholder = () => {
@@ -56,7 +57,7 @@ const router = createBrowserRouter([
           { path: 'train', element: <TrainPage /> },
           { path: 'train/operation', element: <TrainOperationPage /> },
           { path: 'crossing', element: <CrossingPage /> },
-          { path: 'crossing/awd', element: <OccurrenceSectionPlaceholder title="nav_awd" /> },
+          { path: 'crossing/awd', element: <AwdPage /> },
           { path: 'crossing/crossing-vehicle', element: <OccurrenceSectionPlaceholder title="nav_crossing_vehicle" /> },
           { path: 'trespasser', element: <OccurrenceSectionPlaceholder title="nav_trespasser" /> },
         ],
