@@ -128,7 +128,13 @@ const CrossingForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
     if ((field === 'street' || field === 'xingTcNo') && crossing.xingTypeId != null && ![1, 2].includes(Number(crossing.xingTypeId))) return false
     return !String(crossing[field] ?? '').trim() || (field !== 'street' && field !== 'xingTcNo' && Boolean(validation[field]))
   })
-  const isMandatory = (field: string) => mandatoryItems.some(item => mandatoryFields[item.webControlId ?? ''] === field)
+  const requiredFields = (model?.requiredFields ?? []).flatMap(control => {
+    const field = mandatoryFields[control]
+    if (!field || !crossing) return []
+    if ((field === 'street' || field === 'xingTcNo') && crossing.xingTypeId != null && ![1, 2].includes(Number(crossing.xingTypeId))) return []
+    return !String(crossing[field] ?? '').trim() || (field !== 'street' && field !== 'xingTcNo' && Boolean(validation[field])) ? [field] : []
+  })
+  const isMandatory = (field: string) => requiredFields.some(required => required === field) || mandatoryItems.some(item => mandatoryFields[item.webControlId ?? ''] === field)
   const summary: ValidationSummaryItem[] = crossingFields.flatMap(({ field, label, min, max }) => {
     const message = (showAll || touched[field]) && validation[field]
     return message ? [{ key: field, label: translate(label), message: message === 'tie_out_of_range'
@@ -138,6 +144,12 @@ const CrossingForm = ({ userId, occNo }: { userId: string; occNo: string }) => {
     const field = mandatoryFields[item.webControlId ?? '']
     summary.push({ key: `mandatory-${item.conditionId}`, message: item.message || translate('notification_required'), label: item.field,
       href: field ? `#crossing-${field}` : '#crossing-main-title', onSelect: () => focus(field ?? 'lookup-button') })
+  }
+  for (const field of requiredFields) {
+    if (mandatoryItems.some(item => mandatoryFields[item.webControlId ?? ''] === field)) continue
+    const definition = [...crossingFields, ...crossingLocationFields].find(item => item.field === field)
+    if (definition) summary.push({ key: `required-${field}`, label: translate(definition.label), message: translate('notification_required'),
+      href: `#crossing-${field}`, onSelect: () => focus(field) })
   }
   const renderField = ({ field, label, lookup, indicator, max }: CrossingFieldDefinition) => {
     const value = crossing?.[field] ?? null

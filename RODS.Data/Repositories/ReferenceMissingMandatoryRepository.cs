@@ -208,6 +208,25 @@ namespace TSB.RODS.Data.Repositories
             return missingMandatorys;
         }
 
+        public async Task<List<string>> GetRequiredCrossingFieldsAsync(int occId, CancellationToken ct)
+        {
+            var occurrence = await _db.OCCURRENCE.AsNoTracking().Include(o => o.CROSSING)
+                .SingleAsync(o => o.OCC_ID == occId, ct);
+            var status = await _occurrenceRepository.GetOccurrenceStatusAsync(null, occurrence);
+            await using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Resources", "MissingMandatory.json"));
+            var conditions = await JsonSerializer.DeserializeAsync<List<MissingMandatoryConditions>>(stream, cancellationToken: ct);
+            List<string> fields = [];
+            foreach (var condition in conditions ?? [])
+            {
+                if (condition.ScreenId != "24" || condition.ConditionId is < 163 or > 168 ||
+                    (status == OccurrenceState.IIC.ToString() && condition.AppliesTo != status)) continue;
+                // Preserve applicability for populated fields, using the same rules as Missing Mandatory.
+                if (await ConditionAppliesAsync(condition.ConditionId.ToString(), occurrence, true, "en"))
+                    fields.Add(condition.WebControl);
+            }
+            return fields;
+        }
+
         public async Task<bool> IsAwdTypeRequiredAsync(int occId, CancellationToken ct)
         {
             var occurrence = await _db.OCCURRENCE.AsNoTracking().Include(o => o.CROSSING)
