@@ -135,6 +135,10 @@
 }
 
 .occurrence-page-tools {
+  /* Match MARSIS's shared sticky toolbar beneath RODS's fixed application header. */
+  position: sticky;
+  top: var(--rods-header-height);
+  z-index: 8;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -145,6 +149,17 @@
   padding: 0.25rem 0.75rem;
   background-color: #a9c6e6;
   box-sizing: border-box;
+}
+
+/* Preserve MARSIS's validation-target clearance, including the fixed RODS header. */
+.occurrence-layout > :not(.occurrence-page-tools) [id] {
+  scroll-margin-top: calc(var(--rods-header-height) + 5rem);
+}
+
+@media (max-width: 48rem) {
+  .occurrence-layout > :not(.occurrence-page-tools) [id] {
+    scroll-margin-top: calc(var(--rods-header-height) + 8rem);
+  }
 }
 
 .occurrence-page-title {
