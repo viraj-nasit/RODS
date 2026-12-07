@@ -15,6 +15,7 @@ namespace TSB.RODS.Data.Models
 
         public string OCC_NO { get; set; } = null!;
 
+        [StringLength(510)]
         public string? SIGNAL_NO { get; set; }
 
         public int? SIGNAL_TYPE_ID { get; set; }
