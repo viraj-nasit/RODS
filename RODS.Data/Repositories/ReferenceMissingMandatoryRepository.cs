@@ -43,6 +43,7 @@ namespace TSB.RODS.Data.Repositories
                                         .Include(c => c.AWD)
                                         .Include(c => c.CROSSING_VEHICLE)
                                         .Include(c => c.CLASS)
+                                        .Include(c => c.CONTRIBUTING_CAUSE_CODES)
                                         .Include(c => c.TRACK)
                                             .ThenInclude(t => t.TRACK_INSPECT)
                                         .Include(c => c.TRAIN)
@@ -235,6 +236,28 @@ namespace TSB.RODS.Data.Repositories
                 result[train.TRAIN_SEQ] = applicable;
             }
             return result;
+        }
+
+        public async Task<List<TrainMandatoryRuleVm>> GetApplicableCrewMandatoryRulesAsync(int occId, CancellationToken ct)
+        {
+            var occurrence = await _db.OCCURRENCE.AsNoTracking().Include(o => o.CONTRIBUTING_CAUSE_CODES)
+                .SingleAsync(o => o.OCC_ID == occId, ct);
+            var status = await _occurrenceRepository.GetOccurrenceStatusAsync(null, occurrence);
+            if (!await CrewWorkloadAppliesAsync(occurrence))
+                return [];
+
+            await using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Resources", "MissingMandatory.json"));
+            var conditions = await JsonSerializer.DeserializeAsync<List<MissingMandatoryConditions>>(stream, cancellationToken: ct)
+                ?? throw new InvalidOperationException("Missing mandatory conditions are invalid.");
+            return conditions.Where(c => c.ScreenId == "12" && c.ConditionId is >= 204 and <= 216 &&
+                    (status != OccurrenceState.IIC.ToString() || c.AppliesTo == status))
+                .Select(rule => new TrainMandatoryRuleVm
+                {
+                    ConditionId = rule.ConditionId,
+                    WebControlId = rule.WebControl,
+                    MessageEng = Resources.MissingMandatory.ResourceManager.GetString(rule.Message, System.Globalization.CultureInfo.GetCultureInfo("en")) ?? "",
+                    MessageFre = Resources.MissingMandatory.ResourceManager.GetString(rule.Message, System.Globalization.CultureInfo.GetCultureInfo("fr")) ?? ""
+                }).ToList();
         }
 
         public async Task<List<string>> GetRequiredCrossingFieldsAsync(int occId, CancellationToken ct)
@@ -2603,7 +2626,12 @@ namespace TSB.RODS.Data.Repositories
         /// <returns></returns>
         private async Task<bool> ValidateCrewWorkloadAsync(OCCURRENCE occurrence, int? trainSeq = null, int? crewSeq = null)
         {
-            if (occurrence.OCC_TYPE_ID != 2 && (occurrence.CLASS_ID == 4 || occurrence.CLASS_ID == 2 || occurrence.CLASS_ID == 3) && trainSeq > 0 && crewSeq > 0)
+            return trainSeq > 0 && crewSeq > 0 && await CrewWorkloadAppliesAsync(occurrence);
+        }
+
+        private async Task<bool> CrewWorkloadAppliesAsync(OCCURRENCE occurrence)
+        {
+            if (occurrence.OCC_TYPE_ID != 2 && (occurrence.CLASS_ID == 4 || occurrence.CLASS_ID == 2 || occurrence.CLASS_ID == 3))
             {
                 bool causeCodeIsH104orH199 = false;  //Cause Code is H104(325) or H199(326)
 

@@ -1,3 +1,9 @@
+.occurrence-overview .tsb-segmented-control,
+.crew-workload .tsb-segmented-control {
+  --colorBrandBackground: var(--rods-primary-color);
+  --colorBrandBackgroundHover: #1d4058;
+}
+
 .content-placeholder {
   display: grid;
   min-height: 12rem;

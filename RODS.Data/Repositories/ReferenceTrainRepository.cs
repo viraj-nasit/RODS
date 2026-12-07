@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using TSB.RODS.Data;
 
 namespace TSB.RODS.Data.Repositories
@@ -214,8 +214,8 @@ namespace TSB.RODS.Data.Repositories
 
         public async Task<bool> InsertTRAIN_CREW(TRAIN_CREW t)
         {
-            TRAIN currentTrain = await GetTrain(t.OCC_ID, t.TRAIN_SEQ);
-
+            TRAIN currentTrain = await _db.TRAIN.Include(train => train.TRAIN_CREW)
+                .SingleAsync(train => train.OCC_ID == t.OCC_ID && train.TRAIN_SEQ == t.TRAIN_SEQ);
 
             if (currentTrain.TRAIN_CREW.Count() > 0)
             {
