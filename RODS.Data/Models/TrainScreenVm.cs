@@ -23,4 +23,5 @@ public class TrainScreenVm
     public bool CanWrite { get; set; }
     public int? SavedTrainSeq { get; set; }
     public List<TrainScreenItemVm> Trains { get; set; } = [];
+    public List<TrainMandatoryRuleVm> CrewMandatoryRules { get; set; } = [];
 }

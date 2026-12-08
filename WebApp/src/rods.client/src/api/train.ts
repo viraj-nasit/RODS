@@ -17,7 +17,7 @@ export type Train = { OCC_ID: number; OCC_NO: string; TRAIN_SEQ: number } & Reco
 export type TrainOperation = { occId: number; occNo: string; trainSeq: number } & Record<OperationAttribute, number | string | null>
 export interface TrainMandatoryRule { conditionId: number; webControlId: string; messageEng: string; messageFre: string }
 export interface TrainDetails { train: Train; operation: TrainOperation; hasRollingStock: boolean; mandatoryRules: TrainMandatoryRule[] }
-export interface TrainScreen { occId: number; occNo: string; canWrite: boolean; savedTrainSeq: number | null; trains: TrainDetails[] }
+export interface TrainScreen { occId: number; occNo: string; canWrite: boolean; savedTrainSeq: number | null; trains: TrainDetails[]; crewMandatoryRules: TrainMandatoryRule[] }
 export interface TrainFieldDefinition {
   field: TrainField; label: MessageKey; operation?: boolean; lookup?: TrainLookupName; max?: number; maxLength?: number; groupThousands?: boolean
 }
@@ -108,7 +108,18 @@ const screen = (value: unknown): TrainScreen => {
     }
     return result
   })
-  return { occId, occNo, trains, canWrite: read(row, 'canWrite') === true, savedTrainSeq: read(row, 'savedTrainSeq') as number | null ?? null }
+  const crewRules = read(row, 'crewMandatoryRules')
+  if (!Array.isArray(crewRules)) throw new Error('train_load_failed')
+  const crewMandatoryRules: TrainMandatoryRule[] = crewRules.map((item: unknown) => {
+    if (!item || typeof item !== 'object') throw new Error('train_load_failed')
+    const rule = item as Record<string, unknown>
+    const conditionId = read(rule, 'conditionId'), webControlId = read(rule, 'webControlId')
+    const messageEng = read(rule, 'messageEng'), messageFre = read(rule, 'messageFre')
+    if (typeof conditionId !== 'number' || typeof webControlId !== 'string' ||
+        typeof messageEng !== 'string' || typeof messageFre !== 'string') throw new Error('train_load_failed')
+    return { conditionId, webControlId, messageEng, messageFre }
+  })
+  return { occId, occNo, trains, crewMandatoryRules, canWrite: read(row, 'canWrite') === true, savedTrainSeq: read(row, 'savedTrainSeq') as number | null ?? null }
 }
 const path = (userId: string, occNo: string) => `/trainScreen/${encodeURIComponent(userId)}/${encodeURIComponent(occNo)}`
 export const getTrainScreen = async (userId: string, occNo: string, signal?: AbortSignal) =>

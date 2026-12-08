@@ -8,5 +8,7 @@
 .train-fields .fui-Field { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 1fr); align-items: center; gap: .75rem; }
 .train-fields .fui-Label { margin: 0; padding: 0; overflow-wrap: anywhere; }
 .train-page :is(.fui-Input, .fui-Combobox) { width: 100%; min-width: 0; box-sizing: border-box; }
+#crew-duration-field .fui-Input { background-color: var(--colorNeutralBackground3); border-color: var(--colorNeutralStroke1); }
+#crew-duration:disabled { color: var(--colorNeutralForeground1); -webkit-text-fill-color: var(--colorNeutralForeground1); }
 @media (max-width: 40rem) { .train-fields .fui-Field { grid-template-columns: minmax(0, 1fr); gap: .25rem; } }
 @media (max-width: 48rem) { .train-grid { grid-template-columns: minmax(0, 1fr); gap: .8rem; } }
