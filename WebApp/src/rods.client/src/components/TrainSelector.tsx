@@ -7,7 +7,7 @@ import { useLanguage } from '../contexts/LanguageContext'
 import './TrainSelector.css'
 
 export const TrainSelector = ({ trains, sequence, name, disabled, onSelect, actions }: {
-  trains: TrainDetails[]; sequence: number | null; name?: string; disabled: boolean;
+  trains: { train: Pick<TrainDetails['train'], 'TRAIN_SEQ' | 'TRAIN_NO_NAME'> }[]; sequence: number | null; name?: string; disabled: boolean;
   onSelect: (sequence: number) => void; actions?: ReactNode
 }) => {
   const { translate } = useLanguage()
