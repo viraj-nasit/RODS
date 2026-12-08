@@ -342,15 +342,13 @@ export const OccurrenceEditor = ({ initial, labels, userId, onSaved }: {
         options={[
           { ID: 1, Display: translate('btn_yes') },
           { ID: 0, Display: translate('btn_no') },
-          { ID: 'unanswered', Display: translate('overview_not_answered') },
         ]}
-        value={value === null ? 'unanswered' : value}
+        value={value}
         disabled={disabled || extraDisabled}
         invalid={value !== null && value !== 0 && value !== 1}
-        allowDeselect={false}
+        allowDeselect
         onChange={selected => {
-          if (selected === 'unanswered') setField(name, null)
-          else if (selected === 0 || selected === 1) setField(name, selected)
+          if (selected === null || selected === 0 || selected === 1) setField(name, selected)
           else throw new Error('Invalid occurrence indicator selection.')
         }}
       />

@@ -4,6 +4,7 @@ export interface MissingMandatory {
   conditionId: number
   screenId: string
   trainSeq?: number
+  crewSeq?: number
   webControlId?: string
   field?: string
   message?: string
@@ -27,8 +28,9 @@ export const getMissingMandatories = async (occId: number, language: Language, s
     if (typeof conditionId !== 'number' || typeof screenId !== 'string') throw new Error('track_mandatory_load_failed')
     const url = read('url')
     const train = typeof url === 'string' ? url.match(/[?&]train=(\d+)(?:&|$)/i) : null
+    const crew = typeof url === 'string' ? url.match(/[?&]crew=(\d+)(?:&|$)/i) : null
     const webControlId = read('webControlId'), field = read('field'), message = read('message')
-    return { conditionId, screenId, trainSeq: train ? Number(train[1]) : undefined,
+    return { conditionId, screenId, trainSeq: train ? Number(train[1]) : undefined, crewSeq: crew ? Number(crew[1]) : undefined,
       webControlId: typeof webControlId === 'string' ? webControlId : undefined,
       field: typeof field === 'string' ? field : undefined, message: typeof message === 'string' ? message : undefined }
   })

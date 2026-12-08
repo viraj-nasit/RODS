@@ -208,11 +208,6 @@
   min-width: 0;
 }
 
-.occurrence-overview .tsb-segmented-control {
-  --colorBrandBackground: var(--rods-primary-color);
-  --colorBrandBackgroundHover: #1d4058;
-}
-
 .overview-quantity-grid {
   display: grid;
   gap: 1rem;

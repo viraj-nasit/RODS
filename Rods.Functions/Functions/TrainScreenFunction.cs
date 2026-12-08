@@ -85,6 +85,7 @@ public class TrainScreenFunction(ILogger<TrainScreenFunction> logger, TrainRepos
             var mandatoryRules = await mandatory.GetApplicableTrainMandatoryRulesAsync(occurrence.OccId, ct);
             foreach (var train in result.Trains)
                 train.MandatoryRules = mandatoryRules.GetValueOrDefault(train.Train.TRAIN_SEQ) ?? [];
+            result.CrewMandatoryRules = await mandatory.GetApplicableCrewMandatoryRulesAsync(occurrence.OccId, ct);
             result.SavedTrainSeq = savedSequence;
             return await Json(req, HttpStatusCode.OK, result, ct);
         }
