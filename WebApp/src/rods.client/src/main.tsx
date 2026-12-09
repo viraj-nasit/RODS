@@ -13,6 +13,29 @@ import './index.css'
 import './components/TSB/validation.css'
 import App from './App.tsx'
 
+const preloadReloadKey = 'rods:preload-reload'
+let preloadReloadRequested = false
+
+window.addEventListener('vite:preloadError', (event) => {
+  if (preloadReloadRequested) {
+    event.preventDefault()
+    return
+  }
+
+  try {
+    // Allow one recovery per entry bundle in this tab, including across reloads.
+    if (sessionStorage.getItem(preloadReloadKey) === import.meta.url) return
+    sessionStorage.setItem(preloadReloadKey, import.meta.url)
+  } catch {
+    // Without persistent storage, leave the error visible instead of risking a reload loop.
+    return
+  }
+
+  preloadReloadRequested = true
+  event.preventDefault()
+  window.location.reload()
+})
+
 const root = createRoot(document.getElementById('root')!)
 
 const app = (
