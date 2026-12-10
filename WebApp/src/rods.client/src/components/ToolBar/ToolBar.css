@@ -100,6 +100,11 @@
   min-width: 0;
 }
 
+.occurrence-layout > :not(.occurrence-page-tools) {
+  padding-left: 0;
+  padding-right: 0;
+}
+
 .occurrence-last-update {
   display: inline-flex;
   align-items: center;

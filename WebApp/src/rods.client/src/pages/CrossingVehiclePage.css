@@ -1,0 +1,83 @@
+.crossing-vehicle-page {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.crossing-vehicle-panel {
+  min-width: 0;
+  border: 1px solid #f1f3f5;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgb(33 55 77 / 8%);
+}
+
+.crossing-vehicle-panel .section-head {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  color: #2a5069;
+  background-color: #f1f3f5;
+  box-sizing: border-box;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.crossing-vehicle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem 2rem;
+  padding: 1rem;
+  align-items: center;
+}
+
+.crossing-vehicle-fields {
+  min-width: 0;
+}
+
+.crossing-vehicle-fields .fui-Field {
+  display: grid;
+  grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.crossing-vehicle-fields .fui-Label {
+  margin: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+
+.crossing-vehicle-fields :is(.fui-Input, .fui-Combobox) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.crossing-vehicle-panel .fui-Checkbox {
+  align-self: center;
+  justify-self: start;
+  justify-content: flex-start;
+  width: fit-content;
+  margin: 0;
+  padding: 0;
+}
+
+.crossing-vehicle-panel .fui-Checkbox__indicator {
+  margin-left: 0;
+}
+
+@media (max-width: 70rem) {
+  .crossing-vehicle-fields .fui-Field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 48rem) {
+  .crossing-vehicle-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+}

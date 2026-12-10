@@ -14,6 +14,7 @@ import { TrackPage } from './pages/TrackPage'
 import { TiePlatePage } from './pages/TiePlatePage'
 import { GeometryPage } from './pages/GeometryPage'
 import { RailPage } from './pages/RailPage'
+import { CrossingVehiclePage } from './pages/CrossingVehiclePage'
 import { TrainPage } from './pages/TrainPage'
 import { TrainOperationPage } from './pages/TrainOperationPage'
 import { TrainSignalsPage } from './pages/TrainSignalsPage'
@@ -62,7 +63,7 @@ const router = createBrowserRouter([
           { path: 'train/crew-workload', element: <CrewWorkloadPage /> },
           { path: 'crossing', element: <CrossingPage /> },
           { path: 'crossing/awd', element: <AwdPage /> },
-          { path: 'crossing/crossing-vehicle', element: <OccurrenceSectionPlaceholder title="nav_crossing_vehicle" /> },
+          { path: 'crossing/crossing-vehicle', element: <CrossingVehiclePage /> },
           { path: 'trespasser', element: <OccurrenceSectionPlaceholder title="nav_trespasser" /> },
         ],
       })),
