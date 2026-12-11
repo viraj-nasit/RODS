@@ -5,6 +5,9 @@ export interface MissingMandatory {
   screenId: string
   trainSeq?: number
   crewSeq?: number
+  rsSeq?: number
+  train?: string
+  rs?: string
   webControlId?: string
   field?: string
   message?: string
@@ -29,8 +32,13 @@ export const getMissingMandatories = async (occId: number, language: Language, s
     const url = read('url')
     const train = typeof url === 'string' ? url.match(/[?&]train=(\d+)(?:&|$)/i) : null
     const crew = typeof url === 'string' ? url.match(/[?&]crew=(\d+)(?:&|$)/i) : null
+    const stock = typeof url === 'string' ? url.match(/[?&]rs=(\d+)(?:&|$)/i) : null
+    const trainName = read('train'), rollingStock = read('rs')
     const webControlId = read('webControlId'), field = read('field'), message = read('message')
     return { conditionId, screenId, trainSeq: train ? Number(train[1]) : undefined, crewSeq: crew ? Number(crew[1]) : undefined,
+      rsSeq: stock ? Number(stock[1]) : undefined,
+      train: typeof trainName === 'string' ? trainName : undefined,
+      rs: typeof rollingStock === 'string' ? rollingStock : undefined,
       webControlId: typeof webControlId === 'string' ? webControlId : undefined,
       field: typeof field === 'string' ? field : undefined, message: typeof message === 'string' ? message : undefined }
   })

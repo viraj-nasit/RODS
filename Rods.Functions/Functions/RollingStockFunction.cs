@@ -4,8 +4,10 @@ using Microsoft.Azure.WebJobs.Extensions.OpenApi.Core.Attributes;
 using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi.Models;
 using System.Net;
+using TSB.RODS.Data;
 using TSB.RODS.Data.Models;
 using TSB.RODS.Data.Repositories;
+using OccurrenceRepository = TSB.RODS.Data.Repositories.OccurrenceRepository;
 
 namespace RODS.Functions.Functions
 {
@@ -13,11 +15,22 @@ namespace RODS.Functions.Functions
     {
         private readonly ILogger<RollingStockFunction> _logger;
         private readonly RollingStockRepository _rollingStockRepository;
+        private readonly SecurityRepository _securityRepository;
+        private readonly OccurrenceRepository _occurrenceRepository;
+        private readonly CassRepository _cassRepository;
 
-        public RollingStockFunction(ILoggerFactory loggerFactory, RollingStockRepository rollingStockRepository)
+        public RollingStockFunction(
+            ILoggerFactory loggerFactory,
+            RollingStockRepository rollingStockRepository,
+            SecurityRepository securityRepository,
+            OccurrenceRepository occurrenceRepository,
+            CassRepository cassRepository)
         {
             _logger = loggerFactory.CreateLogger<RollingStockFunction>();
             _rollingStockRepository = rollingStockRepository;
+            _securityRepository = securityRepository;
+            _occurrenceRepository = occurrenceRepository;
+            _cassRepository = cassRepository;
         }
 
 
@@ -237,10 +250,42 @@ int OCC_ID, int TRAIN_SEQ, int RS_INITIAL_SEQ)
         [OpenApiParameter(name: "TRAIN_SEQ", In = ParameterLocation.Path, Required = true, Type = typeof(int))]
         [OpenApiParameter(name: "RS_INITIAL_SEQ", In = ParameterLocation.Path, Required = true, Type = typeof(int))]
         [OpenApiResponseWithBody(statusCode: HttpStatusCode.OK, contentType: "application/json", bodyType: typeof(EquipmentVm))]
-        public async Task<EquipmentVm> GetEQUIPMENT([HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "rolling-stock/equipment/{OCC_ID}/{TRAIN_SEQ}/{RS_INITIAL_SEQ}")] HttpRequestData req,
-int OCC_ID, int TRAIN_SEQ, int RS_INITIAL_SEQ)
+        [OpenApiResponseWithBody(statusCode: HttpStatusCode.Forbidden, contentType: "application/json", bodyType: typeof(EquipmentScreenErrorVm))]
+        [OpenApiResponseWithBody(statusCode: HttpStatusCode.NotFound, contentType: "application/json", bodyType: typeof(EquipmentScreenErrorVm))]
+        [OpenApiResponseWithBody(statusCode: HttpStatusCode.InternalServerError, contentType: "application/json", bodyType: typeof(EquipmentScreenErrorVm))]
+        public async Task<HttpResponseData> GetEQUIPMENT(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "rolling-stock/equipment/{OCC_ID}/{TRAIN_SEQ}/{RS_INITIAL_SEQ}")] HttpRequestData req,
+            int OCC_ID,
+            int TRAIN_SEQ,
+            int RS_INITIAL_SEQ,
+            CancellationToken cancellationToken)
         {
-            return new EquipmentVm(await _rollingStockRepository.GetEQUIPMENT(OCC_ID, TRAIN_SEQ, RS_INITIAL_SEQ));
+            try
+            {
+                var requestedOccurrence = await _occurrenceRepository.GetOccurrenceAsync(OCC_ID)
+                    ?? throw new KeyNotFoundException("Occurrence not found.");
+                await OccurrenceScreenAccess.ResolveAsync(
+                    req, string.Empty, requestedOccurrence.OccNo, _securityRepository, _occurrenceRepository, _cassRepository, cancellationToken);
+
+                var response = req.CreateResponse(HttpStatusCode.OK);
+                await response.WriteAsJsonAsync(
+                    new EquipmentVm(await _rollingStockRepository.GetEQUIPMENT(OCC_ID, TRAIN_SEQ, RS_INITIAL_SEQ)),
+                    cancellationToken);
+                return response;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return await EquipmentError(req, HttpStatusCode.Forbidden, "equipment_no_access", cancellationToken);
+            }
+            catch (KeyNotFoundException)
+            {
+                return await EquipmentError(req, HttpStatusCode.NotFound, "equipment_not_found", cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Unable to load Equipment.");
+                return await EquipmentError(req, HttpStatusCode.InternalServerError, "equipment_load_failed", cancellationToken);
+            }
         }
 
 
@@ -250,14 +295,57 @@ int OCC_ID, int TRAIN_SEQ, int RS_INITIAL_SEQ)
         [OpenApiOperation(operationId: nameof(UpdateEQUIPMENT), tags: ["Rolling Stock"])]
         [OpenApiRequestBody(contentType: "application/json", bodyType: typeof(EquipmentVm), Required = true)]
         [OpenApiResponseWithBody(statusCode: HttpStatusCode.OK, contentType: "application/json", bodyType: typeof(bool))]
-        public async Task<bool> UpdateEQUIPMENT([HttpTrigger(AuthorizationLevel.Anonymous, "patch", Route = "rolling-stock/equipment")] HttpRequestData req,
-[FromBody] EquipmentVm e)
+        [OpenApiResponseWithBody(statusCode: HttpStatusCode.BadRequest, contentType: "application/json", bodyType: typeof(EquipmentScreenErrorVm))]
+        [OpenApiResponseWithBody(statusCode: HttpStatusCode.Forbidden, contentType: "application/json", bodyType: typeof(EquipmentScreenErrorVm))]
+        [OpenApiResponseWithBody(statusCode: HttpStatusCode.NotFound, contentType: "application/json", bodyType: typeof(EquipmentScreenErrorVm))]
+        [OpenApiResponseWithBody(statusCode: HttpStatusCode.InternalServerError, contentType: "application/json", bodyType: typeof(EquipmentScreenErrorVm))]
+        public async Task<HttpResponseData> UpdateEQUIPMENT(
+            [HttpTrigger(AuthorizationLevel.Anonymous, "patch", Route = "rolling-stock/equipment")] HttpRequestData req,
+            [FromBody] EquipmentVm e,
+            CancellationToken cancellationToken)
         {
-            return await _rollingStockRepository.UpdateEQUIPMENT(e.ToEntity());
+            try
+            {
+                if (e is null) throw new ArgumentException("equipment_invalid_value");
+                var (occurrence, canWrite, auditUser) = await OccurrenceScreenAccess.ResolveAsync(
+                    req, string.Empty, e.OCC_NO, _securityRepository, _occurrenceRepository, _cassRepository, cancellationToken);
+                if (!canWrite) throw new UnauthorizedAccessException();
+
+                await _rollingStockRepository.SaveEquipmentScreenAsync(
+                    occurrence.OccId, occurrence.OccNo, occurrence.OccDt, e, auditUser, cancellationToken);
+                var response = req.CreateResponse(HttpStatusCode.OK);
+                await response.WriteAsJsonAsync(true, cancellationToken);
+                return response;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return await EquipmentError(req, HttpStatusCode.Forbidden, "equipment_no_access", cancellationToken);
+            }
+            catch (KeyNotFoundException)
+            {
+                return await EquipmentError(req, HttpStatusCode.NotFound, "equipment_not_found", cancellationToken);
+            }
+            catch (ArgumentException ex)
+            {
+                return await EquipmentError(req, HttpStatusCode.BadRequest, ex.Message, cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Unable to update Equipment.");
+                return await EquipmentError(req, HttpStatusCode.InternalServerError, "equipment_save_failed", cancellationToken);
+            }
         }
 
 
         #endregion
+
+        private static async Task<HttpResponseData> EquipmentError(
+            HttpRequestData req, HttpStatusCode status, string error, CancellationToken cancellationToken)
+        {
+            var response = req.CreateResponse(status);
+            await response.WriteAsJsonAsync(new EquipmentScreenErrorVm { Error = error }, cancellationToken);
+            return response;
+        }
 
         #region DGCargo
 
