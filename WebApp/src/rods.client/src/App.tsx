@@ -19,6 +19,7 @@ import { TrainPage } from './pages/TrainPage'
 import { TrainOperationPage } from './pages/TrainOperationPage'
 import { TrainSignalsPage } from './pages/TrainSignalsPage'
 import { EquipmentPage } from './pages/EquipmentPage'
+import { RollingStockSummaryPage } from './pages/RollingStockSummaryPage'
 import { CrewWorkloadPage } from './pages/CrewWorkloadPage'
 import { CrossingPage } from './pages/CrossingPage'
 import { AwdPage } from './pages/AwdPage'
@@ -63,6 +64,7 @@ const router = createBrowserRouter([
           { path: 'train/signals', element: <TrainSignalsPage /> },
           { path: 'train/crew-workload', element: <CrewWorkloadPage /> },
           { path: 'rolling-stock/equipment', element: <EquipmentPage /> },
+          { path: 'rolling-stock/summary', element: <RollingStockSummaryPage /> },
           { path: 'crossing', element: <CrossingPage /> },
           { path: 'crossing/awd', element: <AwdPage /> },
           { path: 'crossing/crossing-vehicle', element: <CrossingVehiclePage /> },

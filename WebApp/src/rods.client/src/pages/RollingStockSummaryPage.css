@@ -1,0 +1,5 @@
+.rs-summary-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1.5rem; margin: 0; }
+.rs-summary-totals > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.rs-summary-totals dt { overflow-wrap: anywhere; }
+.rs-summary-totals dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 48rem) { .rs-summary-totals { grid-template-columns: minmax(0, 1fr); } }

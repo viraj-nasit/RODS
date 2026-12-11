@@ -25,6 +25,37 @@ namespace TSB.RODS.Data.Repositories
             return await _db.ROLLING_STOCK.FindAsync(OCC_ID, TRAIN_SEQ, RS_INITIAL_SEQ);
         }
 
+        public async Task<RollingStockSummaryVm> GetSummaryAsync(
+            int occId, string occNo, int? trainSeq, CancellationToken ct)
+        {
+            var trains = await _db.TRAIN.AsNoTracking()
+                .Where(train => train.OCC_ID == occId)
+                .OrderBy(train => train.TRAIN_SEQ)
+                .ToListAsync(ct);
+            // Match shared Train selection: zero is an explicitly cleared selection.
+            var selected = trainSeq == 0 ? null :
+                trains.FirstOrDefault(train => train.TRAIN_SEQ == trainSeq)?.TRAIN_SEQ ?? trains.FirstOrDefault()?.TRAIN_SEQ;
+            var records = selected.HasValue
+                ? await _db.ROLLING_STOCK.AsNoTracking().Include(row => row.RS_TYPE)
+                    .Where(row => row.OCC_ID == occId && row.TRAIN_SEQ == selected.Value)
+                    .OrderBy(row => row.POSITION_IN_TRAIN).ThenBy(row => row.RS_INITIAL_SEQ)
+                    .ToListAsync(ct)
+                : new List<ROLLING_STOCK>();
+            return new RollingStockSummaryVm
+            {
+                OccId = occId,
+                OccNo = occNo,
+                SelectedTrainSeq = selected,
+                Trains = trains.Select(train => new TrainVm(train)).ToList(),
+                RollingStocks = records.Select(row => new RollingStockSummaryRowVm(row)).ToList(),
+                TotalInvolved = Utilities.RollingStockTotals.Count(records, Enumerations.Enums.RSIndicator.Total),
+                TotalDerailed = Utilities.RollingStockTotals.Count(records, Enumerations.Enums.RSIndicator.TotalDerailed),
+                TotalDgInvolved = Utilities.RollingStockTotals.Count(records, Enumerations.Enums.RSIndicator.DGCarsInvolved),
+                TotalDgReleased = Utilities.RollingStockTotals.Count(records, Enumerations.Enums.RSIndicator.DGReleasedCars),
+                HasInconsistentDgRelease = records.Any(row => row.DG_RELEASED_CAR_IND == 1 && row.DG_CAR_IND != 1)
+            };
+        }
+
         public async Task<bool> InsertROLLING_STOCK(ROLLING_STOCK rs)
         {
             TRAIN currentTrain = await _db.TRAIN.Where(t => t.OCC_ID == rs.OCC_ID && t.TRAIN_SEQ == rs.TRAIN_SEQ).Include(o => o.ROLLING_STOCK).SingleOrDefaultAsync();
