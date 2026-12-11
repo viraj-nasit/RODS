@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TSB.RODS.Data;
+using TSB.RODS.Data.Models;
 
 namespace TSB.RODS.Data.Repositories
 {
@@ -254,6 +255,150 @@ namespace TSB.RODS.Data.Repositories
             }
 
             return await _db.SaveChangesAsync() != 0;
+        }
+
+        public async Task<EquipmentScreenVm> GetEquipmentScreenAsync(
+            int occId,
+            string occNo,
+            DateTime occurrenceDate,
+            int? trainSeq,
+            int? rsInitialSeq,
+            CancellationToken cancellationToken)
+        {
+            var trains = await _db.TRAIN.AsNoTracking()
+                .Where(train => train.OCC_ID == occId)
+                .OrderBy(train => train.TRAIN_SEQ)
+                .Select(train => new EquipmentTrainVm
+                {
+                    TrainSeq = train.TRAIN_SEQ,
+                    TrainNoName = train.TRAIN_NO_NAME
+                })
+                .ToListAsync(cancellationToken);
+
+            var selectedTrainSeq = trainSeq.HasValue
+                ? trainSeq.Value == 0 ? null : trainSeq
+                : trains.FirstOrDefault()?.TrainSeq;
+            if (selectedTrainSeq.HasValue && trains.All(train => train.TrainSeq != selectedTrainSeq.Value))
+                throw new ArgumentException("equipment_invalid_selection");
+
+            var rollingStocks = selectedTrainSeq.HasValue
+                ? await _db.ROLLING_STOCK.AsNoTracking()
+                    .Where(stock => stock.OCC_ID == occId && stock.TRAIN_SEQ == selectedTrainSeq.Value)
+                    .OrderBy(stock => stock.RS_INITIAL_SEQ)
+                    .Select(stock => new EquipmentRollingStockVm
+                    {
+                        RsInitialSeq = stock.RS_INITIAL_SEQ,
+                        RsInitialNo = stock.RS_INITIAL_NO
+                    })
+                    .ToListAsync(cancellationToken)
+                : [];
+
+            var selectedRsInitialSeq = rsInitialSeq.HasValue
+                ? rsInitialSeq.Value == 0 ? null : rsInitialSeq
+                : rollingStocks.FirstOrDefault()?.RsInitialSeq;
+            if (selectedRsInitialSeq.HasValue &&
+                rollingStocks.All(stock => stock.RsInitialSeq != selectedRsInitialSeq.Value))
+                throw new ArgumentException("equipment_invalid_selection");
+
+            EquipmentVm? equipment = null;
+            if (selectedTrainSeq.HasValue && selectedRsInitialSeq.HasValue)
+            {
+                var row = await _db.EQUIPMENT.AsNoTracking().FirstOrDefaultAsync(
+                    item => item.OCC_ID == occId &&
+                        item.TRAIN_SEQ == selectedTrainSeq.Value &&
+                        item.RS_INITIAL_SEQ == selectedRsInitialSeq.Value,
+                    cancellationToken);
+                equipment = row is null ? null : new EquipmentVm(row);
+            }
+
+            return new EquipmentScreenVm
+            {
+                OccId = occId,
+                OccNo = occNo,
+                OccurrenceDate = occurrenceDate,
+                SelectedTrainSeq = selectedTrainSeq,
+                SelectedRsInitialSeq = selectedRsInitialSeq,
+                Trains = trains,
+                RollingStocks = rollingStocks,
+                Equipment = equipment
+            };
+        }
+
+        public async Task SaveEquipmentScreenAsync(
+            int occId,
+            string occNo,
+            DateTime occurrenceDate,
+            EquipmentVm input,
+            string auditUser,
+            CancellationToken cancellationToken)
+        {
+            if (input.OCC_ID != occId ||
+                !string.Equals(input.OCC_NO, occNo, StringComparison.OrdinalIgnoreCase) ||
+                input.TRAIN_SEQ <= 0 ||
+                input.RS_INITIAL_SEQ <= 0)
+                throw new ArgumentException("equipment_invalid_selection");
+
+            var stock = await _db.ROLLING_STOCK
+                .Include(item => item.EQUIPMENT)
+                .SingleOrDefaultAsync(item =>
+                    item.OCC_ID == occId &&
+                    item.TRAIN_SEQ == input.TRAIN_SEQ &&
+                    item.RS_INITIAL_SEQ == input.RS_INITIAL_SEQ,
+                    cancellationToken)
+                ?? throw new KeyNotFoundException("Rolling stock not found.");
+
+            if (input.TRUCK_HUNTING_IND is not (null or 0 or 1))
+                throw new ArgumentException("equipment_invalid_value");
+
+            if (input.AXLE_LUBE_DT is DateTime lubeDate &&
+                (lubeDate.Date < new DateTime(1800, 1, 1) || lubeDate.Date > occurrenceDate.Date))
+                throw new ArgumentException("equipment_invalid_date");
+
+            await ValidateEquipmentLookup<STATION_L>(input.CAR_ORIGIN_ID, stock.EQUIPMENT?.CAR_ORIGIN_ID, "STATION_ID", cancellationToken);
+            await ValidateEquipmentLookup<STATION_LAST_CERT_CAR_L>(input.STATION_LAST_CERT_CAR_ID, stock.EQUIPMENT?.STATION_LAST_CERT_CAR_ID, "STATION_LAST_CERT_CAR_ID", cancellationToken);
+            await ValidateEquipmentLookup<SILL_TYPE_L>(input.SILL_TYPE_ID, stock.EQUIPMENT?.SILL_TYPE_ID, "SILL_TYPE_ID", cancellationToken);
+            await ValidateEquipmentLookup<STATION_L>(input.BRAKE_STATION_LAST_TEST_ID, stock.EQUIPMENT?.BRAKE_STATION_LAST_TEST_ID, "STATION_ID", cancellationToken);
+            await ValidateEquipmentLookup<BRAKE_TEST_TYPE_L>(input.BRAKE_TEST_TYPE_ID, stock.EQUIPMENT?.BRAKE_TEST_TYPE_ID, "BRAKE_TEST_TYPE_ID", cancellationToken);
+            await ValidateEquipmentLookup<BRAKE_BEAM_TYPE_L>(input.BRAKE_BEAM_TYPE_ID, stock.EQUIPMENT?.BRAKE_BEAM_TYPE_ID, "BRAKE_BEAM_TYPE_ID", cancellationToken);
+            await ValidateEquipmentLookup<HANDBRAKE_TYPE_L>(input.HANDBRAKE_TYPE_ID, stock.EQUIPMENT?.HANDBRAKE_TYPE_ID, "HANDBRAKE_TYPE_ID", cancellationToken);
+            await ValidateEquipmentLookup<LOCATION_L>(input.BRAKE_LOCATION_ID, stock.EQUIPMENT?.BRAKE_LOCATION_ID, "LOCATION_ID", cancellationToken);
+            await ValidateEquipmentLookup<DRAFT_GEAR_TYPE_L>(input.DRAFT_GEAR_TYPE_ID, stock.EQUIPMENT?.DRAFT_GEAR_TYPE_ID, "DRAFT_GEAR_TYPE_ID", cancellationToken);
+            await ValidateEquipmentLookup<DRAFT_LOCATION_L>(input.DRAFT_LOCATION_ID, stock.EQUIPMENT?.DRAFT_LOCATION_ID, "DRAFT_LOCATION_ID", cancellationToken);
+            await ValidateEquipmentLookup<COUPLER_TYPE_L>(input.COUPLER_TYPE_ID, stock.EQUIPMENT?.COUPLER_TYPE_ID, "COUPLER_TYPE_ID", cancellationToken);
+            await ValidateEquipmentLookup<LOCATION_L>(input.TRUCK_LOCATION_ID, stock.EQUIPMENT?.TRUCK_LOCATION_ID, "LOCATION_ID", cancellationToken);
+            await ValidateEquipmentLookup<JOURNAL_SIZE_L>(input.AXLE_JOURNAL_SIZE_ID, stock.EQUIPMENT?.AXLE_JOURNAL_SIZE_ID, "JOURNAL_SIZE_ID", cancellationToken);
+            await ValidateEquipmentLookup<LOCATION_L>(input.AXLE_LOCATION_ID, stock.EQUIPMENT?.AXLE_LOCATION_ID, "LOCATION_ID", cancellationToken);
+            await ValidateEquipmentLookup<WHEEL_DIAMETER_L>(input.WHEEL_DIAMETER_ID, stock.EQUIPMENT?.WHEEL_DIAMETER_ID, "WHEEL_DIAMETER_ID", cancellationToken);
+            await ValidateEquipmentLookup<WHEEL_CLASS_L>(input.WHEEL_CLASS_ID, stock.EQUIPMENT?.WHEEL_CLASS_ID, "WHEEL_CLASS_ID", cancellationToken);
+            await ValidateEquipmentLookup<WHEEL_TYPE_L>(input.WHEEL_TYPE_ID, stock.EQUIPMENT?.WHEEL_TYPE_ID, "WHEEL_TYPE_ID", cancellationToken);
+            await ValidateEquipmentLookup<LOCATION_L>(input.WHEEL_LOCATION_ID, stock.EQUIPMENT?.WHEEL_LOCATION_ID, "LOCATION_ID", cancellationToken);
+
+            var equipment = input.ToEntity(stock.EQUIPMENT);
+            equipment.OCC_ID = occId;
+            equipment.OCC_NO = occNo;
+            equipment.TRAIN_SEQ = stock.TRAIN_SEQ;
+            equipment.RS_INITIAL_SEQ = stock.RS_INITIAL_SEQ;
+            equipment.RS_INITIAL_NO = stock.RS_INITIAL_NO;
+            equipment.LAST_UPDATE_USER = auditUser;
+            equipment.LAST_UPDATE_DT = DateTime.Now;
+            if (stock.EQUIPMENT is null)
+                _db.EQUIPMENT.Add(equipment);
+
+            await _db.SaveChangesAsync(cancellationToken);
+        }
+
+        private async Task ValidateEquipmentLookup<T>(
+            int? id,
+            int? previous,
+            string key,
+            CancellationToken cancellationToken)
+            where T : class
+        {
+            if (id.HasValue && !await _db.Set<T>().AnyAsync(row =>
+                EF.Property<int>(row, key) == id.Value &&
+                (id == previous || EF.Property<int>(row, "STATUS") == 0),
+                cancellationToken))
+                throw new ArgumentException("equipment_invalid_lookup");
         }
 
         #endregion
