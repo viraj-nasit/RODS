@@ -1,0 +1,19 @@
+.rs-summary-totals-section { container-type: inline-size; }
+.rs-summary-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+.rs-summary-totals > div { display: flex; justify-content: space-between; align-items: center; gap: .75rem; min-width: 0; padding-inline: .75rem; }
+.rs-summary-totals > div:first-child { padding-inline-start: 0; }
+.rs-summary-totals > div:last-child { padding-inline-end: 0; }
+.rs-summary-totals > div + div { border-inline-start: 1px solid var(--rods-border-color); }
+.rs-summary-totals dt { min-width: 0; color: var(--rods-muted-text-color); font-size: .875rem; line-height: 1.25; overflow-wrap: anywhere; }
+.rs-summary-totals dd { flex-shrink: 0; margin: 0; font-size: 1.25rem; line-height: 1.4; font-weight: 700; font-variant-numeric: tabular-nums; }
+@container (max-width: 48rem) {
+  .rs-summary-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: .5rem; }
+  .rs-summary-totals > div:nth-child(odd) { padding-inline-start: 0; border-inline-start: 0; }
+  .rs-summary-totals > div:nth-child(even) { padding-inline-end: 0; }
+}
+@container (max-width: 28rem) {
+  .rs-summary-totals { grid-template-columns: minmax(0, 1fr); row-gap: .125rem; }
+  .rs-summary-totals > div { padding-inline: 0; }
+  .rs-summary-totals > div + div { border-inline-start: 0; border-top: 1px solid var(--rods-border-color); }
+  .rs-summary-totals dd { font-size: 1.125rem; line-height: 1.25; }
+}

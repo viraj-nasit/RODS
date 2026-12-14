@@ -2909,38 +2909,9 @@ namespace TSB.RODS.Data.Core
 
         private int ValidateRollingStockTotals(OCCURRENCE occurrence, RSIndicator indicator)
         {
-            int count = 0;
-
-            foreach (TRAIN train in occurrence.TRAIN.Where(t => t.OCC_ID == occurrence.OCC_ID))
-            {
-                if (indicator == RSIndicator.Total && train.ROLLING_STOCK != null)
-                {
-                    count += train.ROLLING_STOCK.Count();
-                }
-                else
-                {
-                    foreach (ROLLING_STOCK rollingStock in train.ROLLING_STOCK)
-                    {
-                        switch (indicator)
-                        {
-                            case RSIndicator.DGCarsInvolved:
-                                if (rollingStock.DG_CAR_IND == 1)
-                                    count += 1;
-                                break;
-                            case RSIndicator.DGReleasedCars:
-                                if (rollingStock.DG_RELEASED_CAR_IND == 1)
-                                    count += 1;
-                                break;
-                            case RSIndicator.TotalDerailed:
-                                if (rollingStock.DERAILED_RS_IND == 1)
-                                    count += 1;
-                                break;
-                        }
-                    }
-                }
-            }
-
-            return count;
+            return TSB.RODS.Data.Utilities.RollingStockTotals.Count(
+                occurrence.TRAIN.Where(train => train.OCC_ID == occurrence.OCC_ID)
+                    .SelectMany(train => train.ROLLING_STOCK), indicator);
         }
 
         public System.Collections.Hashtable GetInjuriesTotals(OCCURRENCE currentOCCURRENCE)
