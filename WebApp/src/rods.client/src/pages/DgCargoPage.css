@@ -1,0 +1,99 @@
+.dg-cargo-page {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.dg-cargo-page .train-record-selector,
+.dg-cargo-picker {
+  flex: 0 0 30rem;
+  width: 30rem;
+  max-width: 100%;
+}
+
+.dg-cargo-picker {
+  padding: 0 0 0.25rem;
+}
+
+.dg-cargo-page .train-record-selector .fui-Field,
+.dg-cargo-picker .fui-Field {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.dg-cargo-picker .fui-Label {
+  margin: 0;
+  padding: 0;
+}
+
+.dg-cargo-picker :is(.fui-Input, .fui-Combobox) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.dg-cargo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem 2rem;
+  padding: 1rem;
+  align-items: start;
+}
+
+.dg-cargo-grid .fui-Field {
+  display: grid;
+  grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.dg-cargo-grid .fui-Label {
+  margin: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+
+.dg-cargo-grid :is(.fui-Input, .fui-Combobox) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.dg-cargo-flags {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  padding: 0 1rem 1rem;
+}
+
+.dg-cargo-flags .fui-Checkbox {
+  margin: 0;
+  padding: 0;
+}
+
+.dg-cargo-flags .fui-Checkbox__indicator {
+  margin-left: 0;
+}
+
+@media (max-width: 70rem) {
+  .dg-cargo-grid .fui-Field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 48rem) {
+  .dg-cargo-page .train-record-selector,
+  .dg-cargo-picker {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .dg-cargo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
