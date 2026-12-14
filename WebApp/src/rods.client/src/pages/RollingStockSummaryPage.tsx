@@ -81,7 +81,7 @@ const Summary = ({ userId, occNo }: { userId: string; occNo: string }) => {
         onSelect={next => { setSelectedRow(null); void load(next) }} />
       {model.selectedTrainSeq === null && <MessageBar intent="info"><MessageBarBody>{translate(model.trains.length ? 'train_no_selection' : 'train_no_records')}</MessageBarBody></MessageBar>}
       {model.hasInconsistentDgRelease && <MessageBar intent="warning"><MessageBarBody>{translate('rs_summary_inconsistent_dg')}</MessageBarBody></MessageBar>}
-      <section className="occurrence-form-section" aria-labelledby="rs-summary-totals-title">
+      <section className="occurrence-form-section rs-summary-totals-section" aria-labelledby="rs-summary-totals-title">
         <h2 className="section-head" id="rs-summary-totals-title">{translate('rs_summary_totals')}</h2>
         <dl className="occurrence-form-section-body rs-summary-totals" aria-live="polite">
           {totals.map(([label, value]) => <div key={label}><dt>{translate(label)}</dt><dd>{value}</dd></div>)}
