@@ -3,11 +3,11 @@ import { Button } from '@fluentui/react-components'
 import { ChevronLeftRegular, ChevronRightRegular } from '@fluentui/react-icons'
 import { TSBDropdown, TSBField } from '@tsb/common-components'
 import type { TrainDetails } from '../api/train'
-import { useLanguage } from '../contexts/LanguageContext'
+import { useLanguage, type MessageKey } from '../contexts/LanguageContext'
 import './TrainSelector.css'
 
-export const TrainSelector = ({ trains, sequence, name, disabled, onSelect, actions }: {
-  trains: { train: Pick<TrainDetails['train'], 'TRAIN_SEQ' | 'TRAIN_NO_NAME'> }[]; sequence: number | null; name?: string; disabled: boolean;
+export const TrainSelector = ({ trains, sequence, name, label, disabled, onSelect, actions }: {
+  trains: { train: Pick<TrainDetails['train'], 'TRAIN_SEQ' | 'TRAIN_NO_NAME'> }[]; sequence: number | null; name?: string; label?: MessageKey; disabled: boolean;
   onSelect: (sequence: number) => void; actions?: ReactNode
 }) => {
   const { translate } = useLanguage()
@@ -20,7 +20,7 @@ export const TrainSelector = ({ trains, sequence, name, disabled, onSelect, acti
   return <div className="train-record-bar">
     <div className="train-record-picker">
       <div className="train-record-selector" ref={element => { element?.querySelector('input')?.setAttribute('autocomplete', 'off') }}>
-        <TSBField label={translate('train_selected')} fieldId="train-selector-field">
+        <TSBField label={translate(label ?? 'train_selected')} fieldId="train-selector-field">
           <TSBDropdown id="train-selector" value={sequence} options={options} searchable clearable disabled={disabled || !trains.length}
             placeholder={translate('search_select')} onChange={value => {
               const next = value === null ? 0 : Number(value)
