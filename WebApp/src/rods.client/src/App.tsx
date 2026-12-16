@@ -24,6 +24,7 @@ import { RollingStockSummaryPage } from './pages/RollingStockSummaryPage'
 import { CrewWorkloadPage } from './pages/CrewWorkloadPage'
 import { CrossingPage } from './pages/CrossingPage'
 import { AwdPage } from './pages/AwdPage'
+import { ComponentsPage } from './pages/ComponentsPage'
 import './App.css'
 
 const ContentPlaceholder = () => {
@@ -71,6 +72,7 @@ const router = createBrowserRouter([
           { path: 'crossing/crossing-vehicle', element: <CrossingVehiclePage /> },
           { path: 'rolling-stock/dg-cargo', element: <DgCargoPage /> },
           { path: 'trespasser', element: <OccurrenceSectionPlaceholder title="nav_trespasser" /> },
+          { path: 'components', element: <ComponentsPage /> },
         ],
       })),
       { path: '*', element: <ContentPlaceholder /> },

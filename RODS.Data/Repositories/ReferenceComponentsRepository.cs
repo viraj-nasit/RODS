@@ -5,7 +5,7 @@ using TSB.RODS.Data.Models;
 
 namespace TSB.RODS.Data.Repositories
 {
-    public class ComponentsRepository
+    public partial class ComponentsRepository
     {
         private RodsDbContext _db;
         private readonly IMapper _mapper;

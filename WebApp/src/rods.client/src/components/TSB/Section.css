@@ -25,8 +25,22 @@
 
 /* Use the same horizontal-grid containment as Track history and Team Roles. */
 .occurrence-grid-body { min-width: 0; overflow-x: auto; }
-.occurrence-grid-body > .tsb-grid { min-width: 48rem; }
+.occurrence-grid-body > .tsb-grid { min-width: var(--occurrence-grid-min-width, 48rem); }
 .occurrence-grid-actions { display: flex; align-items: center; gap: .25rem; }
+
+.occurrence-grid-columns .fui-DataGridRow {
+  display: grid;
+  grid-template-columns: var(--occurrence-grid-columns);
+}
+.occurrence-grid-columns :is(.fui-DataGridCell, .fui-DataGridHeaderCell) {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  overflow-wrap: anywhere;
+}
+.occurrence-grid-columns .fui-DataGridCell:only-child { grid-column: 1 / -1; }
+.occurrence-grid-columns [role="separator"] { display: none; }
+.occurrence-grid-columns :is(.tsb-pagination, .tsb-paging-navigation) { flex-wrap: wrap; box-sizing: border-box; }
 
 /* Match MARSIS Damage's selected-row treatment, including hover and focus. */
 .occurrence-grid-body .tsb-grid-row-selected,
