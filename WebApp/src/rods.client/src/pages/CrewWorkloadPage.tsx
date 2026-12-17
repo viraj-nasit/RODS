@@ -214,7 +214,7 @@ const CrewWorkloadForm = ({ userId, occNo, initialSequence, initialCrew }: { use
     } catch (reason) { if (mounted.current) { setDeleting(null); setError(errorKey(reason, 'crew_save_failed')) } }
     finally { inFlight.current = false; if (mounted.current) setBusy(false) }
   }
-  useNavigationGuard({ dirty: dirty || busy, save, discard })
+  useNavigationGuard({ dirty: dirty || busy, save, discard, saveDisabled: disabled || !draft })
   useRegisterOccurrenceSave(draft ? () => { void save() } : null, !disabled && Boolean(draft))
   useRegisterOccurrenceCancel(draft ? () => requestAction({ kind: 'cancel' }) : null, !loading && !busy && Boolean(draft))
   useRegisterOccurrenceRefresh(() => requestAction({ kind: 'refresh' }), !loading && !busy && !rowsLoading)
@@ -405,9 +405,9 @@ const CrewWorkloadForm = ({ userId, occNo, initialSequence, initialCrew }: { use
         </div>
       </>}
     </>}
-    <UnsavedChangesDialog open={pending !== null} busy={busy} mode="discard" onCancel={() => setPending(null)}
-      onYes={() => { const action = pending; setPending(null); discard(); if (action) runAction(action) }}
-      onNo={() => setPending(null)} />
+    <UnsavedChangesDialog open={pending !== null} busy={busy} saveDisabled={disabled || !draft} onCancel={() => setPending(null)}
+      onYes={() => { void (async () => { const action = pending; setPending(null); if (await save() && action) runAction(action) })() }}
+      onNo={() => { const action = pending; setPending(null); discard(); if (action) runAction(action) }} />
     <Dialog open={deleting !== null} onOpenChange={(_, data) => { if (!data.open && !busy) setDeleting(null) }}>
       <DialogSurface><DialogBody><DialogTitle>{translate('crew_delete')}</DialogTitle><DialogContent>{translate('crew_delete_confirm')}</DialogContent>
         <DialogActions><Button appearance="primary" disabled={busy} onClick={() => { void remove() }}>{translate('btn_yes')}</Button>

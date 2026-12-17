@@ -605,7 +605,6 @@
   "notification_calendar": "Sélectionner la date de notification",
   "dlg_unsaved_title": "Modifications non enregistrées",
   "dlg_unsaved_save_message": "Voulez-vous enregistrer vos modifications avant de quitter cet écran?",
-  "dlg_unsaved_discard_message": "Vous avez des modifications non enregistrées. Voulez-vous continuer sans enregistrer?",
   "tt_occurrence_status_open": "STATUT OUVERT :",
   "tt_occurrence_not_released": "Non diffusée",
   "tt_occurrence_status_closed": "STATUT FERMÉ :",

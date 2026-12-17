@@ -12,7 +12,7 @@ import { useLanguage } from "../contexts/LanguageContext";
 interface UnsavedChangesDialogProps {
   open: boolean;
   busy?: boolean;
-  mode?: "save" | "discard";
+  saveDisabled?: boolean;
   onYes: () => void;
   onNo: () => void;
   onCancel: () => void;
@@ -21,7 +21,7 @@ interface UnsavedChangesDialogProps {
 export const UnsavedChangesDialog = ({
   open,
   busy = false,
-  mode = "save",
+  saveDisabled = false,
   onYes,
   onNo,
   onCancel,
@@ -39,10 +39,10 @@ export const UnsavedChangesDialog = ({
         <DialogBody>
           <DialogTitle>{translate("dlg_unsaved_title")}</DialogTitle>
           <DialogContent>
-            {translate(mode === "discard" ? "dlg_unsaved_discard_message" : "dlg_unsaved_save_message")}
+            {translate("dlg_unsaved_save_message")}
           </DialogContent>
           <DialogActions>
-            <Button appearance="primary" disabled={busy} onClick={onYes}>
+            <Button appearance="primary" disabled={busy || saveDisabled} onClick={onYes}>
               {translate("btn_yes")}
             </Button>
             <Button appearance="secondary" disabled={busy} onClick={onNo}>

@@ -20,7 +20,7 @@ export const NavigationGuardProvider = ({
 }) => {
   const registrations = useRef(new Map<symbol, DirtyFormRegistration>());
   const [saving, setSaving] = useState(false);
-  const [confirmationMode, setConfirmationMode] = useState<"save" | "discard">("save");
+  const [saveDisabled, setSaveDisabled] = useState(false);
   const activeDirtyRegistration = useCallback(() => {
     const values = Array.from(registrations.current.values());
     // Nested forms register after their parent page. A clean nested form must not
@@ -38,10 +38,10 @@ export const NavigationGuardProvider = ({
   const register = useCallback((registration: DirtyFormRegistration) => {
     const key = Symbol();
     registrations.current.set(key, registration);
-    setConfirmationMode(activeDirtyRegistration()?.confirmationMode ?? "save");
+    setSaveDisabled(activeDirtyRegistration()?.saveDisabled ?? false);
     return () => {
       registrations.current.delete(key);
-      setConfirmationMode(activeDirtyRegistration()?.confirmationMode ?? "save");
+      setSaveDisabled(activeDirtyRegistration()?.saveDisabled ?? false);
     };
   }, [activeDirtyRegistration]);
 
@@ -76,7 +76,6 @@ export const NavigationGuardProvider = ({
   };
 
   const value = useMemo(() => ({ register }), [register]);
-  const discardOnly = confirmationMode === "discard";
 
   return (
     <NavigationGuardContext.Provider value={value}>
@@ -84,9 +83,9 @@ export const NavigationGuardProvider = ({
       <UnsavedChangesDialog
         open={blocker.state === "blocked"}
         busy={saving}
-        mode={confirmationMode}
-        onYes={discardOnly ? discardAndContinue : () => void saveAndContinue()}
-        onNo={discardOnly ? () => blocker.reset?.() : discardAndContinue}
+        saveDisabled={saveDisabled}
+        onYes={() => void saveAndContinue()}
+        onNo={discardAndContinue}
         onCancel={() => blocker.reset?.()}
       />
     </NavigationGuardContext.Provider>

@@ -572,7 +572,6 @@
   "notification_calendar": "Select notification date",
   "dlg_unsaved_title": "Unsaved Changes",
   "dlg_unsaved_save_message": "Do you want to save your changes before leaving the screen?",
-  "dlg_unsaved_discard_message": "You have unsaved changes. Do you want to continue without saving?",
   "tt_occurrence_status_open": "STATUS OPEN:",
   "tt_occurrence_not_released": "Not Released",
   "tt_occurrence_status_closed": "STATUS CLOSED:",

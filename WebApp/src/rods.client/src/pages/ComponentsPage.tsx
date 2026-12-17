@@ -217,7 +217,7 @@ const ComponentEditor = ({ initial, screen, onSave, onClose }: {
     catch (reason) { if (mounted.current) setError(errorKey(reason, 'components_save_failed')); return false }
     finally { inFlight.current = false; if (mounted.current) setBusy(false) }
   }
-  useNavigationGuard({ dirty: dirty || busy, save, discard: close })
+  useNavigationGuard({ dirty: dirty || busy, save, discard: close, saveDisabled: !screen.canWrite })
   useRegisterOccurrenceSave(() => { void save() }, screen.canWrite && !busy)
   useRegisterOccurrenceCancel(requestClose, !busy)
   const options = (rows: ComponentLookup[], original: number | string | null, manufacturer = false) => rows
@@ -258,6 +258,11 @@ const ComponentEditor = ({ initial, screen, onSave, onClose }: {
         {busy && <Spinner label={translate('track_saving')} />}
       </form>
     </TSBDrawer>
-    <UnsavedChangesDialog open={pending} busy={busy} mode="discard" onYes={close} onNo={keepEditing} onCancel={keepEditing} />
+    <UnsavedChangesDialog open={pending} busy={busy} saveDisabled={!screen.canWrite} onCancel={keepEditing}
+      onYes={() => { void (async () => {
+        setPending(false)
+        if (!await save() && mounted.current) window.requestAnimationFrame(() => focus(active.find(field => validation[field]) ?? 'suspectedFailureInd'))
+      })() }}
+      onNo={close} />
   </>
 }

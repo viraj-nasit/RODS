@@ -4,7 +4,7 @@ export type DirtyFormRegistration = {
   isDirty: () => boolean;
   save: () => Promise<boolean>;
   discard: () => void;
-  confirmationMode?: "save" | "discard";
+  saveDisabled?: boolean;
 };
 
 export type NavigationGuardContextValue = {
